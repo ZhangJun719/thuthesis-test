@@ -2,7 +2,7 @@
 % !TeX program = xelatex
 % !TeX spellcheck = en_US
 
-\documentclass[degree=master]{thuthesis}
+\documentclass[degree=bachelor]{thuthesis}
   % 学位 degree:
   %   doctor | master | bachelor | postdoc
   % 学位类型 degree-type:
@@ -27,7 +27,7 @@
 
 % 学位论文指导小组、公开评阅人和答辩委员会名单
 % 本科生不需要
-\input{data/committee}
+% \input{data/committee}
 
 % 使用授权的说明
 % 本科生开题报告不需要
@@ -47,7 +47,8 @@
 % \listoffiguresandtables  % 插图和附表清单
 
 % 符号对照表
-\input{data/denotation}
+% 如论文中有较多符号、缩略语或变量，可取消下一行注释并编辑 data/denotation.tex。
+% \input{data/denotation}
 
 
 % 正文部分
@@ -56,6 +57,7 @@
 \input{data/chap02}
 \input{data/chap03}
 \input{data/chap04}
+\input{data/chap05}
 
 % 参考文献
 \bibliography{ref/refs}  % 参考文献使用 BibTeX 编译
@@ -87,11 +89,11 @@
 
 % 指导教师/指导小组评语
 % 本科生不需要
-\input{data/comments}
+% \input{data/comments}
 
 % 答辩委员会决议书
 % 本科生不需要
-\input{data/resolution}
+% \input{data/resolution}
 
 % 本科生的综合论文训练记录表（扫描版）
 % \record{file=scan-record.pdf}

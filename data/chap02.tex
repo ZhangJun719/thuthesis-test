@@ -1,149 +1,56 @@
 % !TeX root = ../thuthesis-example.tex
 
-\chapter{图表示例}
+\chapter{含规模化抽蓄的高比例新能源系统建模}
+\label{chap:system-model}
 
-\section{插图}
+\section{本章引言}
 
-图片通常在 \env{figure} 环境中使用 \cs{includegraphics} 插入，如图~\ref{fig:example} 的源代码。
-建议矢量图片使用 PDF 格式，比如数据可视化的绘图；
-照片应使用 JPG 格式；
-其他的栅格图应使用无损的 PNG 格式。
-注意，LaTeX 不支持 TIFF 格式；EPS 格式已经过时。
+本章围绕“如何搭建高比例新能源与规模化抽水蓄能耦合的电力系统仿真模型”这一关键问题，建立后续稳定支撑能力分析所需的仿真系统。
+系统设备包括火电、水电、抽水蓄能和风电机组。
+在此基础上，结合各类设备的运行特性和动态响应特征，构建可用于暂态稳定分析的含高比例新能源仿真系统。
+
+\section{仿真系统建模}
+
+本节完成仿真系统中主要设备的数学模型和仿真模型搭建。
+建模过程应说明各类设备的模型结构、关键参数、控制环节及其在暂态稳定分析中的作用。
+
+\subsection{火电机组建模}
+
+火电机组是系统同步惯量和一次调频能力的重要来源。
+建模时可包括同步发电机、励磁系统、调速系统和汽轮机原动机模型。
+若采用仿真软件内置模型，应说明模型名称、参数来源和主要控制环节。
+
+\subsection{水电机组建模}
+
+水电机组同样提供同步惯量和调节能力，其动态过程受水轮机、水道系统和调速器影响。
+本节可描述水轮发电机、励磁系统、水轮机调速系统及其关键参数，为后续故障场景下的频率和功角响应分析提供基础。
+
+\subsection{抽水蓄能机组建模}
+
+抽水蓄能机组是本文稳定支撑能力分析的核心对象。
+模型应能够反映发电、抽水和调相等运行工况下的有功调节、无功支撑和频率响应能力。
+关键参数可包括机组容量、功率调节范围、爬坡速率、一次调频参数、无功调节能力和工况切换约束等。
+
+\subsection{风电机组建模}
+
+风电机组通过电力电子变换器并网，其动态特性与传统同步机组不同。
+本节可建立风电机组的有功出力模型、并网控制模型和无功电压控制模型，并说明风电接入比例变化对系统等效惯量和频率响应的影响。
+
+\section{仿真系统有效性算例验证}
+
+为验证所建仿真系统的有效性，可设置典型扰动算例，对系统潮流结果、稳态运行状态和暂态响应特性进行检查。
+算例验证可包括负荷扰动、机组出力变化、线路故障或新能源出力波动等场景。
+
+验证时应重点说明仿真系统是否能够合理反映频率、电压和功角等动态响应。
+图~\ref{fig:system-model-framework} 可用于展示系统建模与验证流程。
 
 \begin{figure}
   \centering
-  \includegraphics[width=0.5\linewidth]{example-image-a.pdf}
-  \caption*{国外的期刊习惯将图表的标题和说明文字写成一段，需要改写为标题只含图表的名称，其他说明文字以注释方式写在图表下方，或者写在正文中。}
-  \caption{示例图片标题}
-  \label{fig:example}
+  \includegraphics[width=0.8\linewidth]{example-image-a.pdf}
+  \caption{含规模化抽蓄的高比例新能源仿真系统建模与验证流程}
+  \label{fig:system-model-framework}
 \end{figure}
 
-若图或表中有附注，采用英文小写字母顺序编号，附注写在图或表的下方。
-国外的期刊习惯将图表的标题和说明文字写成一段，需要改写为标题只含图表的名称，其他说明文字以注释方式写在图表下方，或者写在正文中。
+\section{本章小结}
 
-如果一个图由两个或两个以上分图组成时，各分图分别以 (a)、(b)、(c)...... 作为图序，并须有分图题。
-推荐使用 \pkg{subcaption} 宏包来处理， 比如图~\ref{fig:subfig-a} 和图~\ref{fig:subfig-b}。
-
-\begin{figure}
-  \centering
-  \subcaptionbox{分图 A\label{fig:subfig-a}}
-    {\includegraphics[width=0.35\linewidth]{example-image-a.pdf}}
-  \subcaptionbox{分图 B\label{fig:subfig-b}}
-    {\includegraphics[width=0.35\linewidth]{example-image-b.pdf}}
-  \caption{多个分图的示例}
-  \label{fig:multi-image}
-\end{figure}
-
-
-
-\section{表格}
-
-表应具有自明性。表中参数应标明量和单位的符号。
-为使表格简洁易读，均采用三线表（例如表~\ref{tab:three-line}）。
-必要时可加辅助线，三线表无法清晰表达时可采用其他格式。
-
-表序与表题置于表的上方。表单元格中的文字一般应居中书写（上下居中，左右居中），
-不宜左右居中书写的，可采取两端对齐的方式书写。
-
-\begin{table}
-  \centering
-  \caption{三线表示例}
-  \begin{tabular}{cc}
-    \toprule
-    文件名          & 描述                         \\
-    \midrule
-    thuthesis.dtx   & 模板的源文件，包括文档和注释 \\
-    thuthesis.cls   & 模板文件                     \\
-    thuthesis-*.bst & BibTeX 参考文献表样式文件    \\
-    \bottomrule
-  \end{tabular}
-  \label{tab:three-line}
-\end{table}
-
-若表中有附注，采用英文小写字母顺序编号，附注写在表的下方。
-推荐使用 \pkg{threeparttable} 宏包。
-
-\begin{table}
-  \centering
-  \begin{threeparttable}[c]
-    \caption{带附注的表格示例}
-    \label{tab:three-part-table}
-    \begin{tabular}{cc}
-      \toprule
-      文件名                 & 描述                         \\
-      \midrule
-      thuthesis.dtx\tnote{a} & 模板的源文件，包括文档和注释 \\
-      thuthesis.cls\tnote{b} & 模板文件                     \\
-      thuthesis-*.bst        & BibTeX 参考文献表样式文件    \\
-      \bottomrule
-    \end{tabular}
-    \begin{tablenotes}
-      \item [a] 可以通过 xelatex 编译生成模板的使用说明文档；
-        使用 xetex 编译 \file{thuthesis.ins} 时则会从 \file{.dtx} 中去除掉文档和注释，得到精简的 \file{.cls} 文件。
-      \item [b] 更新模板时，一定要记得编译生成 \file{.cls} 文件，否则编译论文时载入的依然是旧版的模板。
-    \end{tablenotes}
-  \end{threeparttable}
-\end{table}
-
-如某个表需要转页接排，可以“续表”的形式另页打印，格式同前，只需在每页表序前加“续”字即可。
-续表均应重复表头。
-推荐使用 \pkg{longtable} 宏包。
-
-\begin{longtable}{cccc}
-    \caption{跨页长表格的表题}
-    \label{tab:longtable} \\
-    \toprule
-    表头 1 & 表头 2 & 表头 3 & 表头 4 \\
-    \midrule
-  \endfirsthead
-    \caption*{续表~\thetable\quad 跨页长表格的表题} \\
-    \toprule
-    表头 1 & 表头 2 & 表头 3 & 表头 4 \\
-    \midrule
-  \endhead
-    \bottomrule
-  \endfoot
-  Row 1  & & & \\
-  Row 2  & & & \\
-  Row 3  & & & \\
-  Row 4  & & & \\
-  Row 5  & & & \\
-  Row 6  & & & \\
-  Row 7  & & & \\
-  Row 8  & & & \\
-  Row 9  & & & \\
-  Row 10 & & & \\
-\end{longtable}
-
-
-
-\section{算法}
-
-算法环境可以使用 \pkg{algorithms} 或者 \pkg{algorithm2e} 宏包。
-
-\renewcommand{\algorithmicrequire}{\textbf{输入：}\unskip}
-\renewcommand{\algorithmicensure}{\textbf{输出：}\unskip}
-
-\begin{algorithm}
-  \caption{Calculate $y = x^n$}
-  \label{alg1}
-  \small
-  \begin{algorithmic}
-    \REQUIRE $n \geq 0$
-    \ENSURE $y = x^n$
-
-    \STATE $y \leftarrow 1$
-    \STATE $X \leftarrow x$
-    \STATE $N \leftarrow n$
-
-    \WHILE{$N \neq 0$}
-      \IF{$N$ is even}
-        \STATE $X \leftarrow X \times X$
-        \STATE $N \leftarrow N / 2$
-      \ELSE[$N$ is odd]
-        \STATE $y \leftarrow y \times X$
-        \STATE $N \leftarrow N - 1$
-      \ENDIF
-    \ENDWHILE
-  \end{algorithmic}
-\end{algorithm}
+本章完成了含规模化抽水蓄能的高比例新能源仿真系统建模，分别建立了火电、水电、抽水蓄能和风电机组模型，并通过典型算例验证系统的有效性，为后续多场景稳定支撑能力分析提供仿真基础。

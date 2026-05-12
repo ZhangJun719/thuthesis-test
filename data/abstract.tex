@@ -3,37 +3,47 @@
 % 中英文摘要和关键字
 
 \begin{abstract}
-  论文的摘要是对论文研究内容和成果的高度概括。1
-  摘要应对论文所研究的问题及其研究目的进行描述，对研究方法和过程进行简单介绍，对研究成果和所得结论进行概括。
-  摘要应具有独立性和自明性，其内容应包含与论文全文同等量的主要信息。
-  使读者即使不阅读全文，通过摘要就能了解论文的总体内容和主要成果。
+  新型电力系统建设背景下，风电、光伏等新能源装机占比持续增加，导致系统低惯量、弱抗扰特征显著，系统频率、电压、功角等稳定问题面临严峻挑战。
+  抽水蓄能作为当前技术最成熟、应用最广泛的储能形式，具备容量规模大、响应速度快等优势，是保障系统安全稳定运行的关键支撑资源。
+  然而，现有研究对抽水蓄能在复杂暂态风险下的稳定支撑能力量化不足，无法满足新型电力系统多样化调节及稳定支撑需求。
 
-  论文摘要的书写应力求精确、简明。
-  切忌写成对论文书写内容进行提要的形式，尤其要避免“第 1 章……；第 2 章……；……”这种或类似的陈述方式。
+  为此，本文考虑含高比例新能源的电力系统运行场景，以规模化抽水蓄能为主要研究对象，从暂态稳定机理出发，对系统最小惯量需求与抽水蓄能稳定支撑能力开展评估研究，实现系统调节需求与抽水蓄能稳定支撑能力的匹配。
+  本文的主要工作如下：
 
-  关键词是为了文献标引工作、用以表示全文主要内容信息的单词或术语。
-  关键词不超过 5 个，每个关键词中间用分号分隔。
+  首先，针对高比例新能源接入带来的频率稳定问题，提出系统最小惯量需求评估方法，基于同步机组、新能源及储能设备的频率响应特性，构建多机系统频率响应模型，利用解析计算与暂态仿真相结合的方法，评估系统在不同暂态风险下维持频率稳定所需最小惯量水平。
 
-  % 关键词用“英文逗号”分隔，输出时会自动处理为正确的分隔符
+  第二，构建规模化抽水蓄能机组的稳定支撑特性模型，研究抽水蓄能机组在不同运行工况下的调节特性，建立包含惯性响应、一次调频及电压无功控制的稳定支撑模型。
+
+  第三，开展系统惯量需求与抽水蓄能支撑能力的匹配研究，基于不同暂态风险场景下系统惯量需求评估结果，结合仿真分析抽水蓄能对抑制系统频率波动的支撑效果，验证抽水蓄能在不同配置规模下对系统暂态稳定的提升能力。
+
+  综上，本文从新型电力系统最小惯量需求评估出发，基于抽水蓄能运行特性研究，实现对规模化抽水蓄能稳定支撑能力评估，为未来高比例新能源系统暂态风险下抽水蓄能优化运行提供了新的思路与方案。
+
   \thusetup{
-    keywords = {关键词 1, 关键词 2, 关键词 3, 关键词 4, 关键词 5},
+    keywords = {新型电力系统, 抽水蓄能, 惯量需求评估, 稳定支撑能力},
   }
 \end{abstract}
 
 \begin{abstract*}
-  An abstract of a dissertation is a summary and extraction of research work and contributions.
-  Included in an abstract should be description of research topic and research objective, brief introduction to methodology and research process, and summary of conclusion and contributions of the research.
-  An abstract should be characterized by independence and clarity and carry identical information with the dissertation.
-  It should be such that the general idea and major contributions of the dissertation are conveyed without reading the dissertation.
+  With the construction of new power systems, the installed capacity share of renewable energy sources such as wind power and photovoltaic generation continues to increase.
+  This trend weakens system inertia and disturbance resistance, bringing severe challenges to frequency, voltage, and rotor-angle stability.
+  Pumped storage is currently one of the most mature and widely used energy storage technologies.
+  Because of its large capacity and fast response, it is a key supporting resource for secure and stable system operation.
+  However, existing studies still provide insufficient quantitative evaluation of the stability support capability of pumped storage under complex transient risks, making it difficult to meet diversified regulation and stability support requirements in new power systems.
 
-  An abstract should be concise and to the point.
-  It is a misunderstanding to make an abstract an outline of the dissertation and words “the first chapter”, “the second chapter” and the like should be avoided in the abstract.
+  This thesis considers operating scenarios of power systems with a high proportion of renewable energy and takes large-scale pumped storage as the main research object.
+  Starting from the mechanism of transient stability, it evaluates the minimum inertia demand of the system and the stability support capability of pumped storage, so as to match system regulation requirements with pumped-storage support capability.
+  First, for the frequency stability problem caused by high renewable penetration, a minimum inertia demand evaluation method is proposed.
+  Based on the frequency response characteristics of synchronous units, renewable resources, and energy storage devices, a multi-machine system frequency response model is constructed.
+  Analytical calculation and transient simulation are combined to evaluate the minimum inertia level required to maintain frequency stability under different transient risks.
+  Second, a stability support characteristic model of large-scale pumped-storage units is built.
+  The regulation characteristics of pumped-storage units under different operating conditions are studied, and a support model including inertial response, primary frequency regulation, and voltage/reactive power control is established.
+  Third, the matching between system inertia demand and pumped-storage support capability is studied.
+  Based on evaluation results under different transient-risk scenarios, simulations are used to analyze the support effect of pumped storage in suppressing system frequency fluctuations and to verify its ability to improve transient stability under different configuration scales.
 
-  Keywords are terms used in a dissertation for indexing, reflecting core information of the dissertation.
-  An abstract may contain a maximum of 5 keywords, with semi-colons used in between to separate one another.
+  In summary, this thesis starts from minimum inertia demand evaluation in new power systems and assesses the stability support capability of large-scale pumped storage based on its operating characteristics.
+  The study provides a new idea and solution for optimizing pumped-storage operation under transient risks in future high-renewable power systems.
 
-  % Use comma as separator when inputting
   \thusetup{
-    keywords* = {keyword 1, keyword 2, keyword 3, keyword 4, keyword 5},
+    keywords* = {new power system, pumped storage, inertia demand evaluation, stability support capability},
   }
 \end{abstract*}
