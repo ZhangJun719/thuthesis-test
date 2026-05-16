@@ -6,42 +6,1118 @@
 \section{本章引言}
 
 第三章从多类暂态扰动场景出发，分析了规模化抽水蓄能机组对系统频率稳定和电压稳定的支撑作用。
-然而，仅通过扰动后的频率最低点、频率变化率和电压恢复过程等响应结果，尚难以直接判断抽水蓄能支撑能力是否能够满足系统稳定运行的定量需求。
-随着新能源装机占比提高，常规同步机组开机容量下降，系统等效惯量和一次调频能力随运行方式变化而波动，频率安全约束逐渐成为制约高比例新能源系统运行的重要因素。
-因此，有必要在暂态仿真分析的基础上，进一步建立面向系统惯量需求的评估方法，将抽水蓄能机组的动态支撑能力与系统频率安全需求联系起来。
-
 本章围绕“暂态风险下，抽水蓄能支撑能力能否匹配系统惯量需求”这一关键问题展开研究。
-首先，结合系统扰动功率、等效惯量、一次调频响应和负荷阻尼等因素，分析频率稳定约束下的系统最小惯量需求；
+首先，结合系统扰动功率、等效惯量、一次调频响应等因素，分析频率稳定约束下的系统最小惯量需求；
 随后，面向典型暂态风险场景，建立由频率变化率约束和频率最低点约束共同决定的最小惯量需求评估方法；
-最后，将系统惯量需求与抽水蓄能可提供的频率支撑、电压支撑和备用调节能力进行对比，形成惯量需求与抽蓄稳定支撑能力的匹配度分析思路。
-通过上述研究，可为高比例新能源系统中抽水蓄能配置规模、运行工况和控制参数的合理选取提供依据。
+最后，提出抽蓄稳定支撑能力评估指标体系，根据系统惯量需求评估结果进行实际故障下暂态仿真验证，实现面向系统惯量需求的抽蓄稳定支撑能力评估。
 
 \section{面向频率稳定问题的系统最小惯量需求评估}
 
-系统最小惯量需求可由最大频率变化率约束和频率最低点约束共同决定。
-本节可结合扰动功率、一次调频响应、负荷阻尼和允许频率边界，建立系统在不同暂态风险下维持频率稳定所需的最小惯量评估方法。
+\subsection{系统最小惯量需求评估方法}
 
-评估流程包括：确定暂态风险场景，计算扰动后的功率缺额或盈余，分析系统频率响应，得到满足频率安全约束的最小惯量需求。
+系统最小惯量需求用于描述电力系统在给定扰动风险和频率安全边界下维持频率稳定所需的最低惯量水平。
+在高比例新能源系统中，风电等电力电子接口电源替代部分同步机组后，系统等效惯量随常规机组开机组合、风电出力水平以及抽水蓄能运行方式变化而变化。
+当系统遭受机组切除、负荷突增或风电出力快速下降等有功功率扰动时，若等效惯量不足，扰动初期频率变化率（rate of change of frequency, ROCOF）可能超过安全限值，频率最低点（frequency nadir）也可能跌破低频安全边界。
+因此，系统最小惯量需求并不是一个孤立给定的参数，而是体现在 ROCOF、频率最低点和准稳态频率偏差等频率安全约束之中。
 
-\section{惯量需求与抽蓄稳定支撑能力匹配度分析}
+从抽水蓄能稳定支撑能力评估角度看，仅计算理论上的惯量下界仍然不够。
+后续评估需要将抽水蓄能机组置于一个可执行的系统运行方式中，分析其在给定机组组合、潮流断面、风电出力和扰动场景下对频率安全裕度的改善作用。
+因此，本章需要首先通过优化调度获得满足功率平衡、机组运行约束和频率安全约束的系统运行方式，再在该运行方式基础上开展抽水蓄能支撑能力分析。
+换言之，系统最小惯量需求评估的目标并非单独给出一个静态惯量指标，而是将频率安全要求嵌入调度决策过程，使优化结果本身具备可用于暂态仿真和抽蓄评估的物理可执行性。
 
-在获得系统惯量需求和抽水蓄能稳定支撑能力后，可进一步建立匹配度评价方法。
-若抽水蓄能可提供的频率支撑、电压支撑和备用调节能力大于或等于系统需求，则认为配置满足该场景下的稳定支撑要求；否则需要调整抽水蓄能配置规模、运行工况或控制参数。
+考虑到风电出力具有显著不确定性，若仅基于单一预测曲线进行确定性调度，所得运行方式可能在实际风电偏差场景下无法满足频率安全要求。
+为此，本文采用两阶段随机优化方法处理风电不确定性：
+第一阶段确定日前机组组合、常规机组出力计划和抽水蓄能运行安排；
+第二阶段针对不同风电场景进行实时功率调整、备用调用和弃风决策。
+在各风电场景下，优化模型均需满足 ROCOF、频率最低点和准稳态频率偏差等频率安全约束，从而保证所得运行方式在多场景下具有足够的惯量和频率支撑能力。
 
-\begin{table}
+基于上述思路，本节需要求解的问题可概括为：
+在风电出力不确定条件下，如何将系统最小惯量需求转化为可嵌入优化调度模型的频率安全约束，并通过两阶段随机优化获得满足安全约束的系统运行方式。
+围绕该问题，后续内容首先构建 ROCOF、频率最低点和准稳态频率偏差约束，明确惯量需求在频率安全中的表达方式；
+随后建立风电场景集，描述风电不确定性对运行方式和惯量需求的影响；
+最后建立考虑频率安全约束的两阶段随机优化模型，为后续抽水蓄能稳定支撑能力评估提供运行断面和对比基础。
+
+\subsection{频率安全约束构建}
+
+系统遭受有功功率扰动后的典型频率响应过程如图~\ref{fig:ch04-frequency-response-process} 所示。
+扰动后频率动态可分为惯量响应、一次调频动作和准稳态恢复三个阶段，对应的安全指标主要包括频率变化率、频率最低点和准稳态频率偏差。
+
+\begin{figure}[H]
   \centering
-  \caption{惯量需求与抽蓄支撑能力匹配分析内容}
-  \label{tab:matching-analysis}
-  \begin{tabular}{lll}
+  \includegraphics[width=0.75\linewidth]{ch04-frequency-response-process.pdf}
+  \caption{系统一般频率响应过程示意图}
+  \label{fig:ch04-frequency-response-process}
+\end{figure}
+
+\textbf{（1）系统频率安全约束}
+
+系统频率安全约束基于平均系统频率响应建模方法构建，用于描述给定功率缺额下系统频率响应是否满足 ROCOF、频率最低点和准稳态频率偏差要求。
+平均系统响应模型如图~\ref{fig:ch04-average-system-response-model} 所示。
+根据该模型可建立功率扰动至系统频率响应的等效关系\cite{song2022interval}。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{ch04-average-system-response-model.pdf}
+  \caption{平均系统响应模型}
+  \label{fig:ch04-average-system-response-model}
+\end{figure}
+
+设调度时段为 $t$，系统统一频率约束容量基值为 $S_\mathrm{sys}$，常规同步机组集合为 $\mathcal{G}$，抽水蓄能机组容量为 $S_\mathrm{phs}$。
+机组 $i$ 的容量、阻尼系数、调频系数和惯性时间常数分别为 $S_i$、$D_i$、$K_{G,i}$ 和 $T_{J,i}$，开机状态为 $u_{i,t}$。
+抽水蓄能发电、抽水状态分别为 $u_{\mathrm{phs},t}^{g}$ 和 $u_{\mathrm{phs},t}^{p}$。
+考虑抽水蓄能发电和抽水工况均计入等效惯量和阻尼，仅发电工况计入一次调频，系统等效频率参数为
+\begin{equation}
+  D_t =
+  \frac{
+    \sum_{i \in \mathcal{G}} u_{i,t} S_i D_i
+    + \left(u_{\mathrm{phs},t}^{g}+u_{\mathrm{phs},t}^{p}\right)S_\mathrm{phs}D_\mathrm{phs}
+  }{S_\mathrm{sys}}
+  \label{eq:freq-damping-equivalent}
+\end{equation}
+\begin{equation}
+  K_{G,t} =
+  \frac{
+    \sum_{i \in \mathcal{G}} u_{i,t} S_i K_{G,i}
+    + u_{\mathrm{phs},t}^{g}S_\mathrm{phs}K_{G,\mathrm{phs}}
+  }{S_\mathrm{sys}}
+  \label{eq:freq-governor-equivalent}
+\end{equation}
+\begin{equation}
+  T_{J,t} =
+  \frac{
+    \sum_{i \in \mathcal{G}} u_{i,t} S_i T_{J,i}
+    + \left(u_{\mathrm{phs},t}^{g}+u_{\mathrm{phs},t}^{p}\right)S_\mathrm{phs}T_{J,\mathrm{phs}}
+  }{S_\mathrm{sys}}
+  \label{eq:freq-inertia-equivalent}
+\end{equation}
+其中，$D_t$、$K_{G,t}$ 和 $T_{J,t}$ 分别为系统等效阻尼、等效调频系数和等效惯性时间常数。
+
+设最大功率缺额为 $\Delta P_L$，允许最大频率变化率为 $R_{\max}$，则频率变化率约束为
+\begin{equation}
+  \Delta P_L \le T_{J,t} R_{\max}
+  \label{eq:rocof-constraint-dispatch}
+\end{equation}
+设准稳态频率偏差限值为 $\Delta f_{\mathrm{ss}}^{\max}$，根据一次调频和负荷阻尼共同作用下的功率平衡关系，可得
+\begin{equation}
+  \Delta P_L \le \left(D_t+K_{G,t}\right)\Delta f_{\mathrm{ss}}^{\max}
+  \label{eq:ss-frequency-constraint-dispatch}
+\end{equation}
+
+设频率最低点约束对应的临界频率偏差为 $\Delta f_{\mathrm{cr}}$，系统频率到达最低点的近似时间为 $t_{m,t}$。
+采用正弦形频率轨迹近似扰动后频率跌落至最低点前的动态过程，有
+\begin{equation}
+  t_{m,t} =
+  \frac{\pi T_{J,t}\Delta f_{\mathrm{cr}}}{2\Delta P_L}
+  \label{eq:frequency-nadir-time}
+\end{equation}
+设火电、水电和抽水蓄能机组在 $t_{m,t}$ 前提供的调频功率增量分别为 $\Delta P_{i,t}^{\mathrm{th}}$、$\Delta P_{i,t}^{\mathrm{hy}}$ 和 $\Delta P_{t}^{\mathrm{phs}}$，则频率最低点约束为
+\begin{equation}
+  \sum_{i \in \mathcal{G}_{\mathrm{th}}}\Delta P_{i,t}^{\mathrm{th}}
+  + \sum_{i \in \mathcal{G}_{\mathrm{hy}}}\Delta P_{i,t}^{\mathrm{hy}}
+  + \Delta P_{t}^{\mathrm{phs}}
+  + D_t\Delta f_{\mathrm{cr}}
+  \ge \Delta P_L
+  \label{eq:nadir-power-balance-constraint}
+\end{equation}
+
+式~\eqref{eq:rocof-constraint-dispatch}、式~\eqref{eq:ss-frequency-constraint-dispatch} 和式~\eqref{eq:nadir-power-balance-constraint} 构成系统层面的频率安全约束。
+其中，频率最低点约束中的调频功率增量由火电、水电和抽水蓄能机组动态响应及备用裕度共同决定。
+
+\textbf{（2）机组调频功率支撑约束}
+
+火电机组调频功率采用再热汽轮机模型近似。
+设火电机组集合为 $\mathcal{G}_{\mathrm{th}}$，归一化调频系数为 $K_{i}^{\mathrm{th}}=S_iK_{G,i}/S_\mathrm{sys}$，再热时间常数为 $T_R^{\mathrm{th}}$，高压缸功率比例为 $F_R^{\mathrm{th}}$，则
+\begin{subequations}
+\begin{gather}
+  \Delta P_{i,t}^{\mathrm{th}} \ge 0
+  \label{eq:thermal-pfr-nonnegative} \\
+  \Delta P_{i,t}^{\mathrm{th}}
+  \le
+  K_i^{\mathrm{th}}\Delta f_{\mathrm{cr}}
+  -K_i^{\mathrm{th}}\Delta f_{\mathrm{cr}}
+  \left(1-F_R^{\mathrm{th}}\right)
+  \left(1-\alpha T_{J,t}\right)
+  \label{eq:thermal-pfr-limit}
+\end{gather}
+\end{subequations}
+其中，
+\begin{equation}
+  \alpha =
+  \frac{\pi\Delta f_{\mathrm{cr}}}{4T_R^{\mathrm{th}}\Delta P_L}
+  \label{eq:thermal-alpha}
+\end{equation}
+调频功率受上备用约束限制：
+\begin{equation}
+  \Delta P_{i,t}^{\mathrm{th}}S_\mathrm{sys}
+  \le u_{i,t}P_{i}^{\max}-P_{i,t}
+  \label{eq:thermal-headroom-limit}
+\end{equation}
+
+第三章中水电/抽水蓄能机组频率偏差至机械功率增量的传递函数可统一写为
+\begin{equation}
+  G_m^W(s)=
+  \frac{
+    K_{G,m}\left(1+sT_{R,m}\right)\left(1-sT_{W,m}\right)
+  }{
+    \left(1+sT_{G,m}\right)
+    \left(1+sR_{T,m}T_{R,m}K_{G,m}\right)
+    \left(1+0.5sT_{W,m}\right)
+  }
+  \label{eq:hydro-phs-transfer-origin}
+\end{equation}
+其中 $m$ 表示水电或抽水蓄能机组类型。
+考虑调速器复位时间常数与执行机构时间常数近似相等，即 $T_{R,m}\approx T_{G,m}$，式~\eqref{eq:hydro-phs-transfer-origin} 可化为
+\begin{equation}
+  G_m^W(s)\approx
+  \frac{
+    K_{G,m}\left(1-sT_{W,m}\right)
+  }{
+    \left(1+sR_{T,m}T_{R,m}K_{G,m}\right)
+    \left(1+0.5sT_{W,m}\right)
+  }
+  \label{eq:hydro-phs-transfer-two-pole}
+\end{equation}
+在本文参数设置下，$R_{T,m}T_{R,m}K_{G,m}\gg 0.5T_{W,m}$。
+因此，$0.5T_{W,m}$ 对应的极点衰减较快，低频主导动态由 $R_{T,m}T_{R,m}K_{G,m}$ 项决定，进一步有
+\begin{equation}
+  G_m^W(s)\approx
+  \frac{
+    K_{G,m}\left(1-sT_{W,m}\right)
+  }{
+    1+sR_{T,m}T_{R,m}K_{G,m}
+  }
+  \label{eq:hydro-phs-transfer-simplified}
+\end{equation}
+该简化保留了暂态调差、调频系数和水锤时间常数对一次调频功率的主要影响，适用于优化调度模型中的频率安全约束嵌入。
+Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison} 和图~\ref{fig:ch04-hydro-transfer-response-comparison} 所示，简化模型在主要频率范围和频率最低点前的短时响应阶段能够较好逼近原始模型。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{ch04-hydro-transfer-bode-comparison.pdf}
+  \caption{水电/抽蓄传递函数简化前后 Bode 图对比}
+  \label{fig:ch04-hydro-transfer-bode-comparison}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{ch04-hydro-transfer-response-comparison.pdf}
+  \caption{水电/抽蓄传递函数简化前后时域响应对比}
+  \label{fig:ch04-hydro-transfer-response-comparison}
+\end{figure}
+
+设水电或抽水蓄能机组类型为 $m$，其暂态调差系数、复位时间常数、调频系数和水锤时间常数分别为 $R_{T,m}$、$T_{R,m}$、$K_{G,m}$ 和 $T_{W,m}$，令
+\begin{equation}
+  A_m = R_{T,m}T_{R,m}K_{G,m}
+  \label{eq:hydro-simplified-a}
+\end{equation}
+在频率最低点前，频率偏差按线性轨迹近似为
+\begin{equation}
+  \Delta f(t) \approx \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}}t
+  \label{eq:hydro-frequency-ramp}
+\end{equation}
+其拉普拉斯变换为
+\begin{equation}
+  \Delta f(s) \approx \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}s^2}
+  \label{eq:hydro-frequency-ramp-laplace}
+\end{equation}
+由式~\eqref{eq:hydro-phs-transfer-simplified} 可得机组 $m$ 的调频功率增量为
+\begin{equation}
+  \Delta P_m(s) =
+  \frac{
+    K_{G,m}\left(1-sT_{W,m}\right)
+  }{
+    1+sA_m
+  }
+  \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}s^2}
+  \label{eq:hydro-power-laplace}
+\end{equation}
+对式~\eqref{eq:hydro-power-laplace} 作拉普拉斯反变换，有
+\begin{equation}
+  \Delta P_m(t) =
+  K_{G,m}\frac{\Delta f_{\mathrm{cr}}}{t_{m,t}}
+  \left[
+    t-\left(T_{W,m}+A_m\right)
+    \left(1-\mathrm{e}^{-t/A_m}\right)
+  \right]
+  \label{eq:hydro-power-time-domain}
+\end{equation}
+在 $t=t_{m,t}$ 处，机组 $m$ 可释放的一次调频功率为
+\begin{equation}
+  \Delta P_m(t_{m,t}) =
+  K_{G,m}\Delta f_{\mathrm{cr}}
+  \left[
+    1-\frac{T_{W,m}+A_m}{t_{m,t}}
+    \left(1-\mathrm{e}^{-t_{m,t}/A_m}\right)
+  \right]
+  \label{eq:hydro-power-nadir-exact}
+\end{equation}
+式~\eqref{eq:hydro-power-nadir-exact} 含指数项和 $t_{m,t}$ 的倒数项，直接嵌入优化模型会引入非线性约束。
+考虑频率最低点前的短时响应阶段，对指数项作二阶泰勒展开，有
+\begin{equation}
+  \mathrm{e}^{-t_{m,t}/A_m}
+  \approx
+  1-\frac{t_{m,t}}{A_m}
+  +\frac{t_{m,t}^2}{2A_m^2}
+  \label{eq:hydro-exp-taylor}
+\end{equation}
+代入式~\eqref{eq:hydro-power-nadir-exact}，可得线性化的调频功率上界
+\begin{equation}
+  \Delta P_{m,t}
+  \le
+  -K_{G,m}\Delta f_{\mathrm{cr}}\frac{T_{W,m}}{A_m}
+  +K_{G,m}\Delta f_{\mathrm{cr}}
+  \frac{T_{W,m}+A_m}{2A_m^2}t_{m,t}
+  \label{eq:hydro-phs-pfr-simplified}
+\end{equation}
+水电机组调频功率还需满足
+\begin{subequations}
+\begin{gather}
+  \Delta P_{i,t}^{\mathrm{hy}} \ge 0
+  \label{eq:hydro-pfr-nonnegative} \\
+  \Delta P_{i,t}^{\mathrm{hy}}S_\mathrm{sys}
+  \le u_{i,t}P_i^{\max}-P_{i,t}
+  \label{eq:hydro-headroom-limit}
+\end{gather}
+\end{subequations}
+抽水蓄能机组仅在发电工况下计入一次调频有功支撑，即
+\begin{subequations}
+\begin{gather}
+  \Delta P_{t}^{\mathrm{phs}} \ge 0
+  \label{eq:phs-pfr-nonnegative} \\
+  \Delta P_{t}^{\mathrm{phs}}S_\mathrm{sys}
+  \le u_{\mathrm{phs},t}^{g}P_{\mathrm{phs}}^{g,\max}
+  -P_{\mathrm{phs},t}^{g}
+  \label{eq:phs-headroom-limit}
+\end{gather}
+\end{subequations}
+当 $u_{\mathrm{phs},t}^{g}=0$ 时，抽水蓄能不提供一次调频功率；抽水工况的惯量贡献由式~\eqref{eq:freq-inertia-equivalent} 计入。
+
+上述约束分别在日前计划层和风电场景实时调整层中施加。
+日前层基于计划出力和机组状态进行频率安全校核；场景层基于实时调整后的机组出力、抽水蓄能出力和弃风结果重新校核频率安全。
+由此，频率安全约束不仅给出了系统最小惯量需求的数学表达，也为后续抽水蓄能参与频率支撑能力评估提供了可执行的调度断面。
+
+\subsection{风电场景集构建}
+
+风电出力不确定性同时影响系统有功平衡、常规同步机组开机方式和频率安全裕度。
+为使随机优化模型能够反映不同风电预测水平下的实际出力偏差，本文采用日前典型预测场景与日内随机实际出力场景相结合的两层场景构建方法。
+
+\textbf{（1）风电原始数据处理}
+
+原始风电数据为全年 $365$ 天、$5$ min 时间分辨率的风电出力标幺值数据。
+为与调度模型的 $15$ min 时间尺度一致，对连续 $3$ 个 $5$ min 数据取平均，得到日内 $96$ 时段风电出力序列：
+\begin{equation}
+  P_{15}(t,d)=
+  \frac{1}{3}
+  \left[
+    P_5(3t-2,d)+P_5(3t-1,d)+P_5(3t,d)
+  \right]
+  \label{eq:wind-data-aggregation}
+\end{equation}
+其中，$t=1,\ldots,96$，$d=1,\ldots,365$。
+处理后每一天风电曲线可表示为
+\begin{equation}
+  \boldsymbol{P}_d^w =
+  \left[
+    P_{15}(1,d),P_{15}(2,d),\ldots,P_{15}(96,d)
+  \right]
+  \label{eq:wind-daily-vector}
+\end{equation}
+
+\textbf{（2）日前典型预测场景提取}
+
+由于本文同时关注风电出力水平和日内波动形态，典型日提取时不对单日曲线作归一化处理，而是直接以式~\eqref{eq:wind-daily-vector} 所示原始标幺出力曲线作为聚类样本。
+采用 K-means 方法将全年风电日曲线划分为 $K$ 类，第 $k$ 类聚类中心作为日前典型预测曲线 $\hat{P}_{k,t}^w$，其出现概率为
+\begin{equation}
+  \pi_k =
+  \frac{N_k}{365}
+  \label{eq:wind-day-ahead-probability}
+\end{equation}
+其中，$N_k$ 为第 $k$ 类所含样本日数量。
+综合聚类效果和后续两阶段随机优化求解规模，本文选取 $K=2$ 个日前典型预测场景。
+
+\textbf{（3）条件概率分布建模}
+
+在给定日前预测曲线的基础上，进一步构建日内实际出力随机场景。
+将风电预测出力标幺值区间 $[0,1]$ 等分为 $N_{\mathrm{bin}}$ 个区间，区间宽度为
+\begin{equation}
+  \Delta P = \frac{1}{N_{\mathrm{bin}}}
+  \label{eq:wind-bin-width}
+\end{equation}
+第 $i$ 个预测出力区间为
+\begin{equation}
+  \mathcal{B}_i =
+  \left[(i-1)\Delta P,i\Delta P\right)
+  \label{eq:wind-forecast-bin}
+\end{equation}
+本文取 $N_{\mathrm{bin}}=50$。
+对预测值落入区间 $\mathcal{B}_i$ 的历史样本，统计其对应实际风电出力，并采用通用分布拟合条件累积分布函数\cite{zhang2012versatile}：
+\begin{equation}
+  F_i(x \mid a_i,b_i,c_i)=
+  \left[
+    1+\mathrm{e}^{-a_i(x-c_i)}
+  \right]^{-b_i}
+  \label{eq:wind-versatile-cdf}
+\end{equation}
+对应概率密度函数为
+\begin{equation}
+  f_i(x \mid a_i,b_i,c_i)=
+  \frac{
+    a_i b_i \mathrm{e}^{-a_i(x-c_i)}
+  }{
+    \left[
+      1+\mathrm{e}^{-a_i(x-c_i)}
+    \right]^{b_i+1}
+  }
+  \label{eq:wind-versatile-pdf}
+\end{equation}
+其中，$x$ 为实际风电出力标幺值，$a_i$、$b_i$、$c_i$ 为第 $i$ 个预测区间对应的分布参数。
+所有区间的拟合参数组成矩阵 $\boldsymbol{\Theta}\in\mathbb{R}^{N_{\mathrm{bin}}\times 3}$。
+本文采用的部分预测出力区间通用分布拟合参数及对应 RMSE 如表~\ref{tab:wind-versatile-parameters} 所示。
+表中选取第 16--35 个预测区间，用于展示通用分布参数的典型取值。
+
+\begin{table}[H]
+  \centering
+  \caption{部分风电实际出力条件分布拟合参数}
+  \label{tab:wind-versatile-parameters}
+  \small
+  \begin{tabular}{cccccc}
+  \toprule
+  预测区间编号 & 预测出力区间 & \multicolumn{3}{c}{形状参数} & RMSE \\
+  \cmidrule(lr){3-5}
+  & & $a$ & $b$ & $c$ & \\
+  \midrule
+  16 & $[0.30,0.32)$ & 16.2061 & $6.4957\times 10^{5}$ & -0.5267 & 0.0196 \\
+  17 & $[0.32,0.34)$ & 14.6555 & 4.9132 & 0.2367 & 0.0078 \\
+  18 & $[0.34,0.36)$ & 31.2869 & 1.3087 & 0.3534 & 0.0038 \\
+  19 & $[0.36,0.38)$ & 43.9119 & 0.7645 & 0.3987 & 0.0039 \\
+  20 & $[0.38,0.40)$ & 47.3746 & 0.5845 & 0.4322 & 0.0053 \\
+  21 & $[0.40,0.42)$ & 25.1251 & 1.0467 & 0.4132 & 0.0083 \\
+  22 & $[0.42,0.44)$ & 21.8863 & 40.2124 & 0.2231 & 0.0065 \\
+  23 & $[0.44,0.46)$ & 28.9560 & 1.1060 & 0.4457 & 0.0039 \\
+  24 & $[0.46,0.48)$ & 17.9154 & 1.8859 & 0.3777 & 0.0098 \\
+  25 & $[0.48,0.50)$ & 16.7381 & 1.1345 & 0.4325 & 0.0071 \\
+  26 & $[0.50,0.52)$ & 37.9226 & 0.4544 & 0.5226 & 0.0117 \\
+  27 & $[0.52,0.54)$ & 14.7269 & 0.8436 & 0.5086 & 0.0125 \\
+  28 & $[0.54,0.56)$ & 20.0655 & 0.7253 & 0.5386 & 0.0109 \\
+  29 & $[0.56,0.58)$ & 27.4390 & 0.4204 & 0.5973 & 0.0142 \\
+  30 & $[0.58,0.60)$ & 13.3769 & 0.7060 & 0.5628 & 0.0128 \\
+  31 & $[0.60,0.62)$ & 77.9001 & 0.1250 & 0.6944 & 0.0493 \\
+  32 & $[0.62,0.64)$ & 20.4158 & 2.1512 & 0.5931 & 0.0087 \\
+  33 & $[0.64,0.66)$ & 26.7995 & 2.8383 & 0.5774 & 0.0142 \\
+  34 & $[0.66,0.68)$ & 16.1063 & $9.8313\times 10^{4}$ & -0.1136 & 0.0153 \\
+  35 & $[0.68,0.70)$ & 10.6080 & 1.2242 & 0.6999 & 0.0125 \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{（4）随机抽样与时序相关性修正}
+
+给定日前预测值 $\hat{P}_{k,t}^w$ 后，先确定其所属区间 $\mathcal{B}_i$。
+随后利用反函数法从对应条件分布中抽取实际出力样本。
+令 $u\sim U(0,1)$，则
+\begin{equation}
+  x =
+  c_i-\frac{1}{a_i}
+  \ln\left(u^{-1/b_i}-1\right)
+  \label{eq:wind-inverse-sampling}
+\end{equation}
+
+若逐时段独立抽样，生成场景容易出现不符合风电出力连续性的剧烈波动。
+因此，本文在条件分布抽样的基础上引入 AR(1) 过程描述相邻时段风电偏差的时间相关性。
+由于式~\eqref{eq:wind-versatile-cdf} 拟合的是给定预测区间下的实际出力条件分布，其均值不必等于当前预测值，故先对抽样值进行去均值化处理：
+\begin{equation}
+  \xi_{k,s,t}=x_{k,s,t}-\mu_i
+  \label{eq:wind-zero-mean-innovation}
+\end{equation}
+其中，$\mu_i$ 为区间 $\mathcal{B}_i$ 对应条件实际出力分布均值。
+随后构造相关扰动序列：
+\begin{equation}
+  d_{k,s,t} =
+  \rho d_{k,s,t-1}
+  +\lambda\sqrt{1-\rho^2}\xi_{k,s,t}
+  \label{eq:wind-ar1-disturbance}
+\end{equation}
+本文取 $\rho=0.9$、$\lambda=0.5$。
+日前预测场景 $k$ 下第 $s$ 条日内实际风电场景为
+\begin{equation}
+  P_{k,s,t}^w =
+  \min\left[
+    \max\left(\hat{P}_{k,t}^w+d_{k,s,t},0\right),1
+  \right]
+  \label{eq:wind-scenario-output}
+\end{equation}
+
+\textbf{（5）场景削减}
+
+对于每个日前预测场景，首先采用蒙特卡洛方法生成 $N_{\mathrm{raw}}=500$ 条原始日内实际出力场景。
+为降低两阶段随机优化模型的求解规模，进一步采用 K-means 方法将原始场景削减为 $N_{\mathrm{keep}}=10$ 条代表性场景。
+场景削减时，将每条日内实际出力场景视为一个 $96$ 维向量，并选取各聚类中距离聚类中心最近的原始场景作为保留场景。
+若第 $j$ 类包含 $N_j$ 条原始场景，则削减后场景概率为
+\begin{equation}
+  p_{j|k} =
+  \frac{N_j}{N_{\mathrm{raw}}}
+  \label{eq:wind-reduced-scenario-probability}
+\end{equation}
+且满足
+\begin{equation}
+  \sum_{j=1}^{N_{\mathrm{keep}}} p_{j|k} = 1
+  \label{eq:wind-reduced-probability-sum}
+\end{equation}
+
+\textbf{（6）场景集输入形式}
+
+经上述处理后，每个日前典型预测场景均对应一组削减后的日内实际风电场景。
+图~\ref{fig:ch04-wind-scenario-example} 所示的典型预测场景二及其 10 条日内实际场景，即为后续两阶段随机优化中该日前预测场景对应的风电场景集输入。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{ch04-wind-scenario-example.pdf}
+  \caption{典型预测场景二及其对应日内实际风电场景}
+  \label{fig:ch04-wind-scenario-example}
+\end{figure}
+
+该场景集可表示为
+\begin{equation}
+  \mathcal{S}_k^w =
+  \left\{
+    \left(P_{k,s,t}^w,p_{s|k}\right)
+    \middle|
+    s=1,\ldots,N_{\mathrm{keep}},\ t=1,\ldots,T
+  \right\}
+  \label{eq:wind-scenario-set-input}
+\end{equation}
+其中，$P_{k,s,t}^w$ 为日前预测场景 $k$ 下第 $s$ 条日内实际风电出力曲线，$p_{s|k}$ 为该场景的条件概率。
+在后续优化调度中，日前阶段以 $\hat{P}_{k,t}^w$ 作为风电计划输入，场景调整阶段以 $\mathcal{S}_k^w$ 中的实际出力曲线作为不确定性输入，对各场景下的功率平衡、弃风量、抽水蓄能调节和频率安全约束进行校核。
+
+\subsection{考虑频率安全的两阶段随机优化问题}
+
+基于上述风电场景集，本文构建考虑频率安全约束的两阶段随机优化调度模型。
+第一阶段在日前预测场景下确定常规机组组合、常规机组日前出力、抽水蓄能发电/抽水状态及日前功率计划；
+第二阶段在各日内实际风电场景下进行常规机组出力调整、抽水蓄能功率调整和弃风决策。
+模型在日前层和场景层均嵌入频率安全约束，使调度结果同时满足经济性、网络安全和频率安全要求。
+
+设调度时段集合为 $\mathcal{T}$，日内风电场景集合为 $\mathcal{S}$，常规机组集合为 $\mathcal{G}$，火电和水电机组集合分别为 $\mathcal{G}_{\mathrm{th}}$ 和 $\mathcal{G}_{\mathrm{hy}}$，风电场站集合为 $\mathcal{W}$。
+第一阶段决策包括常规机组开机状态 $u_{i,t}$、日前出力 $P_{i,t}^{\mathrm{DA}}$、抽水蓄能发电/抽水状态 $u_{t}^{g}$、$u_{t}^{p}$、日前发电/抽水功率 $P_{t}^{g,\mathrm{DA}}$、$P_{t}^{p,\mathrm{DA}}$ 及库容 $E_t^{\mathrm{DA}}$。
+第二阶段决策包括场景 $s$ 下常规机组上、下调功率 $\Delta P_{i,t,s}^{+}$、$\Delta P_{i,t,s}^{-}$，抽水蓄能发电功率调整 $\Delta P_{t,s}^{g,+}$、$\Delta P_{t,s}^{g,-}$，抽水功率调整 $\Delta P_{t,s}^{p,+}$、$\Delta P_{t,s}^{p,-}$，弃风功率 $P_{w,t,s}^{\mathrm{cur}}$ 及场景库容 $E_{t,s}^{\mathrm{RT}}$。
+
+\textbf{（1）目标函数}
+
+模型以日前成本和场景期望运行成本之和最小为目标：
+\begin{equation}
+  \min
+  C^{\mathrm{DA}}
+  +
+  \sum_{s\in\mathcal{S}}\pi_s C_s^{\mathrm{RT}}
+  \label{eq:two-stage-objective}
+\end{equation}
+日前成本为
+\begin{equation}
+  C^{\mathrm{DA}} =
+  \sum_{t\in\mathcal{T}}
+  \left(
+    C_{G,t}^{\mathrm{DA}}
+    +C_{\mathrm{phs},t}^{\mathrm{DA}}
+  \right)
+  \label{eq:day-ahead-cost}
+\end{equation}
+其中常规机组日前成本和抽水蓄能日前成本分别为
+\begin{equation}
+  C_{G,t}^{\mathrm{DA}} =
+  \sum_{i\in\mathcal{G}}
+  \left(
+    c_i^{\mathrm{on}}u_{i,t}
+    +c_i^{P}P_{i,t}^{\mathrm{DA}}
+    +C_{i,t}^{\mathrm{oc}}
+  \right)
+  \label{eq:day-ahead-gen-cost}
+\end{equation}
+\begin{equation}
+  C_{\mathrm{phs},t}^{\mathrm{DA}} =
+  c_g^{\mathrm{phs}}P_t^{g,\mathrm{DA}}
+  +c_p^{\mathrm{phs}}P_t^{p,\mathrm{DA}}
+  +C_t^{\mathrm{phs,oc}}
+  +C_t^{\mathrm{phs,sw}}
+  \label{eq:day-ahead-phs-cost}
+\end{equation}
+场景运行成本为
+\begin{equation}
+  C_s^{\mathrm{RT}} =
+  \sum_{t\in\mathcal{T}}
+  \left(
+    C_{G,t,s}^{\mathrm{RT}}
+    +C_{\mathrm{phs},t,s}^{\mathrm{RT}}
+    +C_{w,t,s}^{\mathrm{RT}}
+  \right)
+  \label{eq:real-time-cost}
+\end{equation}
+其中场景层常规机组调整成本、抽水蓄能调整成本和风电相关成本分别为
+\begin{equation}
+  C_{G,t,s}^{\mathrm{RT}} =
+  \sum_{i\in\mathcal{G}}
+  c_i^{P}
+  \left(
+    \Delta P_{i,t,s}^{+}
+    +\gamma \Delta P_{i,t,s}^{-}
+  \right)
+  \label{eq:real-time-gen-cost}
+\end{equation}
+\begin{equation}
+  C_{\mathrm{phs},t,s}^{\mathrm{RT}} =
+  c_g^{\mathrm{phs}}
+  \left(
+    \Delta P_{t,s}^{g,+}
+    +\Delta P_{t,s}^{g,-}
+  \right)
+  +c_p^{\mathrm{phs}}
+  \left(
+    \Delta P_{t,s}^{p,+}
+    +\Delta P_{t,s}^{p,-}
+  \right)
+  \label{eq:real-time-phs-cost}
+\end{equation}
+\begin{equation}
+  C_{w,t,s}^{\mathrm{RT}} =
+  \sum_{w\in\mathcal{W}}
+  \left[
+    c_w
+    \left(
+      P_{w,t,s}^{w}-P_{w,t,s}^{\mathrm{cur}}
+    \right)
+    +c_{\mathrm{cur}}P_{w,t,s}^{\mathrm{cur}}
+  \right]
+  \label{eq:real-time-wind-cost}
+\end{equation}
+其中，$\pi_s$ 为场景概率，$\gamma$ 为下调成本折减系数。
+
+\textbf{（2）日前调度约束}
+
+常规机组日前出力上下限、功率平衡和爬坡约束为
+\begin{subequations}
+\begin{gather}
+  u_{i,t}P_i^{\min}
+  \le P_{i,t}^{\mathrm{DA}}
+  \le u_{i,t}P_i^{\max}
+  \label{eq:da-gen-output-limit} \\
+  P_{L,t}+P_t^{p,\mathrm{DA}}
+  =
+  \sum_{i\in\mathcal{G}}P_{i,t}^{\mathrm{DA}}
+  +P_t^{g,\mathrm{DA}}
+  +\hat{P}_{t}^{w}
+  \label{eq:da-power-balance} \\
+  P_{i,t+1}^{\mathrm{DA}}-P_{i,t}^{\mathrm{DA}}
+  \le
+  S_i+\left(R_i-S_i\right)u_{i,t}
+  \label{eq:da-ramp-up} \\
+  P_{i,t}^{\mathrm{DA}}-P_{i,t+1}^{\mathrm{DA}}
+  \le
+  S_i+\left(R_i-S_i\right)u_{i,t+1}
+  \label{eq:da-ramp-down}
+\end{gather}
+\end{subequations}
+其中，$\hat{P}_{t}^{w}$ 为日前风电预测出力，$R_i$ 和 $S_i$ 分别表示常规爬坡能力和启停过程出力变化限值。
+机组启停成本与最小开停机时间约束为
+\begin{subequations}
+\begin{gather}
+  C_{i,t}^{\mathrm{oc}}
+  \ge
+  c_i^{\mathrm{su}}
+  \left(u_{i,t+1}-u_{i,t}\right)
+  \label{eq:gen-start-cost} \\
+  C_{i,t}^{\mathrm{oc}}
+  \ge
+  c_i^{\mathrm{sd}}
+  \left(u_{i,t}-u_{i,t+1}\right)
+  \label{eq:gen-stop-cost} \\
+  C_{i,t}^{\mathrm{oc}}\ge 0
+  \label{eq:gen-oc-nonnegative} \\
+  \sum_{\tau=t+1}^{t+T_i^{\min}}
+  u_{i,\tau}
+  \ge
+  T_i^{\min}
+  \left(u_{i,t+1}-u_{i,t}\right)
+  \label{eq:min-up-time} \\
+  \sum_{\tau=t+1}^{t+T_i^{\min}}
+  \left(1-u_{i,\tau}\right)
+  \ge
+  T_i^{\min}
+  \left(u_{i,t}-u_{i,t+1}\right)
+  \label{eq:min-down-time}
+\end{gather}
+\end{subequations}
+
+抽水蓄能日前运行约束包括工况互斥、功率上下限、爬坡和库容约束：
+\begin{subequations}
+\begin{gather}
+  u_t^g+u_t^p\le 1
+  \label{eq:phs-mode-exclusive} \\
+  u_t^gP_g^{\min}
+  \le P_t^{g,\mathrm{DA}}
+  \le u_t^gP_g^{\max}
+  \label{eq:phs-da-gen-limit} \\
+  u_t^pP_p^{\min}
+  \le P_t^{p,\mathrm{DA}}
+  \le u_t^pP_p^{\max}
+  \label{eq:phs-da-pump-limit} \\
+  \left|P_{t+1}^{g,\mathrm{DA}}-P_t^{g,\mathrm{DA}}\right|
+  \le R_g^{\mathrm{phs}}
+  \label{eq:phs-da-gen-ramp} \\
+  \left|P_{t+1}^{p,\mathrm{DA}}-P_t^{p,\mathrm{DA}}\right|
+  \le R_p^{\mathrm{phs}}
+  \label{eq:phs-da-pump-ramp} \\
+  E_{t+1}^{\mathrm{DA}}
+  =
+  E_t^{\mathrm{DA}}
+  +\eta_p\Delta t P_t^{p,\mathrm{DA}}
+  -\frac{\Delta t}{\eta_g}P_t^{g,\mathrm{DA}}
+  \label{eq:phs-da-energy-balance} \\
+  E^{\min}\le E_t^{\mathrm{DA}}\le E^{\max}
+  \label{eq:phs-da-energy-limit}
+\end{gather}
+\end{subequations}
+
+\textbf{（3）场景调度约束}
+
+场景 $s$ 下常规机组和抽水蓄能实际出力由日前计划叠加调整量得到：
+\begin{subequations}
+\begin{gather}
+  P_{i,t,s}^{\mathrm{RT}}
+  =
+  P_{i,t}^{\mathrm{DA}}
+  +\Delta P_{i,t,s}^{+}
+  -\Delta P_{i,t,s}^{-}
+  \label{eq:rt-gen-output} \\
+  P_{t,s}^{g,\mathrm{RT}}
+  =
+  P_t^{g,\mathrm{DA}}
+  +\Delta P_{t,s}^{g,+}
+  -\Delta P_{t,s}^{g,-}
+  \label{eq:rt-phs-gen-output} \\
+  P_{t,s}^{p,\mathrm{RT}}
+  =
+  P_t^{p,\mathrm{DA}}
+  +\Delta P_{t,s}^{p,+}
+  -\Delta P_{t,s}^{p,-}
+  \label{eq:rt-phs-pump-output}
+\end{gather}
+\end{subequations}
+上述实际出力需满足与日前层相同的出力上下限、爬坡和库容边界。
+场景功率平衡和弃风约束为
+\begin{subequations}
+\begin{gather}
+  0\le P_{w,t,s}^{\mathrm{cur}}\le P_{w,t,s}^{w}
+  \label{eq:wind-curtailment-limit} \\
+  P_{L,t}+P_{t,s}^{p,\mathrm{RT}}
+  =
+  \sum_{i\in\mathcal{G}}P_{i,t,s}^{\mathrm{RT}}
+  +P_{t,s}^{g,\mathrm{RT}}
+  +\sum_{w\in\mathcal{W}}
+  \left(
+    P_{w,t,s}^{w}-P_{w,t,s}^{\mathrm{cur}}
+  \right)
+  \label{eq:rt-power-balance}
+\end{gather}
+\end{subequations}
+
+基于直流潮流模型，节点注入功率和线路潮流约束为
+\begin{subequations}
+\begin{gather}
+  \boldsymbol{P}_{t,s}^{\mathrm{inj}}
+  =
+  \boldsymbol{M}_G\boldsymbol{P}_{t,s}^{\mathrm{RT}}
+  -\boldsymbol{P}_{L,t}
+  +\boldsymbol{M}_W
+  \left(
+    \boldsymbol{P}_{t,s}^{w}
+    -\boldsymbol{P}_{t,s}^{\mathrm{cur}}
+  \right)
+  +\boldsymbol{M}_{\mathrm{phs}}
+  \left(
+    P_{t,s}^{g,\mathrm{RT}}
+    -P_{t,s}^{p,\mathrm{RT}}
+  \right)
+  \label{eq:node-injection} \\
+  -\boldsymbol{F}^{\max}
+  \le
+  \boldsymbol{\mathrm{PTDF}}\boldsymbol{P}_{t,s}^{\mathrm{inj}}
+  \le
+  \boldsymbol{F}^{\max}
+  \label{eq:line-flow-limit}
+\end{gather}
+\end{subequations}
+
+\textbf{（4）频率安全约束}
+
+频率安全约束在日前层和场景层均施加。
+日前层系统等效阻尼、调频系数和惯性时间常数由式~\eqref{eq:freq-damping-equivalent}--\eqref{eq:freq-inertia-equivalent} 计算，频率最低点时间由式~\eqref{eq:frequency-nadir-time} 给出。
+火电、水电和抽水蓄能调频功率上界分别采用式~\eqref{eq:thermal-pfr-limit}、式~\eqref{eq:hydro-phs-pfr-simplified} 及其发电工况修正形式，并同时满足备用裕度约束。
+日前频率安全约束可统一写为
+\begin{subequations}
+\begin{gather}
+  \sum_{i\in\mathcal{G}_{\mathrm{th}}}
+  \Delta P_{i,t}^{\mathrm{th}}
+  +
+  \sum_{i\in\mathcal{G}_{\mathrm{hy}}}
+  \Delta P_{i,t}^{\mathrm{hy}}
+  +
+  \Delta P_t^{\mathrm{phs}}
+  +D_t\Delta f_{\mathrm{cr}}
+  \ge
+  \Delta P_L
+  \label{eq:da-frequency-nadir-final} \\
+  \Delta P_L
+  \le
+  T_{J,t}R_{\max}
+  \label{eq:da-frequency-rocof-final} \\
+  \Delta P_L
+  \le
+  \left(D_t+K_{G,t}\right)\Delta f_{\mathrm{ss}}^{\max}
+  \label{eq:da-frequency-ss-final}
+\end{gather}
+\end{subequations}
+
+场景层根据实时调整后的常规机组和抽水蓄能出力重新校核可用调频功率：
+\begin{subequations}
+\begin{gather}
+  \Delta P_{i,t,s}^{\mathrm{th}}S_{\mathrm{sys}}
+  \le
+  u_{i,t}P_i^{\max}
+  -P_{i,t,s}^{\mathrm{RT}}
+  \label{eq:rt-thermal-headroom-final} \\
+  \Delta P_{i,t,s}^{\mathrm{hy}}S_{\mathrm{sys}}
+  \le
+  u_{i,t}P_i^{\max}
+  -P_{i,t,s}^{\mathrm{RT}}
+  \label{eq:rt-hydro-headroom-final} \\
+  \Delta P_{t,s}^{\mathrm{phs}}S_{\mathrm{sys}}
+  \le
+  u_t^gP_g^{\max}
+  -P_{t,s}^{g,\mathrm{RT}}
+  \label{eq:rt-phs-headroom-final} \\
+  \sum_{i\in\mathcal{G}_{\mathrm{th}}}
+  \Delta P_{i,t,s}^{\mathrm{th}}
+  +
+  \sum_{i\in\mathcal{G}_{\mathrm{hy}}}
+  \Delta P_{i,t,s}^{\mathrm{hy}}
+  +
+  \Delta P_{t,s}^{\mathrm{phs}}
+  +D_t\Delta f_{\mathrm{cr}}
+  \ge
+  \Delta P_L
+  \label{eq:rt-frequency-nadir-final} \\
+  \Delta P_L
+  \le
+  T_{J,t}R_{\max}
+  \label{eq:rt-frequency-rocof-final} \\
+  \Delta P_L
+  \le
+  \left(D_t+K_{G,t}\right)\Delta f_{\mathrm{ss}}^{\max}
+  \label{eq:rt-frequency-ss-final}
+\end{gather}
+\end{subequations}
+由此，模型在每个风电实际场景下均保留满足频率最低点、ROCOF 和准稳态频率偏差要求的调频资源与系统惯量。
+
+\subsection{算例测试}
+
+\textbf{（1）算例设置}
+
+为验证所提考虑频率安全约束的两阶段随机优化调度模型，本文基于改进 EPRI 36 节点系统开展算例测试。
+系统基准容量为 100 MVA，包含 36 个节点、42 条支路和 8 台等效发电机组。
+其中，第 3 台机组为抽水蓄能机组，第 7 台机组为常规水电机组，第 4、5、8 台机组为风电场，其余机组为常规同步电源。
+模型调度时间尺度为 15 min，单日调度周期包含 96 个时段。
+
+系统中各类电源的主要容量及成本参数如表~\ref{tab:epri36-gen-cost} 所示。
+其中，常规同步机组和水电机组参与机组组合与频率支撑，风电机组按场景出力参与功率平衡，抽水蓄能机组同时参与能量搬移和频率安全支撑。
+
+\begin{table}[H]
+  \centering
+  \caption{EPRI 36 节点系统机组容量与成本参数}
+  \label{tab:epri36-gen-cost}
+  \small
+  \begin{tabular}{ccccccc}
     \toprule
-    分析对象 & 输入信息 & 输出结果 \\
+    机组编号 & 节点 & 类型 & $P^{\max}$/MW & $P^{\min}$/MW & 启动成本 & 线性成本 \\
     \midrule
-    系统惯量需求 & 扰动场景、频率约束、机组参数 & 最小惯量需求 \\
-    抽蓄支撑能力 & 配置规模、运行工况、控制参数 & 可提供支撑能力 \\
-    匹配度评价 & 惯量需求与支撑能力 & 是否满足稳定支撑要求 \\
+    1 & 1 & 常规机组 & 950 & 285 & 600 & 27 \\
+    2 & 2 & 常规机组 & 390 & 117 & 400 & 19 \\
+    3 & 3 & 抽水蓄能 & 750 & 225 & 120 & 10 \\
+    4 & 4 & 风电 & 320 & 0 & 0 & 1.0 \\
+    5 & 5 & 风电 & 800 & 0 & 0 & 1.0 \\
+    6 & 6 & 常规机组 & 150 & 45 & 500 & 22 \\
+    7 & 7 & 水电 & 250 & 75 & 80 & 8 \\
+    8 & 8 & 风电 & 540 & 0 & 0 & 1.0 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+为体现不同同步电源对频率动态的影响，算例中进一步为各机组设置阻尼系数、调频系数和惯性时间常数。
+风电场不计入同步惯量和一次调频系数；抽水蓄能在发电和抽水工况下均计入惯量与阻尼，仅发电工况计入一次调频能力。
+相关参数如表~\ref{tab:epri36-frequency-parameters} 所示。
+
+\begin{table}[H]
+  \centering
+  \caption{机组频率响应参数}
+  \label{tab:epri36-frequency-parameters}
+  \small
+  \begin{tabular}{ccccc}
+    \toprule
+    机组编号 & 类型 & $D_i$ & $K_{G,i}$ & $T_{J,i}$/s \\
+    \midrule
+    1 & 常规机组 & 2.7 & 15 & 8 \\
+    2 & 常规机组 & 2.9 & 16 & 9 \\
+    3 & 抽水蓄能 & 2.1 & 22 & 13 \\
+    6 & 常规机组 & 2.6 & 28 & 10 \\
+    7 & 水电 & 2.4 & 23 & 12 \\
+    4、5、8 & 风电 & 0 & 0 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+抽水蓄能电站的运行参数如表~\ref{tab:epri36-phs-parameters} 所示。
+在优化模型中，抽水蓄能发电和抽水工况互斥，库容按照发电、抽水功率及对应效率逐时段更新，并受到库容上下限和爬坡约束限制。
+
+\begin{table}[H]
+  \centering
+  \caption{抽水蓄能机组运行参数}
+  \label{tab:epri36-phs-parameters}
+  \small
+  \begin{tabular}{ccc}
+    \toprule
+    参数 & 数值 & 含义 \\
+    \midrule
+    $P_g^{\max}$ & 750 MW & 发电功率上限 \\
+    $P_g^{\min}$ & 225 MW & 发电功率下限 \\
+    $P_p^{\max}$ & 700 MW & 抽水功率上限 \\
+    $P_p^{\min}$ & 200 MW & 抽水功率下限 \\
+    $E^{\max}$ & 8000 MWh & 库容上限 \\
+    $E^{\min}$ & 500 MWh & 库容下限 \\
+    $E_0$ & 2000 MWh & 初始库容 \\
+    $\eta_g$ & 0.90 & 发电效率 \\
+    $\eta_p$ & 0.88 & 抽水效率 \\
+    $R_g^{\mathrm{phs}}$ & 300 MW/时段 & 发电爬坡限值 \\
+    $R_p^{\mathrm{phs}}$ & 300 MW/时段 & 抽水爬坡限值 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+为开展不同运行压力下的对照实验，本文进一步设置三类典型负荷曲线，分别对应常规日曲线D1、高峰谷差日曲线D2和高爬坡风险日曲线D3，如图~\ref{fig:ch04-load-curve-cases} 所示。
+其中，常规日曲线用于表征系统一般运行状态；高峰谷差日曲线用于考察抽水蓄能在能量搬移和备用配置中的作用；高爬坡风险日曲线用于刻画负荷快速变化条件下机组组合、调频备用和频率安全约束之间的耦合关系。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{ch04-load-curve-cases.pdf}
+  \caption{三类典型负荷曲线}
+  \label{fig:ch04-load-curve-cases}
+\end{figure}
+
+算例中设置最大有功扰动为 100 MW，并在日前层和各风电实际场景层同时校核频率变化率、频率最低点和准稳态频率偏差约束。
+三类频率安全指标统一设置为：系统 ROCOF 不超过 1 Hz/s，频率最低点跌落不超过 0.5 Hz，准稳态频率偏差不超过 0.3 Hz。
+上述系统参数、风电场景集和负荷曲线共同构成两阶段随机优化调度模型的输入，用于生成满足频率安全要求的可执行运行方式。
+
+\textbf{（2）算例结果}
+
+为分析频率安全约束及不同调频资源建模方式对优化调度结果的影响，本文设置无频率约束、全设备支撑和仅火电支撑三类模型，并分别在常规日、高峰谷差日和高爬坡风险日三类负荷场景下求解，共形成 9 组对照实验。
+其中，全设备支撑表示火电、水电和抽水蓄能均参与频率支撑建模；仅火电支撑表示仅计及火电机组的惯量、阻尼和一次调频支撑能力。
+三类模型采用相同的频率安全指标限值。
+各组实验的总成本结果如表~\ref{tab:ch04-case-cost-results} 所示，期望弃风量结果如表~\ref{tab:ch04-case-curtailment-results} 所示。
+
+\begin{table}[H]
+  \centering
+  \caption{不同频率约束模型下的总成本对比}
+  \label{tab:ch04-case-cost-results}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    负荷场景 & 无频率约束 & 全设备支撑 & 仅火电支撑 \\
+    \midrule
+    常规日 & 692564.31 & 692903.25 & 693831.92 \\
+    高峰谷差日 & 724516.86 & 729532.69 & 732597.01 \\
+    高爬坡风险日 & 745992.95 & 749908.62 & 757291.01 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{不同频率约束模型下的期望弃风量对比}
+  \label{tab:ch04-case-curtailment-results}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    负荷场景 & 无频率约束 & 全设备支撑 & 仅火电支撑 \\
+    \midrule
+    常规日 & 12.54 & 14.46 & 14.46 \\
+    高峰谷差日 & 2.42 & 5.62 & 5.62 \\
+    高爬坡风险日 & 4.48 & 5.74 & 5.54 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由表~\ref{tab:ch04-case-cost-results} 可见，无频率约束模型的总成本最低，但不能保证扰动后的频率安全。
+计及频率安全约束后，总成本均有所增加；其中，全设备支撑模型在三类负荷场景下均低于仅火电支撑模型，降幅分别为 928.66、3064.33 和 7382.40。
+这表明水电和抽水蓄能的支撑能力可替代部分火电频率支撑需求，从而降低满足相同频率安全指标时的运行成本。
+
+由表~\ref{tab:ch04-case-curtailment-results} 可见，频率安全约束会提高期望弃风量。
+常规日和高峰谷差日中，两类频率约束模型的弃风量相同，说明差异主要体现为成本降低；高爬坡风险日中，全设备支撑模型弃风略高，但总成本明显降低，体现了风电消纳与频率支撑成本之间的权衡。
+
+为进一步分析高峰谷差日场景下不同频率约束模型对调度结果的影响，图~\ref{fig:ch04-d2-stack-results} 给出了 D2 负荷场景下三类模型的机组出力堆叠结果。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.86\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-d2-stack-base.pdf}
+    \caption{无频率约束}
+  \end{subfigure}
+
+  \begin{subfigure}[b]{0.86\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-d2-stack-thermal-fc.pdf}
+    \caption{仅火电支撑}
+  \end{subfigure}
+
+  \begin{subfigure}[b]{0.86\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-d2-stack-full-fc.pdf}
+    \caption{全设备支撑}
+  \end{subfigure}
+  \caption{D2 负荷场景下不同模型的机组出力堆叠结果}
+  \label{fig:ch04-d2-stack-results}
+\end{figure}
+
+由图~\ref{fig:ch04-d2-stack-results} 可见，仅火电支撑下系统需要更多依赖火电机组维持频率安全。
+全设备支撑计入水电和抽水蓄能支撑能力后，火电出力安排更灵活，因而在满足相同频率指标的同时降低运行成本。
+
+图~\ref{fig:ch04-d2-phs-results} 给出了 D2 负荷场景下三类模型的抽水蓄能出力结果。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.86\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-d2-phs-base.pdf}
+    \caption{无频率约束}
+  \end{subfigure}
+
+  \begin{subfigure}[b]{0.86\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-d2-phs-thermal-fc.pdf}
+    \caption{仅火电支撑}
+  \end{subfigure}
+
+  \begin{subfigure}[b]{0.86\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-d2-phs-full-fc.pdf}
+    \caption{全设备支撑}
+  \end{subfigure}
+  \caption{D2 负荷场景下不同模型的抽水蓄能出力结果}
+  \label{fig:ch04-d2-phs-results}
+\end{figure}
+
+由图~\ref{fig:ch04-d2-phs-results} 可见，无频率约束下抽水蓄能主要服务于削峰填谷。
+全设备支撑下，抽水蓄能出力与频率安全约束耦合更强，说明其不仅承担能量搬移功能，也可作为频率安全支撑资源参与调度。
+
+从负荷场景维度看，三类模型下总成本均由常规日、高峰谷差日到高爬坡风险日依次上升。
+高峰谷差日增加了峰谷能量搬移压力，高爬坡风险日进一步提高了调节容量和频率支撑需求。
+上述结果表明，全设备支撑模型能够在保证频率安全的同时利用水电和抽水蓄能的动态支撑能力，为后续匹配分析提供调度断面。
+
+\section{抽水蓄能稳定支撑能力评估}
+
+\subsection{稳定支撑能力评估体系}
+
+在获得满足频率安全约束的系统运行方式后，可进一步从扰动后的系统频率响应和抽水蓄能功率支撑过程两个层面评估其稳定支撑能力。
+系统响应指标用于刻画扰动后频率动态是否满足安全要求，抽蓄支撑指标用于量化抽水蓄能在扰动过程中的有功支撑幅值和响应速度。
+
+\textbf{（1）系统响应指标}
+
+设系统遭受有功扰动后频率偏差为 $\Delta f(t)$，观测时间窗为 $[0,T_{\mathrm{obs}}]$。
+本文选取最大 ROCOF、最低点频率偏差、准稳态频率偏差和频率恢复时间作为系统响应指标。
+
+最大 ROCOF 用于表征扰动初期频率变化速度，其定义为
+\begin{equation}
+  R_{\mathrm{ROCOF}}^{\max}
+  =
+  \max_{t\in[0,T_{\mathrm{obs}}]}
+  \left|
+  \frac{\mathrm{d}\Delta f(t)}{\mathrm{d}t}
+  \right|
+  \label{eq:ch04-max-rocof-index}
+\end{equation}
+
+最低点频率偏差用于衡量扰动后频率最低点的跌落程度，其定义为
+\begin{equation}
+  \Delta f_{\mathrm{nadir}}
+  =
+  \left|
+  \min_{t\in[0,T_{\mathrm{obs}}]}
+  \Delta f(t)
+  \right|
+  \label{eq:ch04-nadir-index}
+\end{equation}
+
+准稳态频率偏差用于描述一次调频作用后系统频率的最终偏移程度。取观测时间窗末端的准稳态频率偏差为
+\begin{equation}
+  \Delta f_{\mathrm{ss}}
+  =
+  \left|
+  \Delta f(T_{\mathrm{obs}})
+  \right|
+  \label{eq:ch04-ss-index}
+\end{equation}
+
+频率恢复时间用于衡量频率偏差进入并保持在允许恢复带内所需时间。设恢复判据阈值为 $\varepsilon_f$，则频率恢复时间可表示为
+\begin{equation}
+  T_{\mathrm{rec}}
+  =
+  \inf
+  \left\{
+  t\mid
+  |\Delta f(\tau)|\le \varepsilon_f,\ \forall \tau\in[t,T_{\mathrm{obs}}]
+  \right\}
+  \label{eq:ch04-recovery-time-index}
+\end{equation}
+
+上述指标分别对应扰动初期、频率最低点、准稳态阶段和恢复过程，可较完整地反映系统频率动态安全水平。
+
+\textbf{（2）抽蓄支撑指标}
+
+设抽水蓄能机组扰动前有功功率为 $P_{\mathrm{phs}}(0^-)$，扰动后有功功率为 $P_{\mathrm{phs}}(t)$，则其有功支撑量定义为
+\begin{equation}
+  \Delta P_{\mathrm{phs}}(t)
+  =
+  P_{\mathrm{phs}}(t)-P_{\mathrm{phs}}(0^-)
+  \label{eq:ch04-phs-support-power}
+\end{equation}
+
+最大有功支撑量用于表征抽水蓄能在扰动过程中可提供的最大功率支撑幅值，其定义为
+\begin{equation}
+  \Delta P_{\mathrm{phs}}^{\max}
+  =
+  \max_{t\in[0,T_{\mathrm{obs}}]}
+  \Delta P_{\mathrm{phs}}(t)
+  \label{eq:ch04-phs-max-support}
+\end{equation}
+
+90\% 支撑响应时间用于刻画抽水蓄能达到主要支撑能力所需时间，其定义为
+\begin{equation}
+  T_{\mathrm{phs}}^{90}
+  =
+  \inf
+  \left\{
+  t\mid
+  \Delta P_{\mathrm{phs}}(t)\ge 0.9\Delta P_{\mathrm{phs}}^{\max}
+  \right\}
+  \label{eq:ch04-phs-90-time}
+\end{equation}
+
+最大支撑占扰动比例用于衡量抽水蓄能对故障功率缺额的覆盖程度。设扰动功率缺额为 $\Delta P_L$，则
+\begin{equation}
+  \eta_{\mathrm{phs}}
+  =
+  \frac{\Delta P_{\mathrm{phs}}^{\max}}{\Delta P_L}
+  \times 100\%
+  \label{eq:ch04-phs-support-ratio}
+\end{equation}
+
+其中，$\Delta P_{\mathrm{phs}}^{\max}$ 反映支撑能力上限，$T_{\mathrm{phs}}^{90}$ 反映支撑响应速度，$\eta_{\mathrm{phs}}$ 反映抽水蓄能对系统功率缺额的相对支撑贡献。
 
 \section{本章小结}
 
