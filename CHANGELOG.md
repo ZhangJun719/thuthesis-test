@@ -6,14 +6,31 @@
 
 ## [Unreleased]
 
+## [v7.7.0] - 2026-05-10
+
+本次模板更新包含了对教务处 2026 年 4 月更新的本科生综合论文训练写作指南（[#1059](https://github.com/tuna/thuthesis/pull/1059)）的适配。
+
 ### Added
 
-- 添加苏世民学院格式（[#1037](https://github.com/tuna/thuthesis/discussions/1037)）。。
+- 添加多个格式控制选项，并在此基础上支持苏世民学院的格式变体（[#1038](https://github.com/tuna/thuthesis/pull/1038)）。增加的选项包括（加粗为默认值）：
+  - `footnote-style`: **`circled`** / `plain`
+  - `figure-numbering`: **`chapter`** / `global`
+  - `table-numbering`: **`chapter`** / `global`
+  - `equation-numbering`: **`chapter`** / `global`
+  - `footnote-numbering`: **`page`** / `chapter` / `global`（只能在 `\documentclass` 中使用）
+  - `style-override`: **`none`** / `schwarzman`（只能在 `\documentclass` 中使用）
 
 ### Changed
 
 - `Biblatex` 的斜线不再默认使用等宽字体（[#1018](https://github.com/tuna/thuthesis/discussions/1018)）。
 - 使用“学科”作为 PDF 文档属性的“主题”（[#1025](https://github.com/tuna/thuthesis/issues/1025)）。
+- 中文著者-出版年制引用标注的括号改为全角（[#1054](https://github.com/tuna/thuthesis/issues/1054)）。
+- 声明页改为默认带页眉页脚（[#1056](https://github.com/tuna/thuthesis/pull/1056)）。
+- 著者-出版年制参考文献表的悬挂缩进改为 2 em。
+
+### Deprecated
+
+- 外文资料的调研报告（`survey`）和书面翻译（`translation`）环境已被弃用。
 
 ### Fixed
 
@@ -22,6 +39,9 @@
 - 修正本科生封面“联合指导教师”过窄的问题（[#1017](https://github.com/tuna/thuthesis/issues/1017)）。
 - 本科生的顺序编码制引用中两个连续序号之间使用逗号分割（[#1027](https://github.com/tuna/thuthesis/discussions/1027)）。
 - 修正了调用 `mathtools` 后 `\eqref` 与前文间距的问题（[#1043](https://github.com/tuna/thuthesis/discussions/1043)）。
+- 修正本科生附录的参考文献标题格式（[#1058](https://github.com/tuna/thuthesis/issues/1058)）。
+- 修正本科生 `biblatex` 顺序编码制参考文献表的悬挂缩进为 1cm。
+- 修正 `biblatex` 的 `\citet` 错误的上标（[#1032](https://github.com/tuna/thuthesis/issues/1032)）。
 
 ## [v7.6.0] - 2025-03-28
 
@@ -1049,7 +1069,8 @@
 
 
 
-[Unreleased]: https://github.com/tuna/thuthesis/compare/v7.6.0...HEAD
+[Unreleased]: https://github.com/tuna/thuthesis/compare/v7.7.0...HEAD
+[v7.7.0]:     https://github.com/tuna/thuthesis/compare/v7.6.0...v7.7.0
 [v7.6.0]:     https://github.com/tuna/thuthesis/compare/v7.5.2...v7.6.0
 [v7.5.2]:     https://github.com/tuna/thuthesis/compare/v7.5.1...v7.5.2
 [v7.5.1]:     https://github.com/tuna/thuthesis/compare/v7.5.0...v7.5.1

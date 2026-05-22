@@ -6,6 +6,7 @@
 \section{本章引言}
 
 第三章从多类暂态扰动场景出发，分析了规模化抽水蓄能机组对系统频率稳定和电压稳定的支撑作用。
+限于篇幅，本文第四章以暂态频率安全为研究对象，围绕抽水蓄能频率支撑能力与系统频率安全需求的匹配关系开展支撑能力评估研究。
 本章围绕“暂态风险下，抽水蓄能支撑能力能否匹配系统惯量需求”这一关键问题展开研究。
 首先，结合系统扰动功率、等效惯量、一次调频响应等因素，分析频率稳定约束下的系统最小惯量需求；
 随后，面向典型暂态风险场景，建立由频率变化率约束和频率最低点约束共同决定的最小惯量需求评估方法；
@@ -13,7 +14,7 @@
 
 \section{面向频率稳定问题的系统最小惯量需求评估}
 
-\subsection{系统最小惯量需求评估方法}
+\subsection{系统惯量需求评估框架与实现思路}
 
 系统最小惯量需求用于描述电力系统在给定扰动风险和频率安全边界下维持频率稳定所需的最低惯量水平。
 在高比例新能源系统中，风电等电力电子接口电源替代部分同步机组后，系统等效惯量随常规机组开机组合、风电出力水平以及抽水蓄能运行方式变化而变化。
@@ -37,10 +38,17 @@
 随后建立风电场景集，描述风电不确定性对运行方式和惯量需求的影响；
 最后建立考虑频率安全约束的两阶段随机优化模型，为后续抽水蓄能稳定支撑能力评估提供运行断面和对比基础。
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\linewidth]{ch04-inertia-evaluation-framework.pdf}
+  \caption{系统惯量需求评估框架与实现思路}
+  \label{fig:ch04-inertia-evaluation-framework}
+\end{figure}
+
 \subsection{频率安全约束构建}
 
 系统遭受有功功率扰动后的典型频率响应过程如图~\ref{fig:ch04-frequency-response-process} 所示。
-扰动后频率动态可分为惯量响应、一次调频动作和准稳态恢复三个阶段，对应的安全指标主要包括频率变化率、频率最低点和准稳态频率偏差。
+扰动后频率动态可分为惯量响应、一次调频响应两个阶段，对应的安全指标主要包括频率变化率、频率最低点和准稳态频率偏差。
 
 \begin{figure}[H]
   \centering
@@ -125,8 +133,55 @@
 
 \textbf{（2）机组调频功率支撑约束}
 
+在频率最低点前，频率偏差按线性轨迹近似为
+\begin{equation}
+  \Delta f(t) \approx \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}}t
+  \label{eq:pfr-frequency-ramp}
+\end{equation}
+其拉普拉斯变换为
+\begin{equation}
+  \Delta f(s) \approx \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}s^2}
+  \label{eq:pfr-frequency-ramp-laplace}
+\end{equation}
+
 火电机组调频功率采用再热汽轮机模型近似。
-设火电机组集合为 $\mathcal{G}_{\mathrm{th}}$，归一化调频系数为 $K_{i}^{\mathrm{th}}=S_iK_{G,i}/S_\mathrm{sys}$，再热时间常数为 $T_R^{\mathrm{th}}$，高压缸功率比例为 $F_R^{\mathrm{th}}$，则
+设火电机组集合为 $\mathcal{G}_{\mathrm{th}}$，归一化调频系数为 $K_{i}^{\mathrm{th}}=S_iK_{G,i}/S_\mathrm{sys}$，再热时间常数为 $T_R^{\mathrm{th}}$，高压缸功率比例为 $F_R^{\mathrm{th}}$，则火电机组 $i$ 的频率偏差至机械功率增量传递函数为
+\begin{equation}
+  G_i^{\mathrm{th}}(s)=
+  K_i^{\mathrm{th}}
+  \frac{1+sF_R^{\mathrm{th}}T_R^{\mathrm{th}}}{1+sT_R^{\mathrm{th}}}
+  \label{eq:thermal-transfer-function}
+\end{equation}
+采用式~\eqref{eq:pfr-frequency-ramp-laplace} 所示的最低点前频率线性轨迹近似，可得火电机组调频功率增量的拉氏域表达为
+\begin{equation}
+  \Delta P_i^{\mathrm{th}}(s)=
+  K_i^{\mathrm{th}}
+  \frac{1+sF_R^{\mathrm{th}}T_R^{\mathrm{th}}}{1+sT_R^{\mathrm{th}}}
+  \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}s^2}
+  \label{eq:thermal-power-laplace}
+\end{equation}
+对式~\eqref{eq:thermal-power-laplace} 作拉普拉斯反变换，有
+\begin{equation}
+  \Delta P_i^{\mathrm{th}}(t)=
+  K_i^{\mathrm{th}}\frac{\Delta f_{\mathrm{cr}}}{t_{m,t}}
+  \left[
+    t-\left(1-F_R^{\mathrm{th}}\right)T_R^{\mathrm{th}}
+    \left(1-\mathrm{e}^{-t/T_R^{\mathrm{th}}}\right)
+  \right]
+  \label{eq:thermal-power-time-domain}
+\end{equation}
+因此，在 $t=t_{m,t}$ 处，火电机组 $i$ 可提供的一次调频功率为
+\begin{equation}
+  \Delta P_i^{\mathrm{th}}(t_{m,t})=
+  K_i^{\mathrm{th}}\Delta f_{\mathrm{cr}}
+  \left[
+    1-\left(1-F_R^{\mathrm{th}}\right)
+    \frac{T_R^{\mathrm{th}}}{t_{m,t}}
+    \left(1-\mathrm{e}^{-t_{m,t}/T_R^{\mathrm{th}}}\right)
+  \right]
+  \label{eq:thermal-power-nadir-exact}
+\end{equation}
+为便于嵌入优化调度模型，对指数项作二阶泰勒展开，并结合式~\eqref{eq:frequency-nadir-time}，可得火电机组的线性化调频功率约束：
 \begin{subequations}
 \begin{gather}
   \Delta P_{i,t}^{\mathrm{th}} \ge 0
@@ -146,7 +201,7 @@
   \frac{\pi\Delta f_{\mathrm{cr}}}{4T_R^{\mathrm{th}}\Delta P_L}
   \label{eq:thermal-alpha}
 \end{equation}
-调频功率受上备用约束限制：
+火电机组调频功率还需受上备用约束限制：
 \begin{equation}
   \Delta P_{i,t}^{\mathrm{th}}S_\mathrm{sys}
   \le u_{i,t}P_{i}^{\max}-P_{i,t}
@@ -210,17 +265,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   A_m = R_{T,m}T_{R,m}K_{G,m}
   \label{eq:hydro-simplified-a}
 \end{equation}
-在频率最低点前，频率偏差按线性轨迹近似为
-\begin{equation}
-  \Delta f(t) \approx \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}}t
-  \label{eq:hydro-frequency-ramp}
-\end{equation}
-其拉普拉斯变换为
-\begin{equation}
-  \Delta f(s) \approx \frac{\Delta f_{\mathrm{cr}}}{t_{m,t}s^2}
-  \label{eq:hydro-frequency-ramp-laplace}
-\end{equation}
-由式~\eqref{eq:hydro-phs-transfer-simplified} 可得机组 $m$ 的调频功率增量为
+由式~\eqref{eq:hydro-phs-transfer-simplified} 和式~\eqref{eq:pfr-frequency-ramp-laplace} 可得机组 $m$ 的调频功率增量为
 \begin{equation}
   \Delta P_m(s) =
   \frac{
@@ -372,7 +417,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 \end{equation}
 其中，$x$ 为实际风电出力标幺值，$a_i$、$b_i$、$c_i$ 为第 $i$ 个预测区间对应的分布参数。
 所有区间的拟合参数组成矩阵 $\boldsymbol{\Theta}\in\mathbb{R}^{N_{\mathrm{bin}}\times 3}$。
-本文采用的部分预测出力区间通用分布拟合参数及对应 RMSE 如表~\ref{tab:wind-versatile-parameters} 所示。
+本文采用的部分预测出力区间通用分布拟合参数及对应均方根误差（root mean square error, RMSE）如表~\ref{tab:wind-versatile-parameters} 所示。
 表中选取第 16--35 个预测区间，用于展示通用分布参数的典型取值。
 
 \begin{table}[H]
@@ -423,7 +468,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 \end{equation}
 
 若逐时段独立抽样，生成场景容易出现不符合风电出力连续性的剧烈波动。
-因此，本文在条件分布抽样的基础上引入 AR(1) 过程描述相邻时段风电偏差的时间相关性。
+因此，本文在条件分布抽样的基础上引入一阶自回归（autoregressive, AR(1)）过程描述相邻时段风电偏差的时间相关性。
 由于式~\eqref{eq:wind-versatile-cdf} 拟合的是给定预测区间下的实际出力条件分布，其均值不必等于当前预测值，故先对抽样值进行去均值化处理：
 \begin{equation}
   \xi_{k,s,t}=x_{k,s,t}-\mu_i
@@ -497,8 +542,8 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 模型在日前层和场景层均嵌入频率安全约束，使调度结果同时满足经济性、网络安全和频率安全要求。
 
 设调度时段集合为 $\mathcal{T}$，日内风电场景集合为 $\mathcal{S}$，常规机组集合为 $\mathcal{G}$，火电和水电机组集合分别为 $\mathcal{G}_{\mathrm{th}}$ 和 $\mathcal{G}_{\mathrm{hy}}$，风电场站集合为 $\mathcal{W}$。
-第一阶段决策包括常规机组开机状态 $u_{i,t}$、日前出力 $P_{i,t}^{\mathrm{DA}}$、抽水蓄能发电/抽水状态 $u_{t}^{g}$、$u_{t}^{p}$、日前发电/抽水功率 $P_{t}^{g,\mathrm{DA}}$、$P_{t}^{p,\mathrm{DA}}$ 及库容 $E_t^{\mathrm{DA}}$。
-第二阶段决策包括场景 $s$ 下常规机组上、下调功率 $\Delta P_{i,t,s}^{+}$、$\Delta P_{i,t,s}^{-}$，抽水蓄能发电功率调整 $\Delta P_{t,s}^{g,+}$、$\Delta P_{t,s}^{g,-}$，抽水功率调整 $\Delta P_{t,s}^{p,+}$、$\Delta P_{t,s}^{p,-}$，弃风功率 $P_{w,t,s}^{\mathrm{cur}}$ 及场景库容 $E_{t,s}^{\mathrm{RT}}$。
+第一阶段决策包括常规机组开机状态 $u_{i,t}$、日前（day-ahead, DA）出力 $P_{i,t}^{\mathrm{DA}}$、抽水蓄能发电/抽水状态 $u_{t}^{g}$、$u_{t}^{p}$、日前发电/抽水功率 $P_{t}^{g,\mathrm{DA}}$、$P_{t}^{p,\mathrm{DA}}$ 及库容 $E_t^{\mathrm{DA}}$。
+第二阶段决策包括场景 $s$ 下常规机组上、下调功率 $\Delta P_{i,t,s}^{+}$、$\Delta P_{i,t,s}^{-}$，抽水蓄能发电功率调整 $\Delta P_{t,s}^{g,+}$、$\Delta P_{t,s}^{g,-}$，抽水功率调整 $\Delta P_{t,s}^{p,+}$、$\Delta P_{t,s}^{p,-}$，弃风功率 $P_{w,t,s}^{\mathrm{cur}}$ 及实时（real-time, RT）库容 $E_{t,s}^{\mathrm{RT}}$。
 
 \textbf{（1）目标函数}
 
@@ -744,6 +789,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \label{eq:line-flow-limit}
 \end{gather}
 \end{subequations}
+其中，$\boldsymbol{\mathrm{PTDF}}$ 为功率转移分布因子（power transfer distribution factor, PTDF）矩阵。
 
 \textbf{（4）频率安全约束}
 
@@ -1017,7 +1063,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 
 从负荷场景维度看，三类模型下总成本均由常规日、高峰谷差日到高爬坡风险日依次上升。
 高峰谷差日增加了峰谷能量搬移压力，高爬坡风险日进一步提高了调节容量和频率支撑需求。
-上述结果表明，全设备支撑模型能够在保证频率安全的同时利用水电和抽水蓄能的动态支撑能力，为后续匹配分析提供调度断面。
+上述结果表明，全设备支撑模型能够在保证频率安全的同时利用水电和抽水蓄能的动态支撑能力，为后续匹配分析提供潮流断面。
 
 \section{抽水蓄能稳定支撑能力评估}
 
@@ -1125,7 +1171,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 
 为验证优化调度结果在暂态过程中的频率安全性，本文在 PSASP 中开展实际暂态仿真。
 仿真采用 4.2 节两阶段随机优化模型给出的调度结果，并分别选取常规日 D1、高峰谷差日 D2 和高爬坡风险日 D3 下第 76 时段的潮流断面作为初始运行方式。
-设置三类有功扰动场景：BUS16 负荷突增 100 MW、4 号风电机组受扰动功率骤降 100 MW、6 号火电机组突然切除。
+设置两类有功扰动场景：BUS16 负荷突增 100 MW、6 号火电机组突然切除。
 
 对每类故障，均比较无频率约束、仅火电支撑和全设备支撑三类调度断面的频率响应。
 其中，无频率约束表示优化模型不显式校核频率安全；仅火电支撑表示频率约束中仅计及火电机组支撑能力；全设备支撑表示火电、水电和抽水蓄能均参与频率支撑建模。
@@ -1222,19 +1268,20 @@ D2 负荷场景下，BUS16 负荷突增故障对应的系统响应指标和抽�
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.72\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-bus16-phsidx-1.pdf}
-    \caption{最大有功支撑量}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.72\linewidth}
+  \begin{subfigure}[b]{0.45\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-phsidx-2.pdf}
     \caption{90\% 支撑响应时间}
   \end{subfigure}
+  \par\medskip
 
-  \begin{subfigure}[b]{0.72\linewidth}
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-bus16-phsidx-1.pdf}
+    \caption{最大有功支撑量}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-phsidx-3.pdf}
     \caption{最大支撑占扰动比例}
@@ -1246,120 +1293,7 @@ D2 负荷场景下，BUS16 负荷突增故障对应的系统响应指标和抽�
 由图~\ref{fig:ch04-bus16-sysidx} 可见，取消抽水蓄能响应后最低点频率偏差和准稳态频率偏差明显增大。
 图~\ref{fig:ch04-bus16-phsidx} 表明抽水蓄能承担了主要有功支撑，其最大支撑占扰动比例高于火电和水电。
 
-\textbf{（3）4 号风电机组功率骤降故障}
-
-4 号风电机组功率骤降 100 MW 时，三类负荷场景下不同调度模型的系统频率响应如图~\ref{fig:ch04-wind4-freq} 所示。
-
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}[b]{0.82\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-freq-1.pdf}
-    \caption{常规日 D1}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.82\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-freq-2.pdf}
-    \caption{高峰谷差日 D2}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.82\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-freq-3.pdf}
-    \caption{高爬坡风险日 D3}
-  \end{subfigure}
-  \caption{4 号风电机组功率骤降故障下三类负荷场景的调度模型频率响应}
-  \label{fig:ch04-wind4-freq}
-\end{figure}
-
-由图~\ref{fig:ch04-wind4-freq} 可见，风电骤降会造成较明显的频率跌落。
-无频率约束断面在部分负荷场景下越过安全边界，而计及频率约束后，系统频率最低点和准稳态频率偏差均得到改善。
-
-三类负荷场景中抽水蓄能不同响应方式下的系统频率响应如图~\ref{fig:ch04-wind4-phsresp} 所示。
-
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}[b]{0.82\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-phsresp-1.pdf}
-    \caption{常规日 D1}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.82\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-phsresp-2.pdf}
-    \caption{高峰谷差日 D2}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.82\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-phsresp-3.pdf}
-    \caption{高爬坡风险日 D3}
-  \end{subfigure}
-  \caption{4 号风电机组功率骤降故障下三类负荷场景的抽水蓄能响应对比}
-  \label{fig:ch04-wind4-phsresp}
-\end{figure}
-
-由图~\ref{fig:ch04-wind4-phsresp} 可见，抽水蓄能全响应能够有效抬升频率最低点并减小准稳态偏差。
-当抽水蓄能不参与有功响应时，系统频率恢复显著变慢。
-
-D2 负荷场景下，对应系统响应指标和抽水蓄能支撑指标如图~\ref{fig:ch04-wind4-sysidx} 和图~\ref{fig:ch04-wind4-phsidx} 所示。
-
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}[b]{0.45\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-sysidx-1.pdf}
-    \caption{最大 ROCOF}
-  \end{subfigure}
-  \begin{subfigure}[b]{0.45\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-sysidx-2.pdf}
-    \caption{最低点频率偏差}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.45\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-sysidx-3.pdf}
-    \caption{准稳态频率偏差}
-  \end{subfigure}
-  \begin{subfigure}[b]{0.45\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-sysidx-4.pdf}
-    \caption{频率恢复时间}
-  \end{subfigure}
-  \caption{D2 负荷场景下 4 号风电机组功率骤降故障的系统响应指标对比}
-  \label{fig:ch04-wind4-sysidx}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}[b]{0.72\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-phsidx-1.pdf}
-    \caption{最大有功支撑量}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.72\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-phsidx-2.pdf}
-    \caption{90\% 支撑响应时间}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.72\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-wind4-phsidx-3.pdf}
-    \caption{最大支撑占扰动比例}
-  \end{subfigure}
-  \caption{D2 负荷场景下 4 号风电机组功率骤降故障的抽水蓄能支撑指标对比}
-  \label{fig:ch04-wind4-phsidx}
-\end{figure}
-
-由图~\ref{fig:ch04-wind4-sysidx} 可见，无频率约束断面的最低点频率偏差和准稳态频率偏差已超过安全限值，验证了频率安全约束的必要性。
-图~\ref{fig:ch04-wind4-phsidx} 表明抽水蓄能在该扰动下提供了主要有功支撑，是抑制风电骤降频率风险的重要资源。
-
-\textbf{（4）6 号火电机组切除故障}
+\textbf{（3）6 号火电机组切除故障}
 
 6 号火电机组突然切除时，三类负荷场景下不同调度模型的系统频率响应如图~\ref{fig:ch04-gen6-freq} 所示。
 
@@ -1448,19 +1382,20 @@ D2 负荷场景下，对应系统响应指标和抽水蓄能支撑指标如图~\
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.72\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{ch04-gen6-phsidx-1.pdf}
-    \caption{最大有功支撑量}
-  \end{subfigure}
-
-  \begin{subfigure}[b]{0.72\linewidth}
+  \begin{subfigure}[b]{0.45\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-phsidx-2.pdf}
     \caption{90\% 支撑响应时间}
   \end{subfigure}
+  \par\medskip
 
-  \begin{subfigure}[b]{0.72\linewidth}
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ch04-gen6-phsidx-1.pdf}
+    \caption{最大有功支撑量}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-phsidx-3.pdf}
     \caption{最大支撑占扰动比例}
@@ -1472,18 +1407,16 @@ D2 负荷场景下，对应系统响应指标和抽水蓄能支撑指标如图~\
 由图~\ref{fig:ch04-gen6-sysidx} 可见，火电切机故障下全设备支撑断面的系统频率指标保持在安全范围内；若取消抽水蓄能响应，最大 ROCOF 和恢复时间明显增大。
 图~\ref{fig:ch04-gen6-phsidx} 进一步表明，抽水蓄能在火电切机后能够快速提供有功功率补偿，对减小功率缺额冲击具有直接作用。
 
-综上，PSASP 暂态仿真结果表明，频率安全约束能够有效筛除部分暂态频率不安全的经济调度断面；同时，抽水蓄能在负荷突增、风电骤降和火电切机等故障下均能提供显著有功支撑，对改善频率最低点、准稳态频率偏差和恢复时间具有重要作用。
+综上，PSASP 暂态仿真结果表明，频率安全约束能够有效筛除部分暂态频率不安全的经济调度断面；同时，抽水蓄能在负荷突增和火电切机故障下均能提供显著有功支撑，对改善频率最低点、准稳态频率偏差和恢复时间具有重要作用。
 
 \section{本章小结}
 
-本章围绕高比例新能源接入条件下的频率安全问题，建立了考虑风电不确定性和抽水蓄能支撑能力的系统运行方式生成与稳定支撑能力评估方法。
-首先，基于平均系统频率响应模型构建了 ROCOF、频率最低点和准稳态频率偏差约束，并结合火电、水电和抽水蓄能机组的传递函数推导了机组调频功率支撑约束。
-针对水电和抽水蓄能传递函数形式复杂、不便直接嵌入优化模型的问题，本章对其进行工程化简化，并通过频域和时域响应对比说明简化模型能够满足后续频率安全约束建模需要。
+本章围绕高比例新能源接入条件下的频率暂态风险评估需求，建立了计及风电不确定性、频率安全约束和抽水蓄能支撑能力的调度与验证方法，主要工作如下：
 
-其次，针对风电出力不确定性，构建了基于典型预测场景、条件概率分布拟合、随机抽样、时序相关性修正和场景削减的风电场景集生成方法。
-在此基础上，建立了考虑频率安全约束的两阶段随机优化调度模型，日前阶段确定机组组合、常规机组出力和抽水蓄能运行计划，场景阶段刻画风电实际出力偏差下的再调度过程。
-算例结果表明，无频率约束模型虽然具有较低运行成本，但无法保证扰动后的频率安全；全设备支撑模型能够在满足相同频率安全指标的同时显式利用水电和抽水蓄能的动态支撑能力，相比仅火电支撑模型具有更低的运行成本。
+（1）构建了系统惯量需求评估框架与频率安全约束。基于平均系统频率响应模型，综合考虑 ROCOF、频率最低点和准稳态频率偏差等安全指标，将火电、水电和抽水蓄能机组的调频动态纳入系统频率响应分析，形成可嵌入优化调度模型的频率安全约束。
 
-最后，本章构建了抽水蓄能稳定支撑能力评估指标体系，从系统响应侧选取最大 ROCOF、最低点频率偏差、准稳态频率偏差和频率恢复时间，从抽蓄支撑侧选取最大有功支撑量、90\% 支撑响应时间和最大支撑占扰动比例。
-基于 PSASP 暂态仿真，分别选取 D1、D2 和 D3 三类负荷场景下第 76 时段潮流断面，设置 BUS16 负荷突增、4 号风电机组功率骤降和 6 号火电机组切除三类故障。
-仿真结果验证了所提频率安全约束优化模型的有效性，同时表明抽水蓄能在扰动后能够提供显著有功支撑，对改善频率最低点、准稳态频率偏差和频率恢复过程具有重要作用。
+（2）建立了考虑风电不确定性的频率安全调度模型。针对风电出力波动特征，构建兼顾预测水平、条件分布特性和时序相关性的风电场景集，并在此基础上建立两阶段随机优化调度模型。算例结果表明，频率安全约束能够筛除频率风险较高的运行断面；在满足相同安全指标的条件下，计及水电和抽水蓄能支撑能力可降低系统对火电调频资源的依赖，提高调度结果的经济性与安全性。
+
+（3）完成了抽水蓄能支撑能力与系统频率安全需求的匹配验证。从系统频率响应和抽水蓄能有功支撑过程两个层面构建评估指标，并基于 PSASP 暂态时域仿真对优化得到的运行潮流断面进行校验。仿真结果表明，抽水蓄能在典型有功扰动后能够快速提供有功支撑，对改善频率最低点、准稳态频率偏差和恢复时间具有重要作用。
+
+综上所述，本章从频率安全约束构建、随机优化调度和暂态仿真验证三个方面分析了抽水蓄能支撑能力与系统频率安全需求之间的匹配关系，为后续总结规模化抽水蓄能参与新型电力系统稳定支撑的作用机理与应用价值提供依据。

@@ -1,0 +1,1277 @@
+1340                                                                                IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+
+            Frequency Constrained Dispatch With Energy
+                  Reserve and Virtual Inertia From
+                          Wind Turbines
+                   Boyou Jiang , Chuangxin Guo , Senior Member, IEEE, and Zhe Chen , Fellow, IEEE
+
+
+   Abstract—With the increasing penetration of wind power and                      WTs                    Wind Turbines.
+gradual retirement of conventional generating units (CGUs), wind
+turbines (WTs) become promising resources to provide steady-                       Indices and sets
+state energy reserve (ER) and frequency support for the grid to                    T /G/W /S/D      Set of periods / CGUs / WTs / wind speed
+facilitate supply-demand balance and frequency security. In this                                    scenarios / loads.
+regard, a novel frequency constrained dispatch framework with
+                                                                                   t/g/w/s/d        Index of periods / CGUs / WTs / wind speed
+ER and virtual inertia from WTs is proposed. Firstly, this paper
+establishes the WT model with both ER and virtual inertia, whose                                    scenarios / loads.
+energy sources are WT’s deloading and rotor kinetic energy, re-
+                                                                                   Parameters
+spectively. Secondly, the system frequency response and CGUs’                         lim
+power response are derived while considering WTs exiting inertia                   Δfss                   Maximum allowable steady-state frequency
+response at frequency nadir. Then, this paper develops a stochastic-                                      deviation.
+optimization-based frequency constrained dispatch model, where                     ΔPe                    Power disturbance.
+both WTs’ frequency regulation parameters and rotor speeds are                     Δf lim                 Maximum allowable frequency deviation.
+decision variables, so that the coupling between WT’s mechanical
+                                                                                   ωmax /ωmin             Maximum / minimum rotor speed of WT.
+and electrical parts and the coupling between system’s transient
+dynamics and steady-state operation can be fully reflected. Finally,               ρ/r                    Air density / blade length of WT.
+convex hull relaxation, convex hull approximation and deep neural                  ξs                     Probability of scenario s.
+networks are used to transform the original nonlinear model into a                 A0w,t / Auw,t,s        Predicted / uncertain available wind power of
+mixed-integer second-order cone programming model. Case stud-                                             WT w.
+ies on the 118-bus system verify the effectiveness of the proposed                 bg / c E    F
+models and methods.                                                                       g / cg          Generation / ER / PFR cost of CGU g.
+                                                                                   cH,buy / cD,buy        Cost for additional purchase of inertia / damp-
+  Index Terms—Frequency-constrained dispatch, rotor speed                                                 ing.
+control, virtual inertia, wind power reserve.
+                                                                                   cadj,+
+                                                                                    g     / cadj,−
+                                                                                              g           Power adjustment cost of CGU.
+                                                                                    curt
+                                                                                   cw / cshed
+                                                                                            d             Wind curtailment / load shedding penalty co-
+                                                                                                          efficients.
+                             NOMENCLATURE
+                                                                                   cE    H
+                                                                                    w / cw                ER / inertia cost of WT.
+Abbreviations                                                                      Cpmax                  Maximum value of power coefficient Cp.
+CGUs                   Conventional Generating Units.                              dmax /dmin             Maximum/minimum deloading rate of WT.
+DNN                    Deep Neural Network.                                        D0 /HG                 Load damping factor/total inerita of CGUs.
+ER                     Energy Reserve.                                             f0                     Nominal frequency.
+MPPT                   Maximum Power Point Tracking.                               Hg /Rg /Tg             Inertia constant / droop coefficient / time con-
+PFR                    Primary Frequency Reserve.                                                         stant of CGU g.
+RoCoF                  Rate of Change of Frequency.                                J                      Lumped inertia of WT’s driven systems.
+RSC                    Rotor Speed Control.                                        Pgmax / Pgmin          Maximum / minimum output of CGU g.
+                                                                                   Plmax                  Capacity of transmission line l.
+                                                                                   Pwcap                  Installed capacity of WT w.
+   Received 15 May 2024; revised 17 September 2024 and 4 December 2024;            rg+ / rg−              Ramp-up / ramp-down limits of CGU g.
+accepted 7 January 2025. Date of publication 14 January 2025; date of current
+version 24 March 2025. This work was supported by National Natural Science         RoCoF lim              Maximum allowable RoCoF .
+Foundation of China under Grant U22B2098. Paper no. TSTE-00590-2024.               SB                     Base powerof the power system.
+(Corresponding author: Chuangxin Guo.)
+   Boyou Jiang and Chuangxin Guo are with the College of Electrical Engineer-      Slg / Slw / Sld        Power transfer distribution factors of CGU g
+ing, Zhejiang University, Hangzhou 310027, China (e-mail: jbylink@zju.edu.cn;                             / WT w / load d to transmission line l.
+guochuangxin@zju.edu.cn).                                                           0      u
+                                                                                   Vw,t / Vw,t,s          Predicted / uncertain wind speed of WT w.
+   Zhe Chen is with the Department of Energy, Aalborg University, DK9220
+Aalborg, Denmark (e-mail: zch@energy.aau.dk).                                      Variables
+   Color versions of one or more figures in this article are available at
+https://doi.org/10.1109/TSTE.2025.3528948.                                         Δf                     System frequency deviation.
+   Digital Object Identifier 10.1109/TSTE.2025.3528948                             ΔPd,t                  Load shedding of load d.
+
+      1949-3029 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and similar technologies.
+Personal use is permitted, but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                1341
+
+
+
+     +          −
+ΔPg,t,s   /ΔPg,t,s  Output adjustment of CGU g.                                operation cost. Literature [7] considers the reserve capacity
+ΔPG,tpeak
+                    Maximum power increment of CGUs during                     of wind power in the generation capacity expansion model.
+                    primary frequency response.                                Literature [8] goes further into WTs’ active power control details
+ΔPw,t               Wind curtailment of WT w.                                  and proposes dynamic deloading strategies of WTs in different
+                                                                               wind speed zones to provide reserve. Literature [9] models WTs’
+ΔP̂m                Linear approximation of ΔPm .
+  E,+      E,−                                                                 reserve from the perspective of decision-dependent uncertainty
+γw,t   / γw,t       Upward / downward ER rate of WT w.
+                                                                               based on PAC. However, all of the above studies are limited
+λw,t / ωw,t         Tip speed ratio / rotor speed of WT w.
+                                                                               to the steady-state operation and do not consider the frequency
+Cpw                 Power coefficient of WT w.
+                                                                               security constraints of the system and the frequency support
+d0w,t / duw,t,s     Deloading rate of WT w.
+   0,buy    0,buy                                                              capabilities of WTs.
+Ht       /Dt        Additional purchase of inertia and damping                    2) Frequency Support of WTs in Transient Process and Fre-
+                    in the first stage.                                        quency Constrained Dispatch: With proper control loop setting,
+Htsys /Dtsys        System inertia / damping.                                  WTs can adjust output fast and accurately, making them promis-
+   u,buy     u,buy
+Ht,s     /Dt,s      Additional purchase of inertia and damping                 ing sources of frequency support. Literature [10] proposes an
+                    in the second stage.                                       optimal active power control method of WTs from the system
+Hw,t /Dw,t          Virtual inertia / damping of WT w.                         view to minimize the frequency drop after a power disturbance.
+  0      u
+Pg,t /Pg,t          Power output of CGU g.                                     Literature [11] proposes a WTs’ frequency control strategy to
+  0      u      u,r
+Pw,t  /Pw,t /Pw,t   Power output of WT w.                                      increase the frequency nadir of the system after a disturbance and
+  E,+       E,−
+Rg,t    / Rg,t      ER of CGU g.                                               considers the coordination between WTs and SGs. In addition to
+  F                                                                            the research on frequency control of WTs, incorporating the fre-
+Rg,t                PFR of CGU g.
+  E,+
+Rw,t        E,−
+        / Rw,t      ER of WT w.                                                quency support capabilities of WTs into frequency-constrained
+                                                                               dispatch model has also received extensive attention. One of
+                                                                               the key points of frequency constrained dispatch lies in the
+                         I. INTRODUCTION
+                                                                               construction of frequency security constraints. Due to the highly
+A. Background and Motivation                                                   nonlinearity of frequency dynamic process after power distur-
+         ITH the increasing penetration of wind power, conven-                 bance, there are two mainstream ways to simplify the frequency
+W        tional generating units (CGUs) are gradually being re-
+placed by wind turbines (WTs). For one thing, the volatility and
+                                                                               response model and construct the frequency constraints. One is
+                                                                               based on the assumption that primary frequency reserve (PFR) is
+uncertainty of wind power make it challenging to keep supply-                  delivered linearly with time [12], [13], [14], [15], which however
+demand balance in the steady-state power system operation, and                 cannot fully reflect the dynamic characteristics of the frequency
+enough energy reserve (ER) must be retained. For another, the                  control system. The other is based on the simplified frequency
+decrease in the proportion of CGUs leads to the decrease in                    response model [16], [17], [18], [19], [20]. Specifically, litera-
+system inertia and the frequency security problem is becoming                  ture [16] proposes a frequency constrained dispatch model with
+more and more prominent. In traditional power systems, the                     wind farm providing ER and frequency support. In [17], the
+sources of ER and frequency support are mainly synchronous                     concept of frequency security margin is proposed while consid-
+generators (SGs). However, with the gradual retirement of SGs,                 ering frequency support from variable renewable energy plants.
+there is an urgent need to explore new sources of ER and                       In [18], the inertia and droop parameters of renewable energy
+frequency support. In this regard, WTs can not only regulate the               are updated in a rolling manner. A frequency-constrained dis-
+output power and provide steady-state ER through pitch angle                   patch model that accounts for wind power decision-dependent
+control (PAC) or rotor speed control (RSC) [1], but also provide               uncertainty has been developed in [19]. [20] derives the dynamic
+frequency support through advanced control methods like droop                  power response of inverter-based resources and add the PFR
+control [2] and inertia control [3]. Therefore, how to make full               constraints but the wind speed uncertainty is not considered.
+use of the support capabilities of WTs and construct an effective
+frequency constrained dispatch model to improve the flexibility                C. Research Gaps
+of system operation and enhance system frequency security is
+an issue worth studying.                                                          Although the above studies have made much progress in
+                                                                               frequency constrained dispatch with wind power support, the
+                                                                               following research gaps remain:
+B. Literature Review                                                              1) Literature [16], [17], [18], [19], [20] only take the electric
+   1) Energy Reserve of WTs in Steady-State Operation: With                          dynamics of WT system into account, and simplify the
+WTs providing ER, the flexibility of system operation can be                         whole WT system as a converter, ignoring the mechan-
+improved. Literature [4] optimizes the energy and reserve jointly                    ical dynamics of WT as well as the coupling between
+considering the flexible wind dispatch margin. On the basis                          frequency regulation parameters and WT’s rotor speed.
+of [4], literature [5] further develops a structure that combines                    Actually, the complete WT dynamic response includes
+offline analysis and online operation to facilitate large-scale                      both mechanical and electric dynamics [1] and the fre-
+practical implementation. Literature [6] develops a multi-state                      quency response characteristics of the WT are related not
+wind power reserve model, which can effectively reduce the                           only to the frequency regulation parameters, but also to the
+
+        Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1342                                                                            IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+     WT’s rotor speed [14], [21]. These factors are integral to                      different from [19], [20], where the dynamic response is
+     establishing a frequency constrained dispatch model that                        derived without considering WTs exiting inertia response
+     yields solutions viable for practical implementation.                           at frequency nadir, or [18], where CGUs’ PFR is reserved
+  2) Literature [16], [17], [19], [22] set WTs’ frequency regula-                    in a static and conservative way.
+     tion parameters as fixed values. In fact, WTs’ parameters in                 3) We develop a stochastic-optimization-based frequency
+     the frequency control loop can be flexibly adjusted to adapt                    constrained dispatch model based on the proposed WT
+     to the actual needs of the system [18], without considering                     model, where both WTs’ inertia and rotor speed are
+     which will reduce the flexibility and economy of system                         decision variables, so that the coupling between WTs’
+     operation and even jeopardize frequency security of the                         mechanical and electrical parts and the coupling between
+     system.                                                                         system’s transient dynamics and steady-state operation
+  3) Literature [6], [8], [9], [14], [15] consider either the                        can be fully reflected. In this way, the uncertainty of
+     steady-state ER or frequency support capacity of WTs,                           wind speed (characterized by stochastic scenarios) will
+     failing to consider both. Literature [13], [19] consider                        propagate to WTs’ power output and ER, as well as
+     the above two simultaneously, with the energy sources                           the rotor speed and inertia support capabilities. This is
+     of both ER and frequency support being WTs’ deloading.                          different from [16], [17], [19], where WTs are simplified
+     However, according to [23], [24], deloading is suitable                         as converters ignoring mechanical dynamics and the above
+     for long-term ER support, while for short-term frequency                        coupling relationships are not fully considered.
+     support, the energy source is usually rotor kinetic energy                   4) We use convex hull relaxation to convexify the quadratic
+     for the sake of economy. Hence, the energy sources for                          terms, convex hull approximation to linearize the fre-
+     ER and frequency support need to be further clarified in                        quency nadir constraints, and deep neural networks
+     the frequency constrained dispatch.                                             (DNNs) to reformulate CGUs’ peak power, WTs’ output at
+  4) Literature [16] includes the frequency constraints but the                      frequency nadir and WTs’ equivalent damping. Then, the
+     PFR is not explicitly defined. Literature [17], [18] model                      original nonlinear model can be transformed into a mixed
+     the PFR for both WTs and CGUs in a static and con-                              integer second-order cone programming model, which can
+     servative way, while [19] use CGUs’ power at frequency                          be handled by existing commercial solver.
+     nadir instead of the peak power to constrain CGUs’ PFR.                      The rest of this paper is organized as follows: Section II
+     Besides, none of [16], [17], [18], [19], [20] consider WTs                formulates the model of WTs. Section III develops the dynamic
+     exiting inertia response at frequency nadir to avoid the                  response model and frequency security constraints. Section IV
+     negative effect of inertia loop on frequency recovery [24].               gives the frequency constrained dispatch model. Section V gives
+     Hence, system dynamic response need to be carefully                       the solution methodology. Case studies and conclusions are
+     re-analyzed and derived.                                                  given in Section VI and Section VII.
+
+
+D. Contributions and Organization                                                                          II. MODEL OF WT
+
+   Based on the research gaps mentioned above, the contribu-                   A. Basic Model of WT
+tions of this paper are organized as follows:                                    The mechanical model of WT can be approximated by the
+   1) We construct a WT model with both ER and virtual inertia,                dynamics of a single rotating mass as (1), where Pm is the
+      whose energy sources are deloading and rotor kinetic en-                 captured mechanical power and Pe is the electric power output.
+      ergy, respectively. This is different from [14], where WTs
+      operate in MPPT mode without providing ER, or [13],                                                 J ω̇w ωw = Pm − Pe                          (1)
+      [19], where deloading is the energy source for both ER
+      and virtual inertia. Besides, inspired by [14], [25], a novel            In the steady-state operation, when the wind speed is given,
+      inertia control method with mechanical power tracking                    WT’s rotor speed is also kept at a certain value ωw , which means
+      and slightly overspeed is proposed to improve WT’s fre-                  ω̇w = 0 and Pm = Pe . For the sake of brevity, the mechanical
+      quency support performance. Under such control method,                   and electric power of the wind turbine are expressed uniformly as
+      the coupling between WT’s inertia support capability and                 Pw in the steady-state operation. The mechanical power captured
+      rotor speed is derived and WT’s mechanical power change                  by WT can be formulated as (2)–(5), which indicates the power
+      is approximated as a damping term, which is a nonlinear                  output of WT can be adjusted through changing pitch angle βw
+      function of wind speed, WT’s deloading rate and inertia.                 or rotor speed ωw .
+   2) We consider WTs exit inertia response at frequency nadir,                                              Pw = kVw3 Cpw                            (2)
+      which can prevent WTs from absorbing additional power
+      during the frequency recovery phase. We divide system                    where
+      dynamic response process into two phases with frequency                                                                     
+                                                                                                                    116              −21
+      nadir as the dividing point and derive the analytical                                 Cpw = 0.5176                − 0.4βw − 5 e λi              (3)
+      expressions for system frequency response and CGUs’                                                            λi
+      power response in two phases. CGUs’ peak power is                                        1         1        0.035
+                                                                                                  =             − 3                                   (4)
+      also derived and used to constrain CGUs’ PFR. This is                                    λi   λw + 0.08βw  βw + 1
+
+       Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                      1343
+
+
+
+
+Fig. 1.   Diagram of WT providing energy reserve and virtual inertia.
+
+
+
+                       ωw r      1                                                Fig. 2. Steady-state ER model of WT. Arated      is the rated power of WT. A0w,t
+               λw =         , k = πρr2                                     (5)                                               w
+                       Vw        2                                                and Au w,t,s are the actual available wind power in the day-ahead and intra-day
+                                                                                           0 and P u
+                                                                                  stage. Pw,t              are the wind power output  (deloaded power on the basis
+                                                                                                     w,t,s
+Considering that below nominal wind speed, WTs are generally                                                             0,E,+    0,E,−
+                                                                                  of A0w,t and Auw,t,s ) of two stages. Rw,t   , Rw,t        u,E,+
+                                                                                                                                        and Rw,t,s    u,E,−
+                                                                                                                                                   , Rw,t,s are
+deloaded by RSC to adjust output and retain reserve [26], this                    the energy reserve of two stages.
+paper exclusively focuses on RSC for WTs, with pitch angle
+βw set to 0. Under this assumption, the output of WT can be
+approximated as the quadratic function of rotor speed as (6) [15],
+                                                                                  limits of WT’s deloading rate. Specifically, the upward ER rate
+[27], where c2 = −0.0167, c1 = 0.2548, c0 = −0.5349.                                E,+
+                                                                                  γw,t   must not exceed the gap between deloading rate d0w,t and
+           
+             Pw = c E       2     E 2          E 3
+                     2 V w ωw + c 1 V w ωw + c 0 V w                              minimum deloading rate dmin (we set dmin to increase WT’s
+                         2 E
+                                                               (6)                inertia response capability and the details will be introduced in
+              2 = kc2 r , c1 = kc1 r, c0 = kc0
+             cE                          E
+                                                                                                                            E,−
+                                                                                  Section II-D); the downward ER rate γw,t      must not exceed the
+                                                                                  gap between the maximum allowable deloading rate dmax and
+B. Framework of WT Providing ER and Virtual Inertia                               the actual deloading rate d0w,t . The superscripts “0” and “u” are
+   Fig. 1 gives the diagram of WT providing ER and virtual                        used to indicate the first and second stage variables, respectively.
+inertia. In this paper, the steady-state operation are divided into               The same notation is used in the following.
+two stages to deal with wind speed uncertainty. In the first stage,                               0 3 max 0                        
+WT operates in the deloaded mode to hold a certain amount of                            A0w,t = k Vw,t     Cp      , Pw,t = 1 − d0w,t A0w,t        (7)
+power regulation margin, i.e., the ER. In the second stage, when                      0,E,+    E,+ 0       0,E,−    E,− 0
+                                                                                     Rw,t   = γw,t Aw,t , Rw,t   = γw,t Aw,t                                  (8)
+the wind speed fluctuates, WTs can adjust the output upward or
+downward (from point A to B or from point A to C) within the                                      E,+
+                                                                                             0 ≤ γw,t ≤ d0w,t − dmin , 0 ≤ γw,t
+                                                                                                                            E,−
+                                                                                                                                ≤ dmax − d0w,t
+ER range to help maintain the supply-demand balance. Besides,                                                                                 (9)
+we set a minimum deloading rate dmin for WT in steady-state
+operation, the reason for which will be explained in Section II-D.                                    k2f      0 2  kf 0
+We assume that during steady-state operation, the system may                             d0w,t =          2  ωw,t + 01 ωw,t + k0f                         (10)
+                                                                                                      0
+                                                                                                     Vw,t            V w,t
+suffer from power disturbance. Once the disturbance is detected,
+WT can provide inertia support by releasing rotor kinetic energy                  where
+from the current operating point (point A, B or C, in Fig. 1, point                                      ⎧ f          2   max
+B is taken as an example). After releasing rotor kinetic energy,                                         ⎨k2 = −c2 r /Cp
+                                                                                                         ⎪
+WT’s rotor speed will decrease and the operation point will shift                                          k1f = −c1 r/Cpmax                                (11)
+from point B to the red point. When the frequency reaches the                                            ⎪
+                                                                                                         ⎩ f
+                                                                                                           k0 = 1 − (c0 /Cpmax )
+nadir, WT exits the inertia response to avoid the negative effect
+of inertia loop on frequency recovery [24].                                       Under the uncertain wind speed (i.e., in the second stage), WT’s
+                                                                                  output and ER can be formulated as (12)–(16). Equations (12)
+C. Steady-State ER Model of WT                                                    and (13) indicate that WT’s output and ER of two stages are
+   WTs can provide steady-state ER through deloading, enhanc-                     connected through the deloading rate and ER rates (d0w,t , γw,t
+                                                                                                                                                E,+
+
+                                                                                        E,−
+ing the flexibility of system operation, which is illustrated in                  and γw,t ), which are passed from the first stage to the second
+Fig. 2. Under the predicted wind speed (i.e., in the first stage),                stage. Due to the errors in wind speed forecasting, day-ahead ER
+                                                                                     0,E,+        0,E,−                                   u,E,+
+the output and ER of WTs can be formulated as (7)–(10). To                        (Rw,t     and Rw,t    ) may differ from intraday ER (Rw,t,s   and
+                                                                                    u,E,−
+reflect the impact of wind speed uncertainty on the WT’s ER,                      Rw,t,s  ). Equation (14) means that the intraday WTs’ output
+                                         E,+       E,−
+we introduce the adjustable ER rates (γw,t   and γw,t  ) to express               can be further adjusted within the intraday ER, as shown in
+the coupling of the ER of two stages. The value ranges of                         Fig. 2. WT’s intraday deloading rate duw,t,s depends on the actual
+  E,+        E,−                                                                                                        u,r
+γw,t  and γw,t   are related to the value and the upper and lower                 intraday output after adjustment Pw,t,s   , which is coupled with
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1344                                                                            IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+rotor speed through (16).
+                         u 3 max u
+             Auw,t,s = k Vw,t,s  Cp   , Pw,t,s
+                             0
+                                 u
+                     = 1 − dw,t Aw,t,s                                (12)
+            u,E,+    E,+ u         u,E,−    E,− u
+           Rw,t,s = γw,t Aw,t,s , Rw,t,s = γw,t Aw,t,s (13)
+            u,E,−      u,r               u,E,+
+   u
+  Pw,t,s − Rw,t,s  ≤ Pw,t,s ≤ Pw,t,s
+                                u
+                                     + Rw,t,s                         (14)
+                                                                               Fig. 3.   Comparison of inertia control with and without over-speeding.
+             u,r               
+            Pw,t,s = 1 − duw,t,s Auw,t,s                              (15)
+
+                             k2f     u 2     k1f
+             duw,t,s =           2 w,t,s
+                                     ω     +   u
+                                                      u
+                                                     ωw,t,s + k0f
+                            u
+                           Vw,t,s            V w,t,s
+                                                                      (16)
+
+D. Inertia Control of WT With Slightly Overspeed
+   To avoid second frequency drop, the inertial control method
+proposed in [14] is adopted here. The basic idea of the method is
+to set WT’s electric power output tracking the mechanical power
+loss. With the above inertia control method, WT’s rotor speed
+deviation can be expressed analytically as (17).
+                    ⎛                     ⎞                                    Fig. 4. Mechanical power variation with frequency for different initial deload-
+                                                                               ing rates.
+                ⎜         ∂Δf ⎟      ∂Δf
+  J ω̇ω = ΔPm − ⎜             ⎟
+                ⎝ΔPm − 2Hw ∂t ⎠ = 2Hw ∂t                              (17)
+                          
+                                   ΔPe                                         for different initial deloading rates with Hw set to 5s and wind
+Integrating both sides of (17) yields (18), where ωw is the initial            speed set to 9 m/s (Other parameters related to the WT can
+rotor speed of WT before disturbance.                                          be found in [28]). A positive ΔPm indicates that the captured
+                                                                              mechanical power is greater than the initial mechanical power.
+                                  4Hw Δf
+             ω (Δf, Hw ) =                   + (ωw )2          (18)            It can be seen that over-speed deloading is beneficial for the
+                                      J                                        WT to provide inertia support and avoid excessive mechanical
+WT releases rotor kinetic energy during the inertial response,                 power loss (actually, it can even be a power increase, which is
+which results in the rotor speed reduction and mechanical power                the case for 5% and 10% deloading rate in Fig. 4) during rotor
+change ΔPm as (19), where Pm   ini
+                                   is the initial mechanical power             speed reduction. However, setting the deloading rate too high
+before disturbance. In [14], ΔPm is approximated as a linear                   will affect the economy of WT’s steady-state operation. In this
+function of Δf as (20), which means the underproduction of                     paper, the lower limit of WT’s deloading rate is set to 1%, which
+WTs can be regraded as a equivalent negative damping term Dw ,                 is the same as [25].
+which can be further approximated as the quadratic function of                    Besides, WT’s inertia must not be set too large, otherwise the
+Hw .                                                                           rotor speed will drop too much, affecting the normal operation
+                                                                               of WT. The upper limit of WT’s inertia, shown as (22), is a
+  = ΔPm Pm (Vw , dw , Hw , Δf ) − Pm   ini
+                                                                      (19)
+                                                                               function of the initial rotor speed (decision variable of steady-
+  
+    ΔP̂m (Vw , dw , Hw , Δf ) = −Dw (Vw , dw , Hw ) Δf                         state operation), which can be obtained by substituting into (18)
+                            ΔPm (Vw ,dw ,Hw ,−Δf lim )                (20)     the critical values of the frequency deviation −Δf lim and rotor
+    Dw (Vw , dw , Hw ) = −          −Δf lim                                    speed ωmin (set to 0.7 p.u. in this paper).
+However, unlike [14], where WT operates in the MPPT mode                                                                      
+(i.e., dw = 0), in this paper, dw is a decision variable associated                                        J (ωw )2 − (ωmin )2
+with the output and ER of WT. Hence, Dw is a nonlinear function                                 Hwmax =                                     (22)
+                                                                                                                  4Δf lim
+of wind speed Vw , deloading rate dw and the inertia Hw as (21),
+denoted with f α () here.
+                                                                               E. Coupling Relationships Included in the WT Model and
+                     Dw = f α (Vw , dw , Hw )                         (21)     Necessity of Modeling Wind Speed
+Meanwhile, according to [25], slightly overspeed deloading                        We use Fig. 5 to further illustrate the coupling relationships
+prevents WT’s rotor speed from dropping too much during the                    included in the established wind turbine model, which can be
+inertial response. Fig. 3 shows the comparison between the                     divided into transient and steady-state parts. In Fig. 5, WT’s
+inertia response with and without deloading. For greater clarity,              energy reserve and power output correspond to the system’s
+we plot Fig. 4 to illustrate the variation of mechanical power                 steady-state power balance (green block); while WT’s virtual
+
+       Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                   1345
+
+
+
+
+Fig. 5.   Coupling relationships included in the WT model.
+
+
+
+
+inertia and equivalent damping correspond to the system’s tran-
+                                                                                  Fig. 6.   System frequency response model.
+sient frequency stability (yellow block). The steady-state and
+transient states are coupled through the deloading rate and rotor
+speed, and are affected by uncertain wind speed (blue block).
+                                                                                     3) Typical 24-hour wind speed scenarios are obtained using
+The formulas representing the coupling relationships between
+                                                                                        the K-means clustering method with function kmeans in
+the blocks are labeled on the connecting lines.
+                                                                                        MATLAB.
+   Modeling wind power directly can avoid nonlinearity of
+WT’s power capturing characteristic, which is also the modeling
+                                                                                       III. FREQUENCY RESPONSE MODEL, POWER RESPONSE
+method used in most current research on dispatch with wind
+                                                                                          MODEL AND FREQUENCY SECURITY CONSTRAINTS
+power integration. However, this modeling approach is suitable
+for steady-state analysis but not applicable to the transient-                    A. Frequency Response Model
+steady state coupled model established in this paper. As can                         The frequency response model of the system is shown in
+be seen from Fig. 5, WT’s rotor speed couples the steady-state                    Fig. 6. Like [16], [20], we take the assumptions [32] that CGUs
+and transient-state parts of the model, and since the rotor speed                 have the same time constant (Tg = T ) and the time delay of
+is influenced by the wind speed, it is necessary to directly model                WT’s response can be neglected. Then, the transfer function of
+the uncertainty of the wind speed instead of only the wind power.                 the system can be deduced as (23)–(27). It should be noted that
+                                                                                  unit commitment is pre-given input instead of decision variable
+                                                                                  in this paper, so CGUs’ total droop coefficient R and total
+F. Discussion on Wind Speed Uncertainty
+                                                                                  inertia HG are also fixed here as (25). Since WTs exiting inertia
+   In this paper, wind speed uncertainty is modeled with stochas-                 response at frequency nadir, the whole dynamic response process
+tic scenarios, which are widely adopted in existing research on                   is divided into “be” and “af ” phase and analyzed separately
+power system optimization under uncertainty [9], [15], [29].                      with frequency nadir as the dividing point. Besides, we use “be”
+There are numerous distinct methods that can be employed to                       and “af ” to denote the parameters before and after frequency
+generate scenarios. However, scenario generation is not the focal                 nadir. The formulations of H be , H af , Dbe and Daf are shown
+point of the research presented in this paper. It is essential to                 in (26) and (27). The formulation of ωn and ζ in (24) before
+clarify that the frequency constrained dispatch model (the details                and after frequency nadir can be obtained by substituting the
+will be introduced in Section IV) proposed in this paper requires                 corresponding H be/af and Dbe/af . But for brevity, ωn and ζ is
+only wind speed scenarios as input and does not rely on any                       still denoted uniformly without superscripts “be” and “af ” in
+specific method for scenario generation. The method of scenario                   the following.
+generation adopted in this paper is as follows.
+                                                                                                        Δf (s)     1       1 + sT
+   1) Wind speed is decomposed into wind speed prediction                                    G(s) =             =                                         (23)
+       value and wind speed prediction error. The wind speed                                            ΔPL (s)   2HT s2 + 2ζωn s + ωn2
+       prediction values are obtained from NREL’s Wind Integra-                   with
+       tion Data Sets [30], while the wind speed prediction error                              
+                                                                                                     D+R        2H + DT
+       of each period is assumed to be normally distributed, with                      ωn =              ,ζ =                                            (24)
+                                                                                                     2HT     2 2HT (D + R)
+       a mean of 0 and a standard deviation of 10% prediction
+       value of each period.                                                                    1 Pgmax                             Pgmax
+   2) Wind speed scenarios for each period are generated using                           R=                       , HG =         Hg                       (25)
+                                                                                                 g
+                                                                                                      R g SB                 g
+                                                                                                                                       SB
+       Latin Hypercube Sampling (LHS). Then, the 24-hour
+       temporal wind speed scenarios can be obtained by ran-                                                     Pwcap
+                                                                                     H be = HG +             Hw         , H af = HG                       (26)
+       domly choosing one value out of the sampled wind speed                                                      SB
+                                                                                                         w
+       scenarios of each period without replacement [31]. The
+                                                                                                                 Pwcap
+       inter-temporal correlation of wind speeds is not considered                    Dbe = D0 +             Dw         = D0 + DW , Daf = D0              (27)
+       here.                                                                                            w
+                                                                                                                   SB
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1346                                                                                IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+                               TABLE I                                             this paper in Table I.
+           MATLAB FUNCTIONS AND TOOLBOXES USED IN THIS PAPER                                                                     
+                                                                                                   −ΔPLaf + 2H af T s2 + 2ζωn s Δf be (tn )
+                                                                                       Δf (s) =
+                                                                                             af
+                                                                                                         2H af T s (s2 + 2ζωn s + ωn2 )
+                                                                                                                                         (33)
+                                                                                                                
+                                                                                       Δf af (t) = L−1 Δf af (s)                         (34)
+
+                                                                                   B. Power Response Model
+                                                                                      The PFR retained by CGUs should be able to accommodate
+                                                                                   the maximum power increment during the dynamic response.
+                                                                                   Therefore, we need to derive the power response of CGUs.
+                                                                                   Similarly, the power response of CGUs can be divided into
+                                                                                   two phases (“be” phase and “af” phase) using frequency nadir
+   1) Frequency Response of “be” Phase: Assume the power                           moment as the dividing point.
+disturbance is stepwise ΔPL (s) = −ΔPL /s and substitute it                           1) Power Response of “be” Phase: Substituting (28) into the
+into (23), then the s-domain frequency response of the system                      frequency control loop of CGUs, the s-domain power response
+can be deduced as (28).                                                            of CGUs can be obtained as (35).
+                                                                                                                 ΔPL · R           1
+                         ΔPL       1 + sT                                                         ΔPGbe (s) =                                                (35)
+             Δf (s) = −
+                  be
+                                                                          (28)                                   2H be T s (s2 + 2ζωn s + ωn2 )
+                                 2
+                        2H T s (s + 2ζωn s + ωn2 )
+                          be
+                                                                                   Similarly, the time domain expression of the power response as
+                                                                                   (36) can be obtained by performing inverse Laplace transform
+Perform the inverse Laplace transform on (28) and we can obtain                    on (35). It can be verified that CGUs’ peak power appears after
+the time domainexpression of the frequency response as (29),                      frequency nadir (i.e., appears in the “af” phase). Hence, we
+where ωd = ωn 1 − ζ 2 . Take the derivative of (29) to get the                     cannot directly obtain the peak power from (36).
+frequency nadir moment tn as (30), and substitute it back into
+(29) to obtain the frequency nadir as (31), which can be expressed                                       ΔPL · R
+                                                                                      ΔPGbe (t) =
+as the multiplication of −ΔPL and a nonlinear function of H be                                          2H be T ωn2
+and Dbe , denoted as f β (H be , Dbe ).                                                                                                               
+                                                                                                        −ζωn t                     ζ
+                                                                                         ×        1−e            cos (ωd t) +             sin (ωd t)        (36)
+                  ΔPL                                                                                                             1 − ζ2
+  Δf be (t) = −
+                2H be T ωn2                                                           2) Power Response of “af” Phase: With the initial values
+                                                                               from “be” phase, i.e., ΔPGaf (t = 0) = ΔPGbe (t = tn ), we can
+                                  ζ − T ωn
+       × 1 − e−ζωn t cos (ωd t) +          sin (ωd t)                    (29)     obtain the s-domain power response of “af” phase as (37).
+                                    1 − ζ2                                         Using function ilaplace in MATLAB we can obtain the
+                                                                                 time-domain power response ΔPGaf (t) as (38). With functions
+        1      −1       ωd
+  tn =     tan                                                            (30)     diff and vpasolve in MATLAB we can obtain the peak
+        ωd          ζωn − T −1                                                     power moment tp , and substitute it back to ΔPGaf (t) to obtain
+                                                
+                    ΔPL                      RT                                    CGUs’ peak power ΔPGpeak = ΔPGaf (tp ), which is a highly
+                                  −ζωn tn
+  Δf (tn ) = − be
+     be
+                             1+e                                          (31)     nonlinear function of ΔPL , H be and Dbe , formulated as (39).
+                  D +R                      2H be
+                                                                                                             −RΔf af (s) + T ΔPGbe (tn )
+   = −ΔPL · f β H be , Dbe                                                (32)                     ΔPGaf (s) =                                               (37)
+                                                                                                                        1 + sT
+                                                                                                                             !
+   2) Frequency Response of “af” Phase: At frequency nadir,                                        ΔPGaf (t) = L−1 ΔPGaf (s)                                 (38)
+WTs exit inertial response, and WTs’ total power deviation is                                                                     
+ΔPW nadir
+           = −DW Δf be (tn ). After that, WTs’ output remains                                       ΔPGpeak = f γ ΔPL , H be , Dbe                           (39)
+constant, which means ΔPW     nadir
+                                    can be superimposed on ΔPL
+as the initial power disturbance ΔPLaf = ΔPL − ΔPW        nadir
+                                                                for                C. Frequency Security Constraints
+“af” phase. On this basis, with Δf (t = 0) = Δf (t = tn )
+                                       af               be
+                                                                                      The frequency security constraints include constraints on Ro-
+and Δf˙af (t = 0) = 0, we can obtain the s-domain frequency                        CoF, frequency nadir and steady-state frequency deviation. The
+response of “af” phase as (33). Different from (28), it is hard to                 maximum RoCoF appears at the instant of power disturbance
+obtain a concise time-domain expression by performing inverse                      and can be calculated as (40). The frequency nadir constraints
+Laplace transform on (33). Therefore, function ilaplace                            can be formulated as (41) since we have the frequency nadir
+from Symbolic Math Toolbox of MATLAB is used here                                  formulation as (32). The steady-state frequency deviation as
+to obtain Δf af (t) as (34). For easy reference by the readers, we                 (42) can be obtained by applying final value theorem to (33).
+have listed all of the MATLAB functions and toolboxes used in                      It should be noted that ΔPLaf in (42) contains ΔPW      nadir
+                                                                                                                                                 =
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                     1347
+
+
+
+
+−DW Δf be (tn ), which is a nonlinear term, denoted with f ϕ                           operators can purchase additional inertia and damping resources
+as (43).                                                                               in the day-ahead and intraday markets to ensure the frequency
+                                                                                     security of the system [40]. Therefore, constraints (50) and (52)
+      RoCoF max = f0 ΔPL / 2H be ≤ RoCoF lim            (40)                           include Ht0,buy and Dt0,buy , which are assumed to be effective
+                                be be         lim                                    only from the moment of disturbance to the frequency nadir
+         Δfnadir = f0 ΔPL f H , D
+                             β
+                                           ≤ Δf         (41)
+                                                                                       moment, similar to Hw and Dw . The value of Ht0,buy and
+                          af  af             lim
+           Δfss = f0 ΔPL / D + R ≤ Δfss                 (42)                           Dt0,buy can also reflect the frequency security level of the system:
+                                                                                     the larger Ht0,buy and Dt0,buy , the lower the system’s inherent
+         ΔPW
+           nadir
+                  = f ΔPL , H , D , DW
+                     ϕ           be   be
+                                                        (43)
+                                                                                       frequency security level.
+                                                                                          0
+   IV. FREQUENCY CONSTRAINED DISPATCH WITH ER AND                                        Pg,t    E,+
+                                                                                              + Rg,t + Rg,t
+                                                                                                        F
+                                                                                                            ≤ Pgmax , Pg,t
+                                                                                                                       0      E,−
+                                                                                                                           − Rg,t ≥ Pgmin                   (47)
+              VIRTUAL INERTIA FROM WTS                                                    0        0
+                                                                                         Pg,t − Pg,t−1          0
+                                                                                                       ≤ rg+ , Pg,t−1    0
+                                                                                                                      − Pg,t ≤ rg−                (48)
+A. Objective Function                                                                                                                         
+   The objective function (44) contains the first stage cost C1 and
+                                                                                               F
+                                                                                              Rg,t      peak,0
+                                                                                                   ≥ ΔPG,t      = f γ ΔPL,t , Ht0,sys , Dt0,sys   (49)
+                                                                                           g
+the second stage cost C2 . C1 includes the fuel, reserve (including
+                                                                                                     "          max
+                                                                                                                           "         0
+ER and PFR) cost, wind curtailment penalty, the cost for WTs’                                            g Hg P g   +                     cap
+                                                                                                                               w∈ΩH Hw,t Pw
+inertia, additional purchase of inertia and damping as (45). C2                          Ht0,sys =                                              + Ht0,buy
+                                                                                                                        SB
+includes the power adjustment cost of CGUs, wind curtailment                                                                                                (50)
+and load shedding penalties, the cost for WTs’ inertia, additional                                            2        
+purchase of inertia and damping as (46). ΩH represents the set                                               0        2
+                                                                                                         J ωw,t    − ωmin
+                                                                                              0
+of WTs providing inertia response and we assume that 20% of                              0 ≤ Hw,t ≤                                                         (51)
+                                                                                                              4Δf lim
+WTs in the wind farm participate in the inertia response. The
+details on additional purchase of inertia and damping will be                                             f0  0
+                                                                                         Dt0,sys = D0 +               Dw,t + Dt0,buy                        (52)
+introduced in Section IV-B.                                                                             SB
+                                                                                                               w∈ΩH
+  min C1 + C2                                                                              0
+                                                                                                     0
+                                                                                                                         
+                                                      (44)                               Dw,t  = f α Vw,t            0
+                                                                                                          , d0w,t , Hw,t                                    (53)
+                                                
+                  0
+  C1 =        bg Pg,t + cE    E,+
+                             Rg,t    E,−
+                                  + Rg,t   + cF  F
+                                              g Rg,t                                                f0 ΔPL,t
+                         g
+                                                                                         Ht0,sys ≥                                                          (54)
+           t      g                                                                                2RoCoF lim
+                                                                                                                                 
+  +                     cE   0,E,+
+                         w Rw,t
+                                      0,E,−
+                                   + Rw,t     + ccurt 0
+                                                 w ΔPw,t                                 f0 ΔPL,t − f ϕ ΔPL,t , Ht0,sys , Dt0,sys , DW,t
+                                                                                                                                     0
+                                                                                                                                                         lim
+      t     w                                                                                                                                        ≤ Δfss
+                                                                                                                D0 + R
+                            0                                                                                                                               (55)
+  +                     cH
+                         w Hw,t
+      t   w∈ΩH
+                                                                                                                                         
+                                                         
+                                                                                           0
+                                                                                         Δfnadir,t = f0 ΔPL,t f β Ht0,sys , Dt0,sys ≤ Δf lim                (56)
+  +            cH,buy Ht0,buy + cD,buy Dt0,buy                                 (45)                                  
+                                                                                              0           0        0
+      t                                                                                     Pg,t +       Pw,t − ΔPw,t   =        Pd,t                       (57)
+                                                                                      g           w                              d
+                                               +               −
+  C2 =                              ξs cadj+
+                                        g    ΔPg,t,s + cadj−
+                                                        g    ΔPg,t,s                                                                 0           
+           s        t       g                                                               − Plmax ≤               0
+                                                                                                               Slg Pg,t +          Slw Pw,t     0
+                                                                                                                                            − ΔPw,t
+                                                                                                         g                   w
+                                                    
+  +                                                                                             
+                                      w ΔPw,t,s +
+                                     ccurt                               ΔPd,t,s
+                                           u
+          ξs                                                       cshed   u
+                                                                    d                       −       Sld Pd,t ≤ Plmax                                        (58)
+      s                 t       w                      t       d
+                                                                                              d
+                    
+  +       ξs                           cH  u
+                                        w Hw,t,s                                       C. Constraints in the Second Stage
+      s                 t   w∈ΩH
+                                                                                        The second stage includes CGUs’ power adjustment con-
+                                     u,buy           u,buy
+                                                                                      straints, ramping constraints and PFR constraints as (59)–(62),
+  +       ξs                    cH,buy Ht,s   + cD,buy Dt,s                    (46)    WTs’ output and ER constraints (12)–(16), power balance and
+      s                 t
+                                                                                       power flow constraints (63)–(64). The inertia and damping
+                                                                                       parameter constraints, frequency security constraints with the
+B. Constraints in the First Stage
+                                                                                       same formulations as (50)–(56) also exist in the second stage
+   The first stage include CGUs’ output, ER and ramping con-                           and are omitted here to save space.
+straints (47)–(48), CGUs’ PFR constraints (49), WTs’ output                                        0       +         −
+and ER constraints (7)–(10), parameter constraints related to
+                                                                                          u
+                                                                                         Pg,t,s = Pg,t + ΔPg,t,s − ΔPg,t,s                                  (59)
+system inertia and damping (50)–(53), frequency security con-                                  +
+                                                                                         0 ≤ ΔPg,t,s    E,+
+                                                                                                     ≤ Rg,t         −
+                                                                                                            , 0 ≤ ΔPg,t,s    E,−
+                                                                                                                          ≤ Rg,t                            (60)
+straints (54)–(56). Power balance and power flow constraints
+(57) and (58). At the system level, we assume that the system                             u
+                                                                                         Pg,t,s − Pg,t−1,s
+                                                                                                   u
+                                                                                                           ≤ rg+ , Pg,t−1,s
+                                                                                                                    u
+                                                                                                                            − Pg,t,s
+                                                                                                                               u
+                                                                                                                                     ≤ rg−                  (61)
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1348                                                                               IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+                                                                                      The convex hull approximation is a conservative approxima-
+                                                                                   tion. The degree of conservatism can be reduced by increasing
+                                                                                   the number of sample points or adopting sampling methods
+                                                                                   like the kNN quasi-newton sampling mentioned in [42]. Since
+                                                                                   sampling methods are not the focus of this paper, they are not
+                                                                                   studied in depth here.
+
+Fig. 7. A schematic diagram of Convex Hull Approximation. In the dia-              C. DNN-Based Linearization
+gram, the green points represent sample points that satisfy the frequency nadir
+                                                                       Different from f β (H be , Dbe ), the nonlinear terms
+constraint, and the grey points represent sample points that do not satisfy the
+frequency nadir constraint. The green curve represents the accurate boundary
+                                                                    f (Vw , dw , Hw ),
+of the frequency nadir constraint, and the red dashed line represents the convex
+                                                                                    α
+                                                                                          f γ (ΔPL , H be , Dbe )  and     f ϕ (ΔPL ,
+                                                                    H , D , DW ) cannot be linearized using CHA. Here,
+                                                                      be    be
+hull approximation of the accurate boundary based on the green sample points.
+                                                                    we use DNNs to linearize these nonlinear terms as (67)–(69).
+                                                                    For f α (), DN N α () only need to be trained once and are
+                 peak,u                  u,sys    u,sys          applicable to all periods. As for f γ (ΔPL , H be , Dbe ) and
+        F
+      Rg,t  ≥ ΔPG,t,s    = f γ ΔPL,t , Ht,s      , Dt,s       (62) f ϕ (ΔP , H be , Dbe , D ), since ΔP and D are fixed
+                                                                            L               W                L         0
+    g
+                                                                    for each period, we can remove ΔPL and DW from the
+                u,r                                          inputs and train DN N γ (H be , Dbe ) and DN N ϕ (H be , Dbe )
+        u
+      Pg,t,s +      Pw,t,s − ΔPw,t,s
+                                  u
+                                         =        Pd,t − ΔPd,t,s
+                                                              u                               t                        t
+    g           w                            d                      for each period t, instead of DN N γ (ΔPL , H be , Dbe ) and
+                                                              (63) DN N (ΔPL , H , D , DW ) common to all periods. In this
+                                                                           ϕ           be   be
+
+                                       u,r                      way, the number of inputs can be reduced and the accuracy
+   − Plmax ≤           u
+                  Slg Pg,t,s +     Slw Pw,t,s   − ΔPw,t,s
+                                                        u
+                                                                    of DNN fitting can be improved at the cost of training more
+               g                w                                   DNNs, which however is not a substantial concern due to the
+                                                                 brevity of the training duration. In our case study, the training
+   −     Sld Pd,t − ΔPd,t,s
+                          u
+                                ≤ Plmax                       (64) process for one single DNN takes merely several seconds.
+        d
+                                                                                             f α (Vw , dw , Hw ) ⇒ DN N α (Vw , dw , Hw ) (67)
+                    V. SOLUTION METHODOLOGY                                                                                        
+                                                                                         f γ ΔPL , H be , Dbe ⇒ DN Ntγ H be , Dbe , ∀t (68)
+A. Convex Hull Relaxation                                                                                                          
+                                                                                    f ϕ ΔPL , H be , Dbe , DW ⇒ DN Ntϕ H be , Dbe , ∀t (69)
+   The quadratic terms of rotor speed in (10), (16) and (51) can
+be easily handled with convex hull relaxation [15]. We use αw,t                    The input layer, hidden layer and output layer of DNN are
+                               2                                                   formulated as (70), (71)–(72) and (73), respectively. Rectified
+to denote the convex hull of ωw,t , which can be formulated as
+                               min      mppt    max                                Linear Unit (ReLU) is chosen as the activation function for each
+(65). The bounds of ωw,t are ωw,t   = ωw,t   , ωw,t  = 1.2.
+                                                                                   hidden layer as (72).
+         
+                    2
+           αw,t ⩾ ωw,t                                                                                 z 1 = xW 1 + b1                                  (70)
+                    min      max
+                                            min max
+                                                            (65)
+           αw,t ⩽ ωw,t + ωw,t       ωw,t − ωw,t  ωw,t
+                                                                                                      #m = z fm−1 W m + bm
+                                                                                                      z                                                 (71)
+B. Convex Hull Approximation                                                                          z m = max (#
+                                                                                                                 z m , 0)                               (72)
+   The frequency nadir (31) is highly nonlinear and hard to                                             y = z NY W NY +1 + bNY +1                       (73)
+be directly integrated into the dispatch model. Here, we use
+                                                                                   where NY is the number of hidden layers. x and y are the
+a method called convex hull approximation (CHA), which is
+                                                                                   input vector and output, respectively. W m and bm for m =
+proposed in [18] to linearize the nonliear frequency nadir con-
+                                                                                   1, . . . , NY + 1 represent the weights and biases to be trained.
+straints. According to [18], frequency nadir as (31) is the convex
+                                                                                      We further use big-M method to linearize the ReLU at each
+function of H and D, so frequency nadir constraints (41) can be
+                                                                                   hidden layer as follows [43], [44].
+linearized using CHA. A schematic diagram is given in Fig. 7.
+                                                                                                                                     
+Take (56) as an example, the basic idea is to approximate the                                               #m[n] + Mf ∗ 1 − am[n]
+                                                                                                   z m[n] ≤ z                                    (74)
+nonlinear constraint (56) using a group of linear constraints as
+(66).                                                                                                      #m[n]
+                                                                                                  z m[n] ≥ z                                            (75)
+                                                                                                  z m[n] ≤ Mf ∗ am[n]                                   (76)
+    H
+   ωp,t Ht0,sys + ωp,t
+                   D
+                       Dt0,sys + bp,t ≥ 0, p = 1, 2, . . ., P             (66)
+                                                                                                  z m[n] ≥ 0                                            (77)
+        H     D
+where ωp,t , ωp,t and bp,t are the coefficients for p-th hyperplane,                              am[n] ∈ {0, 1}                                        (78)
+P is the total number of hyperplanes. These parameters can
+be easily obtained with the ConvexHull function within the                         where am[n] represents the ReLU’s activation status of nth
+scipy.spatial module, which is a part of the SciPy library                         neuron at the mth hidden layer. Mf is a positive constant big
+in Python. More information can be found in [41].                                  enough.
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                   1349
+
+
+
+
+                                                                                    Algorithm 1: Samples Generation for DN N α .
+
+
+
+
+Fig. 8.   A schematic diagram of sample generation.
+
+
+
+D. Procedure of the Solution Methodology
+   Based on the DNN-based linearization method, the whole
+procedure of the solution methodology contains the following
+three main steps.
+   1) Samples Generation: The steps to generate samples
+for DNN training are shown in Algorithms 1 and 2. The
+linspace(a, b, c) is used to generate a vector consisting of c
+equally spaced points within the interval [a, b]. The parameters
+N Vw , N dw , N Hw , N Hsys and N Dsys are used to control                          Algorithm 2: Samples Generation for DN Ntγ and DN Ntϕ .
+the scale of the samples. For Algorithm 1, Vwmax and Vwmin
+can be easily obtained based on the wind speed scenarios. For
+Algorithm 2, the input Hwmax is the upper bound of Hw and
+can be obtained through the following steps: (i) calculate the
+maximum rotor speed ωrmax based on (3)–(5), where Cpw =
+(1 − dmax
+        w )Cp
+                max
+                     and Vw = Vwmax ; (ii) calculate Hwmax based
+      max     J((ωrmax )2 −(ωmin )2 )              min      max
+on Hw =             4Δf lim
+                                      . The input Dw   and Dw   can
+                       α
+be obtained from S , which is the output of Algorithm 1. A
+schematic diagram of sample generation is given in Fig. 8.
+   2) DNN Training: Various DNN training methods can be em-
+ployed. For simplicity, this paper directly utilizes the neural
+net fitting app within the Deep Learning Tool-
+box of MATLAB, with manually set parameters including
+the number of hidden layers, the number of neurons, and the
+activation functions, while other settings are kept at their default
+values. Once the settings are configured, the samples obtained
+from the previous step can be imported to train the DNNs.
+   3) Model Transformation: Utilizing the convex hull relax-
+ation, convex hull approximation and the DNN-based lineariza-
+tion, the original nonlinear optimization problem can be trans-
+formed into a mixed integer second-order cone programming
+problem, which can then be directly solved using mature com-
+mercial solvers.                                                                  constraints is set as 10% of the total load. Other parameters can
+                                                                                  be found in [28]. The optimization model is programmed and
+                                                                                  solved with MATLAB R2023b, Yalmip toolbox and GUROBI
+                            VI. CASE STUDY
+                                                                                  10.0.3 (MIP gap is set to 0.5%). The dynamic simulation is con-
+   The performance of the proposed models and methods is                          ducted using MATLAB/Simulink. The hardware environments
+assessed based on the IEEE 118-bus system, which contains 54                      are i9-13900K CPU and 64GB RAM.
+CGUs, 186 transmission lines, and 3 wind farms located at buses                      Four cases are set up for comparative analysis:
+4, 20, and 28. The total installed capacities of CGUs and WTs are                    r Case 1: WTs provide both ER and virtual inertia, i.e., the
+5975 MW and 3891.7 MW, respectively. Wind power contributes                             model proposed in this paper.
+to 39.44% of the total generation capacity and 10 wind speed                         r Case 2: WTs provide only virtual inertia and operates in
+scenarios are considered. The peak demand is 6376.2 MW. Load                            MPPT mode during steady-state operation, i.e., the model
+damping D is 1% Hz, nominal frequency f0 is 50 Hz, RoCoF lim                            proposed in [14].
+is 0.5 Hz/s, Δf lim is 0.7 Hz, and Δfsslim
+                                           is 0.3 Hz. dmax = 10%,                    r Case 3: WTs provide both ER and virtual inertia, but do not
+ωmax = 1.2 p.u.. The power disturbance in frequency security                            exist inertia response at frequency nadir. In this case, the
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1350                                                                             IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+                                                                                                               TABLE II
+                                                                                      COSTS COMPARISON IN THE FIRST STAGE AMONG CASES (LS: LOAD
+                                                                                                 SHEDDING; WC: WIND CURTAILMENT)
+
+
+
+
+                                                                                only a subset of S all is displayed in Fig. 9 to maintain visual
+                                                                                comprehensibility.
+
+
+                                                                                B. Comparison of Costs
+                                                                                   1) Day-Ahead Costs Analysis: The costs of the day-ahead
+                                                                                stage for all the cases are presented in Table II. The detailed
+                                                                                comparative analyses are as follows:
+Fig. 9. Fitting results of DN N α , DN N γ and DN N ϕ , corresponding to           r In terms of CGUs’ fuel and ER, since all wind power in
+        peak
+Dw , ΔPG      and ΔPW  nadir , respectively.
+                                                                                     Case 2 is used for grid-connected power supply, CGUs’
+                                                                                     fuel cost is lower while the ER cost is higher than Case
+                                                                                     1; CGUs in Case 4 do not reserve ER since wind speed
+      expression for CGUs’ peak power needs to be re-derived                         uncertainty is not considered.
+      (the derivation process and expressions are provided in                      r In terms of CGUs’ PFR, since both Case 1 and Case 4 fully
+      Appendix A), and the DNNs will also need to be re-trained                      utilize the inertia support capability of WTs, CGUs’ PFR
+      following the process in section V-D.                                          cost is lower than in Case 2 and Case 3.
+    r Case 4: Model without considering wind speed uncer-                          r In terms of WTs’ ER, Case 4 does not consider wind speed
+      tainty, which means we solve the model solely based on                         uncertainty but still holds WTs’ ER. The reason is that WTs
+      the predicted wind speed without considering any intra-day                     of Case 4 operate in the deloading mode (the rotor speed
+      uncertain wind speed scenario.                                                 can be higher) to enhance inertia support capability. This
+   By comparing Case 1 with Case 2, the effectiveness of WTs                         is also why the additional purchase of inertia and damping
+providing ER can be verified. By comparing Case 1 with Case                          in Case 4 is the same as in Case 1.
+3, the effectiveness of WTs exiting inertia response at frequency                  r In terms of H 0,buy and D0,buy , WTs of Case 2 operate in the
+nadir can be validated. By comparing Case 1 with Case 4, the                         MPPT mode, which limits the inertia response capability of
+necessity of considering wind speed uncertainty can be verified.                     WTs; whereas in Case 3, WTs cannot exit inertia response
+                                                                                     at frequency nadir, hence WTs’ inertia cannot be set too
+                                                                                     high, otherwise it would lead to excessive additional PFR
+A. DNN Training Results
+                                                                                     delivery by CGUs during the frequency recovery phase.
+   Each DNN contains only one hidden layer with 10 neurons                           Therefore, the additional purchases of inertia and damping
+and all other training parameters are set by default. The results                    in Case 2 and Case 3 are higher than in Case 1 and Case 4.
+for some of the samples are shown in Fig. 9 (the results for                       r In terms of wind curtailment and load shedding, there is a
+f γ and f ϕ are taken from period 1), which demonstrate the                          certain amount of load shedding in Case 3. This is because
+high accuracy of DNN fitting. The partitioning of the original                       in Case 3, WTs do not exit inertial response in frequency
+samples S all (i.e., the outputs of Algorithm 1 and 2) into training                 nadir, and during the frequency recovery phase, WTs need
+set S tr and testing set S te is managed automatically by the Deep                   to absorb additional power (which will be more intuitively
+Learning Toolbox, with a default allocation of 70% of S all to the                   displayed in Section VI-D), leading to the need for CGUs
+training set S tr and the remaining 30% to the testing set S te . The                to deliver additional PFR for compensation. The installed
+samples to draw Fig. 9 is directly taken from S all , which includes                 capacity of CGUs cannot simultaneously meet the demands
+both training and testing samples. Due to the large number of                        for supply-demand balance in the steady-state operation
+samples in S all , presenting all of them in Fig. 9 would result in                  and PFR in frequency dynamics, hence the load shedding
+an overly dense plot that could compromise clarity. Therefore,                       occurs.
+
+        Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                 1351
+
+
+
+                            TABLE III
+             OUT-OF-SAMPLE TEST OF THE PROPOSED MODEL
+
+
+
+
+   2) Out-of-Sample Analysis: Out-of-sample test is conducted
+to evaluate the performance of the proposed model in terms of
+feasibility and cost. We generate 50 scenarios using the method
+in Section II-F. The expected power adjustment cost of CGUs,
+additional purchases of inertia and damping (denoted with H buy
+and Dbuy ), wind curtailment and load shedding are recorded in                  Fig. 10.   ER of CGUs for case 1 and case 2.
+Table III. The following conclusions can be drawn:
+   r Case 1 has the lowest cost among all cases in every item,
+     which demonstrates the effectiveness of the model pro-
+     posed in this paper.
+   r Since Case 2’s WTs do not reserve ER, its CGUs’ power
+     adjustment cost is the highest. Moreover, WT’s rotor speed
+     is limited to the MPPT speed, which prevents the full uti-
+     lization of WT’s inertia support capability, so the additional
+     purchases of inertia and damping are highest.
+   r In Case 3, WTs cannot exit inertia response at frequency
+     nadir, which means that WTs’ inertia cannot be set too high,
+     otherwise the CGUs will not be able to provide sufficient
+     PFR support. This leads to Case 3 having to purchase more
+     inertia and damping, as well as having more load shedding,
+     compared to Case 1.
+   r Due to the lack of consideration for wind speed uncertainty
+     in Case 4 and insufficient ER reserved in the day-ahead                    Fig. 11.   ER of WTs for case 1 and case 4.
+     stage, Case 4 has the highest amount of wind curtailment
+     and load shedding when the actual wind speed deviates
+     from the predicted wind speed, which verifies the necessity
+                                                                                reflecting the decrease in mechanical power captured by WTs
+     of considering wind speed uncertainty.
+                                                                                due to the reduction in rotor speed. While the equivalent damp-
+                                                                                ing of case 1 is positive most of the time, implying that the
+C. Effectiveness of WTs Providing ER
+                                                                                captured mechanical power further increases during the rotor
+   1) ER Arrangements: Fig. 10 shows the ER of CGUs for                         speed reduction, which benefits the system frequency security.
+case 1 and case 2in each period. Fig. 11 shows the ER of WTs                    Fig. 13 shows the additional purchase of inertia H and damping
+for case 1 and case 4in each period. During periods 1–8 and                     D for case 1 and case 2 in the first stage. Overall, the additional
+19–24, the CGUs in case 1 do not reserve downward ER, because                   purchases of H and D in case 1 are lower than in case 2, due
+WTs provide downward ER during these periods; during periods                    to the higher frequency support capabilities of WTs in case 1.
+10–15, CGUs’ ER in case 1 is also lower than in case 2 because                  Besides, the periods for purchasing H coincide with the periods
+WTs provide ER during these period. Therefore, the overall                      when the WTs’ inertia reaches its maximum value, to ensure that
+ER cost for the system is reduced. Besides, it should be noted                  the RoCoF constraints are met. The purchase of D is to further
+that although case 4 does not take into account wind speed                      ensure that the frequency nadir constraints are satisfied.
+uncertainty, it still holds ER during periods 9-18. The reason                     3) Frequency Metrics: Fig. 14 shows the frequency metrics
+is that WTs operate in the deloading mode to enhance inertia                    including RoCoF and frequency nadir fnadir of each hour in the
+support capability. Periods 9-18 also coincide with the periods                 first stage (The RoCoF values for case 1 and case 2 completely
+when system inertia is scarce in case 4, which can be seen in                   overlap, so it appears as if there is only one orange line). The fre-
+Fig. 12 and Fig. 13.                                                            quency metrics for both case 1 and case 2 meet the requirements,
+   2) Inertia and Damping Arrangements: Fig. 12 shows WTs’                      which demonstrate the effectiveness of the frequency security
+inertia and equivalent damping of each hour in the first stage.                 constraints. During periods 1–8 and 21–24, the damping of WTs
+WTs’ inertia upper limit of case 1 is higher than that of case                  in case 1 is greater than that in case 2, while the total system
+2. Besides, the equivalent damping for case 1 keeps negative,                   inertia remains equal, hence the fnadir in case 1 is higher than in
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1352                                                                                IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+
+                                                                                   Fig. 15.   Frequency response of period 5 and 15 after power disturbance.
+Fig. 12.    Inertia and damping of WTs for case 1 and case 2.
+
+
+
+
+Fig. 13.    Additional purchase of inertia H and damping D for case 1 and case
+2.                                                                                 Fig. 16.   Power delivery of WTs and CGUs of case 1 and case 3.
+
+
+
+
+                                                                                      Fig. 15 shows the system’s frequency response of period 5
+                                                                                   and 15 after power disturbance in the first stage, which verify
+                                                                                   the model’s ability to maintain frequency stability under distur-
+                                                                                   bances.
+
+                                                                                   D. Effectiveness of WTs Exiting Inertia Response At
+                                                                                   Frequency Nadir
+                                                                                      Fig. 16 compares CGUs’ and WTs’ power response with
+                                                                                   and without WTs exiting inertia response at frequency nadir
+Fig. 14.    RoCoF and fnadir of each period for case 1 and case 2.                 (Case 1 and Case 3). It’s obvious that WTs in Case 3 absorb
+                                                                                   power during frequency recovery phase, which deteriorates the
+                                                                                   frequency recovery. Meanwhile, CGUs in Case 3 need to deliver
+case 2. Besides, during periods 1–8 and 21–24, case 1 does not                     additional PFR to make up for the power deficit caused by WTs’
+need to purchase any additional damping resources. For case 2,                     power absorption. Therefore, the PFR that the CGUs need to
+during periods 1 and 9–24, the fnadir in case 2 keeps at critical                  reserve in the day-ahead stage also increases accordingly.
+value to minimize the cost to purchase additional frequency
+regulation resources. It should be noted that in period 11, which
+is the peak load period, the frequency nadir constraint is tighter                 E. Effectiveness of Optimizing WTs’ Inertia
+than the RoCoF constraint. Therefore, when the frequency nadir                       Fig. 17 displays CGUs’ power response of case 1 under differ-
+constraint is satisfied, the RoCoF value is lower than the limit                   ent combinations of (HW , DW ) and Table IV lists CGUs’ peak
+value.                                                                             power, which shows that it is necessary to reasonably optimize
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                 1353
+
+
+
+                                                                                                              TABLE V
+                                                                                           SOLUTION TIME UNDER DIFFERENT SCENARIO NUMBERS
+
+
+
+
+                                                                                under different scenario numbers in Table V. It can be observed
+                                                                                that as the number of scenarios increases, the model’s solution
+                                                                                time also increases. The longest solution time in Table V is
+                                                                                161.34 seconds, which meets the timeliness requirement for
+                                                                                day-ahead scheduling. To further enhance the model’s solution
+                                                                                efficiency, on one hand, the scale of scenarios can be reduced
+                                                                                by developing more advanced scenario reduction method. On
+                                                                                the other hand, the number of binary variables introduced by
+                                                                                the DNN-based linearization can be decreased by using a sparse
+                                                                                neural network [45]. Alternatively, the iterative solving approach
+Fig. 17. Power delivery of WTs and CGUs for case 1 after power disturbance      proposed in [46] can be utilized to achieve efficient embedding
+with different (HW , DW ).
+                                                                                of neural network-based constraints without introducing addi-
+                                                                                tional binary variables. However, its application to stochastic
+                          TABLE IV                                              optimization still requires further investigation, which will also
+  CGUS’ PEAK POWER UNDER DIFFERENT COMBINATIONS OF (HW , DW )
+                                                                                be our future work.
+
+                                                                                              VII. CONCLUSIONS AND FUTURE WORK
+                                                                                   In this paper, a novel frequency constrained dispatch frame-
+                                                                                work with ER and virtual inertia from WTs is proposed. The
+                                                                                case study indicates the following conclusions: (i) simultaneous
+                                                                                provision of ER and virtual inertia by the WTs can effectively
+                                                                                improve the system operation flexibility and frequency security,
+                                                                                and reduce the operation cost; (ii) the proposed inertia control
+                                                                                method can enhance the frequency support capability of WTs
+                                                                                and reduce the PFR delivery of CGUs; (iii) the coupling between
+                                                                                WT’s rotor speed and inertia support capability must be consid-
+                                                                                ered to ensure WT’s safe operation; (iv) convex hull relaxation,
+                                                                                convex hull approximation and DNN-based linearization can
+Fig. 18. Upper limit of WTs’ inertia of case 1in five different wind speed      efficiently handle the nonlinear terms in the model, allowing the
+scenarios.
+                                                                                model to be solved with well-established commercial solvers.
+                                                                                   The issue of non-anticipativity has received widespread at-
+                                                                                tention in economic dispatch under uncertainty. Existing re-
+WTs’ inertia to reduce CGUs’ peak power, which determines
+                                                                                search typically addresses this issue by using multi-stage mod-
+the PFR.
+                                                                                els, solved with algorithms like Stochastic Dual Dynamic Pro-
+   Fig. 18 illustrates the upper limits of WTs’ inertia of case
+                                                                                gramming (SDDP) or Robust Dual Dynamic Programming
+1in five different wind speed scenarios, which are fluctuating
+                                                                                (RDDP) [47], [48], [49]. The multi-stage modeling approach can
+and uncertain. Therefore, whether fixing the WTs’ inertia, as
+                                                                                also be considered for frequency constrained dispatch to tackle
+in [12], or fixing the upper limit of WTs’ inertia (the inertia
+                                                                                the challenge of non-anticipativity. However, the complexity
+can be adjusted within the fixed upper limit), as in [18], may
+                                                                                of the nonlinear terms in the proposed frequency constrained
+lead to operational issues. Specifically, without considering the
+                                                                                dispatch model poses a significant challenge to existing solution
+coupling relationship between the upper limit of inertia and
+                                                                                algorithms. Even when these nonlinear terms are converted into
+rotor speed, the pre-set upper limit of inertia may exceed the
+                                                                                mixed-integer terms using DNNs and the big-M method, the
+actual maximum inertia that the WT can provide, leading to
+                                                                                resulting proliferation of binary variables renders the problem
+an excessive drop in WT’s rotor speed, which affects the safe
+                                                                                exceedingly difficult to solve. This complexity extends beyond
+operation of the WT. Fixing WTs’ inertia cannot fully utilize the
+                                                                                the multi-stage model; the more widely employed two-stage ro-
+flexible regulation capability of WTs and increases the operation
+                                                                                bust optimization with a max-min structure, designed to identify
+cost.
+                                                                                the worst-case scenario, also encounters difficulties when ap-
+                                                                                plied to the proposed nonlinear frequency constrained dispatch
+F. Solution Efficiency
+                                                                                model. Data-driven methods show promise as an alternative
+  To illustrate the solution efficiency of the solution algorithm               to these challenges [50]. However, to harness these methods’
+proposed in this paper, we present the solution time for case 1                 full potential, further research tailored to the characteristics of
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+1354                                                                                IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 16, NO. 2, APRIL 2025
+
+
+
+the proposed frequency constrained dispatch model is crucial.                        [6] Y. Lin, Y. Ding, Y. Song, and C. Guo, “A multi-state model for exploiting
+In forthcoming research, we will aim to develop efficient al-                            the reserve capability of wind power,” IEEE Trans. Power Syst., vol. 33,
+                                                                                         no. 3, pp. 3358–3372, May 2018.
+gorithms for integrating the proposed frequency constrained                          [7] M. Cañas-Carretón and M. Carrión, “Generation capacity expansion con-
+dispatch model with multi-stage optimization models to address                           sidering reserve provision by wind power units,” IEEE Trans. Power Syst.,
+the issue of non-anticipativity.                                                         vol. 35, no. 6, pp. 4564–4573, Nov. 2020.
+                                                                                     [8] X. Ge, X. Zhu, Y. Fu, Y. Xu, and L. Huang, “Optimization of reserve
+                                                                                         with different time scales for wind-thermal power optimal scheduling
+                    APPENDIX A                                                           considering dynamic deloading of wind turbines,” IEEE Trans. Sustain.
+                                                                                         Energy, vol. 13, no. 4, pp. 2041–2050, Oct. 2022.
+  CGUS’ POWER RESPONSE AND STEADY-STATE FREQUENCY                                    [9] C. Pan, C. Shao, B. Hu, K. Xie, C. Li, and J. Ding, “Modeling the reserve
+          DEVIATION CONSTRAINTS OF CASE 3                                                capacity of wind power and the inherent decision-dependent uncertainty
+                                                                                         in the power system economic dispatch,” IEEE Trans. Power Syst., vol. 38,
+   In Case 3, WTs do not exit inertia response at frequency                              no. 5, pp. 4404–4417, Sep. 2023.
+nadir, hence the system’s inertia and damping remain constant                       [10] Y. Zhang, Z. Hao, S. Yang, and B. Zhang, “A system-view optimal addi-
+throughout the entire frequency response process, that is, D =                           tional active power control of wind turbines for grid frequency support,”
+                                                                                         IEEE Trans. Power Syst., vol. 39, no. 2, pp. 4323–4335, Mar. 2024.
+D0 + DW + Dbuy , H = HG + HW + H buy .                                              [11] M. Sun et al., “Novel temporary frequency support control strategy of
+   Substituting (28) into the frequency control loop of CGUs,                            wind turbine generator considering coordination with synchronous gen-
+the power response can be obtained as (79).                                              erator,” IEEE Trans. Sustain. Energy, vol. 13, no. 2, pp. 1011–1020,
+                                                                                         Apr. 2022.
+                           R · ΔPL       1                                          [12] T. Ding, Z. Zeng, M. Qu, J. P. S. Catalão, and M. Shahidehpour, “Two-
+             ΔPG (s) =                                                     (79)          stage chance-constrained stochastic thermal unit commitment for optimal
+                                    2
+                            2HT s (s + 2ζωn s + ωn2 )                                    provision of virtual inertia in wind-storage systems,” IEEE Trans. Power
+                                                                                         Syst., vol. 36, no. 4, pp. 3520–3530, Jul. 2021.
+Similarly, the time domain expression of the power response as                      [13] L. Yang, Z. Li, Y. Xu, J. Zhou, and H. Sun, “Frequency constrained schedul-
+(80) can be obtained by performing inverse Laplace transform                             ing under multiple uncertainties via data-driven distributionally robust
+on (79). By taking the derivative of (80), we can get the moment                         chance-constrained approach,” IEEE Trans. Sustain. Energy, vol. 14, no. 2,
+                                                                                         pp. 763–776, Apr. 2023.
+tm when the peak power appears as (81). Substituting (81) back                     [14] Z. Chu, U. Markovic, G. Hug, and F. Teng, “Towards optimal system
+into (80), we can get the peak power as (82).                                            scheduling with synthetic inertia provision from wind turbines,” IEEE
+                                                                                         Trans. Power Syst., vol. 35, no. 5, pp. 4056–4066, Sep. 2020.
+                   R · ΔPL                                                          [15] B. Jiang, C. Guo, and Z. Chen, “Modeling the coupling of rotor speed,
+   ΔPG (t) =                                                                             primary frequency reserve and virtual inertia of wind turbines in frequency
+                   2HT ωn2                                                               constrained look-ahead dispatch,” IEEE Trans. Sustain. Energy, vol. 15,
+                                                                                     no. 3, pp. 1885–1899, Jul. 2024.
+                  −ζωn t                        ζ                                   [16] Z. Zhang, M. Zhou, Z. Wu, S. Liu, Z. Guo, and G. Li, “A frequency
+    ×       1−e            cos (ωd t) +               sin (ωd t)          (80)
+                                              1 − ζ2                                     security constrained scheduling approach considering wind farm providing
+                                                                                         frequency support and reserve,” IEEE Trans. Sustain. Energy, vol. 13, no. 2,
+         π        π                                                                      pp. 1086–1100, Apr. 2022.
+   tm =    =                                                             (81)     [17] Z. Zhang, E. Du, F. Teng, N. Zhang, and C. Kang, “Modeling frequency
+        ωd    ωn 1 − ζ 2                                                                 dynamics in unit commitment with a high share of renewable energy,”
+             R · ΔPL                                                                   IEEE Trans. Power Syst., vol. 35, no. 6, pp. 4383–4395, Nov. 2020.
+                                  
+   ΔPGpeak =           1 + e−ζωn tm                                        (82)     [18] Y. Shen, W. Wu, B. Wang, and S. Sun, “Optimal allocation of virtual inertia
+              D+R                                                                        and droop control for renewable energy in stochastic look-ahead power
+                                                                                         dispatch,” IEEE Trans. Sustain. Energy, vol. 14, no. 3, pp. 1881–1894,
+Compared to Case 1, the steady-state frequency deviation con-                            Jul. 2023.
+straints in Case 3 can also be simplified as (83), without the need                 [19] Y. Zhang, S. Wu, J. Lin, Q. Wu, C. Shen, and F. Liu, “Frequency reserve al-
+                                                                                         location of large-scale res considering decision-dependent uncertainties,”
+to include the ΔPW  nadir
+                          term shown in (43).                                            IEEE Trans. Sustain. Energy, vol. 15, no. 1, pp. 339–354, Jan. 2024.
+                                                                                    [20] B. She, F. Li, H. Cui, J. Wang, Q. Zhang, and R. Bo, “Virtual inertia
+                                  f0 ΔPL     lim
+                       Δfss =            ⩽ Δfss                            (83)          scheduling (VIS) for real-time economic dispatch of IBR-penetrated power
+                                  D+R                                                    systems,” IEEE Trans. Sustain. Energy, vol. 15, no. 2, pp. 938–951,
+                                                                                         Apr. 2024.
+                                                                                    [21] J. Huang, Z. Yang, J. Yu, L. Xiong, and Y. Xu, “Frequency dynamics-
+                                  REFERENCES                                             constrained parameter design for fast frequency controller of wind tur-
+                                                                                         bine,” IEEE Trans. Sustain. Energy, vol. 13, no. 1, pp. 31–43, Jan. 2022.
+ [1] X. Tang, M. Yin, C. Shen, Y. Xu, Z. Y. Dong, and Y. Zou, “Active               [22] M. Paturet, U. Markovic, S. Delikaraoglou, E. Vrettos, P. Aristidou, and
+     power control of wind turbine generators via coordinated rotor speed                G. Hug, “Stochastic unit commitment in low-inertia grids,” IEEE Trans.
+     and pitch angle regulation,” IEEE Trans. Sustain. Energy, vol. 10, no. 2,           Power Syst., vol. 35, no. 5, pp. 3448–3458, Sep. 2020.
+     pp. 822–832, Apr. 2019.                                                        [23] Y. Tang, P. Yang, Y. Yang, Z. Zhao, and L. L. Lai, “Fuzzy adaptive
+ [2] M. Fakhari Moghaddam Arani and Y. A.-R.I. Mohamed, “Dynamic droop                   frequency support control strategy for wind turbines with improved
+     control for wind turbines participating in primary frequency regulation             rotor speed recovery,” IEEE Trans. Sustain. Energy, vol. 15, no. 2,
+     in microgrids,” IEEE Trans. Smart Grid, vol. 9, no. 6, pp. 5742–5751,               pp. 1351–1364, Apr. 2024.
+     Nov. 2018.                                                                     [24] W. Chen, T. Zheng, H. Nian, D. Yang, W. Yang, and H. Geng, “Multi-
+ [3] D. Ochoa and S. Martinez, “Fast-frequency response provided by dfig-                objective adaptive inertia and droop control method of wind turbine
+     wind turbines and its impact on the grid,” IEEE Trans. Power Syst., vol. 32,        generators,” IEEE Trans. Ind. Appl., vol. 59, no. 6, pp. 7789–7799, Nov.–
+     no. 5, pp. 4002–4011, Sep. 2017.                                                    Dec. 2023.
+ [4] M. Hedayati-Mehdiabadi, J. Zhang, and K. W. Hedman, “Wind power                [25] W. Bao, L. Ding, Y. C. Kang, and L. Sun, “Closed-loop synthetic inertia
+     dispatch margin for flexible energy and reserve scheduling with in-                 control for wind turbine generators in association with slightly over-
+     creased wind generation,” IEEE Trans. Sustain. Energy, vol. 6, no. 4,               speeded deloading operation,” IEEE Trans. Power Syst., vol. 38, no. 6,
+     pp. 1543–1552, Oct. 2015.                                                           pp. 5022–5032, Nov. 2023.
+ [5] M. Hedayati-Mehdiabadi, K. W. Hedman, and J. Zhang, “Reserve policy            [26] Z.-S. Zhang, Y.-Z. Sun, J. Lin, and G.-J. Li, “Coordinated frequency
+     optimization for scheduling wind energy and reserve,” IEEE Trans. Power             regulation by doubly FED induction generator-based wind power plants,”
+     Syst., vol. 33, no. 1, pp. 19–31, Jan. 2018.                                        IET Renew. Power Gener., vol. 6, pp. 38–47(9), Jan. 2012.
+
+
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+JIANG et al.: FREQUENCY CONSTRAINED DISPATCH WITH ENERGY RESERVE AND VIRTUAL INERTIA FROM WIND TURBINES                                                       1355
+
+
+
+[27] H. Ye, W. Pei, and Z. Qi, “Analytical modeling of inertial and droop re-      [49] H. Qiu, W. Gu, W. Sheng, L. Wang, Q. Sun, and Z. Wu, “Resilience-
+     sponses from a wind farm for short-term frequency regulation in power sys-         oriented multistage scheduling for power grids considering nonanticipa-
+     tems,” IEEE Trans. Power Syst., vol. 31, no. 5, pp. 3414–3423, Sep. 2016.          tivity under tropical cyclones,” IEEE Trans. Power Syst., vol. 38, no. 4,
+[28] B. Jiang, “parameters.xlsx,” 2024. [online]. Available: https://www.               pp. 3254–3267, Jul. 2023.
+     jianguoyun.com/p/DaUN8HgQ04a2Chi_rs0FIAA                                      [50] J. Dumouchelle, E. Julien, J. Kurtz, and E. B. Khalil, “Neur2RO: Neural
+[29] C. Pan et al., “Reliability-constrained economic dispatch with analytical          two-stage robust optimization,” in Proc. 12th Int. Conf. Learn. Repre-
+     formulation of operational risk evaluation,” IEEE Trans. Power Syst.,              sentations, 2024. [Online]. Available: https://openreview.net/forum?id=
+     vol. 39, no. 2, pp. 4422–4436, Mar. 2024.                                          T5Xb0iGCCv
+[30] NREL, “Wind integration data and tools,” 2023. [Online]. Available: https:
+     //www.nrel.gov/grid/wind-integration-data.html
+[31] P. Jirutitijaroen and C. Singh, “Comparison of simulation methods for
+     power system reliability indexes and their distributions,” IEEE Trans.
+     Power Syst., vol. 23, no. 2, pp. 486–493, May 2008.
+                                                                                                             Boyou Jiang received the B.S. degree in electrical
+[32] U. Markovic, Z. Chu, P. Aristidou, and G. Hug, “LQR-based adaptive
+                                                                                                             engineering from the Huazhong University of Sci-
+     virtual synchronous machine for power systems with high inverter pen-                                   ence and Technology, Wuhan, China, in 2020. He is
+     etration,” IEEE Trans. Sustain. Energy, vol. 10, no. 3, pp. 1501–1512,
+                                                                                                             currently working toward the Ph.D. degree in electri-
+     Jul. 2019.
+                                                                                                             cal engineering with Zhejiang University, Hangzhou,
+[33] MathWorks, “K-means clustering,” 2024. [Online]. Available: https://
+                                                                                                             China. From 2022 to 2023, he was a Visiting Ph.D.
+     ww2.mathworks.cn/help/stats/kmeans.html
+                                                                                                             Student with Aalborg University, Denmark. His re-
+[34] MathWorks, “Inverse laplace transform,” 2024. [Online]. Available: https:
+                                                                                                             search interests include frequency-constrained dis-
+     //ww2.mathworks.cn/help/symbolic/sym.ilaplace.html
+                                                                                                             patch and power system optimization under uncer-
+[35] MathWorks, “Differentiate symbolic expression or function,” 2024. [On-                                  tainty.
+     line]. Available: https://ww2.mathworks.cn/help/symbolic/diff.html
+[36] MathWorks, “Solve symbolic equations numerically,” 2024. [Online].
+     Available: https://ww2.mathworks.cn/help/symbolic/sym.vpasolve.html
+[37] MathWorks, “Open neural net fitting app,” 2024. [Online]. Available: https:
+     //ww2.mathworks.cn/help/deeplearning/ref/nftool.html
+[38] MathWorks, “Symbolic math toolbox,” 2024. [Online]. Available: https:
+     //ww2.mathworks.cn/products/symbolic.html                                                               Chuangxin Guo (Senior Member, IEEE) received
+[39] MathWorks, “Deep learning toolbox,” 2024. [Online]. Available: https:                                   the Ph.D. degree in electrical engineering from
+     //ww2.mathworks.cn/products/deep-learning.html                                                          Huazhong University of Science and Technology,
+[40] K. Li, H. Guo, X. Fang, S. Liu, F. Teng, and Q. Chen, “Market mechanism                                 Wuhan, China, in 1997. He is currently a Professor
+     design of inertia and primary frequency response with consideration of                                  with the College of Electrical Engineering, Zhejiang
+     energy market,” IEEE Trans. Power Syst., vol. 38, no. 6, pp. 5701–5713,                                 University, Hangzhou, China. Prior to joining Zhe-
+     Nov. 2023.                                                                                              jiang University, he was the Director of Beijing Dong-
+[41] SciPy, “Convexhull,” 2024. [Online]. Available: https://docs.scipy.org/                                 fang Electronics Research Institute. His research in-
+     doc/scipy/reference/generated/scipy.spatial.ConvexHull.html                                             terests include power system operation and planning,
+[42] D. Bertsimas and B. Öztürk, “Global optimization via optimal decision                                   and power systems information and communication
+     trees,” J. Glob. Optim., pp. 1–41, 2023, doi: 10.1007/s10898-023-01311-x.                               technologies.
+[43] B. Jiang, C. Guo, and Z. Chen, “Frequency constrained unit commitment
+     considering reserve provision of wind power,” Appl. Energy, vol. 361,
+     2024, Art. no. 122898.
+[44] Y. Zhang et al., “Encoding frequency constraints in preventive unit commit-
+     ment using deep learning with region-of-interest active sampling,” IEEE
+     Trans. Power Syst., vol. 37, no. 3, pp. 1942–1955, May 2022.
+[45] L. Sang, Y. Xu, Z. Yi, L. Yang, H. Long, and H. Sun, “Conservative sparse                               Zhe Chen (Fellow, IEEE) received the B.Eng. and
+     neural network embedded frequency-constrained unit commitment with                                      M.Sc. degrees from Northeast China Institute of Elec-
+     distributed energy resources,” IEEE Trans. Sustain. Energy, vol. 14, no. 4,                             tric Power Engineering, Jilin City, China, and the
+     pp. 2351–2363, Oct. 2023.                                                                               Ph.D. degree from University of Durham, U.K. Dr.
+[46] T. Xia et al., “Efficient embedding of neural network-based stability                                   Chen is a full Professor with the Department of En-
+     constraints into power system dispatch,” IEEE Trans. Power Syst., vol. 39,                              ergy Technology, Aalborg University, Denmark. He is
+     no. 3, pp. 5443–5446, May 2024.                                                                         the leader of Wind Power System Research program
+[47] X. Zhang, T. Ding, C. Mu, O. Han, Y. Huang, and M. Shahidehpour, “Dual                                  at the Department of Energy Technology, Aalborg
+     stochastic dual dynamic programming for multi-stage economic dispatch                                   University and the Danish Principle Investigator for
+     with renewable energy and thermal energy storage,” IEEE Trans. Power                                    Wind Energy of Sino-Danish Centre for Education
+     Syst., vol. 39, no. 2, pp. 3725–3737, Mar. 2024.                                                        and Research. His research areas are power systems,
+[48] Y. Shi, S. Dong, C. Guo, Z. Chen, and L. Wang, “Enhancing the flexibility     power electronics and electric machines, and his main current research interests
+     of storage integrated power system by multi-stage robust dispatch,” IEEE      are wind energy and modern power systems.
+     Trans. Power Syst., vol. 36, no. 3, pp. 2314–2322, May 2021.
+
+
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:02:23 UTC from IEEE Xplore. Restrictions apply.
+

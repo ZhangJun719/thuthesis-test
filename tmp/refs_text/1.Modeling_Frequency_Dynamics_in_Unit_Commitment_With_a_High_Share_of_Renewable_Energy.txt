@@ -1,0 +1,1041 @@
+IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020                                                                                       4383
+
+
+
+
+ Modeling Frequency Dynamics in Unit Commitment
+     With a High Share of Renewable Energy
+            Ziyang Zhang , Student Member, IEEE, Ershun Du , Member, IEEE, Fei Teng , Member, IEEE,
+                      Ning Zhang , Senior Member, IEEE, and Chongqing Kang , Fellow, IEEE
+
+
+   Abstract—The power system inertia is gradually decreasing with                      w                               Index of the wind farm from 1 to
+the growing share of variable renewable energy (VRE). This may                                                         NW
+jeopardize the frequency dynamics and challenges the secure oper-                      pv                              Index of the PV station from 1 to
+ation of power systems. In this paper, the concept of frequency secu-
+rity margin is proposed to quantify the system frequency regulation                                                    NP V
+ability under contingency. It is defined as the maximum power                          l                               Index of the transmission line
+imbalance that the system can tolerate while keeping frequency                                                         from 1 to NL
+within the tolerable frequency range. A frequency constrained unit                     n                               Index of the bus node from 1 to
+commitment (FCUC) model considering frequency security margin                                                          NN
+is proposed. Firstly, the analytical formulation of system frequency
+nadir is derived while considering both the frequency regulation                       j                               Index of the piecewise linear con-
+characteristics of the thermal generators and the frequency support                                                    straint from 1 to NJ
+from VRE plants. Then, the frequency security margin is analyti-                       ΩG
+                                                                                        n                              Set of thermal generators con-
+cally formulated and piecewise linearized. A novel FCUC model is                                                       nected at bus n
+proposed by incorporating linear frequency security constraints                        ΩW                              Set of wind farms connected at
+into the traditional unit commitment model. Case studies on a                           n
+modified IEEE RTS-79 system and HRP-38 system are provided to                                                          bus n
+verify the effectiveness of the proposed FCUC model. The impacts                       ΩP
+                                                                                        n
+                                                                                          V
+                                                                                                                       Set of PV stations connected at
+of VRE penetration on system frequency security are analyzed                                                           bus n
+using frequency security margin.                                                       ΩLS
+                                                                                        n                              Set of transmission lines starting
+  Index Terms—Frequency dynamics, power system inertia, unit                                                           from bus n
+commitment, high share of renewable energy, virtual synchronous                        ΩLE
+                                                                                        n                              Set of transmission lines ending at
+machine.                                                                                                               bus n
+                              NOMENCLATURE                                             B. Parameters
+                                                                                       C G,SU /C G,SD                  Start-up/ -down cost of the ther-
+A. Indices and Sets                                                                                                    mal generator
+t                                      Index of the time from 1 to NT                  C G /CgG,B                      Variable operating cost/ no-load
+g                                      Index of the thermal generator                                                  cost of the thermal generator
+                                       from 1 to NG                                    P G,M ax /P G,M in              Maximum/minimum power out-
+                                                                                                                       put of the thermal generator
+   Manuscript received August 5, 2019; revised February 29, 2020 and May               αG,U P /αG,DN                   Hourly ramp up/down capacity of
+15, 2020; accepted May 17, 2020. Date of publication May 22, 2020; date of
+current version November 4, 2020. This work was supported in part by the                                               the thermal generator
+National Key R&D Program of China (No. 2016YFB0900100), the National                   T G,on /T G,of f                Minimum on/off time of the ther-
+Natural Science Foundation of China (No. 51907100), the Postdoctoral Inno-                                             mal generator
+vative Talents Support Program (No. BX20180154), International (Regional)
+Joint Research Project of National Natural Science Foundation of China (No.            P W,F ore/P P V,F ore/DF ore    Forecasted power output of the
+71961137004) and Tsinghua University Initiative Scientific Research Program                                            wind farm/PV station/load de-
+(No. 20193080026). Paper no. TPWRS-01153-2019. (Corresponding authors:                                                 mand
+Ning Zhang; Chongqing Kang.)
+   Ziyang Zhang, Ershun Du, Ning Zhang, and Chongqing Kang are with                    V oLL                           Penalty cost of load curtailment
+the State Key Lab of Power Systems, Department of Electrical Engineering,              rload , rRE                     Forecast error of the load and VRE
+Tsinghua University, Beijing 100084, China, and also with the International Joint      F L,M ax /B L                   Capacity/susceptance of the trans-
+Laboratory on Low Carbon Clean Energy Innovation, Beijing 100084, China
+(e-mail: zy-zhang19@mails.tsinghua.edu.cn; duershun@tsinghua.edu.cn;                                                   mission line
+ningzhang@tsinghua.edu.cn; cqkang@tsinghua.edu.cn).                                    HG                              Inertia constant of the thermal
+   Fei Teng is with the Department of Electrical and Electronic Engi-                                                  generator
+neering, Imperial College London, SW7 2BU, London, U.K. (e-mail:                        G
+f.teng@imperial.ac.uk).                                                                FH                              Fraction of power generated by
+   Color versions of one or more of the figures in this article are available online                                   the high-pressure turbine
+at https://ieeexplore.ieee.org.                                                        RG                              Governor regulation constant of
+   Digital Object Identifier 10.1109/TPWRS.2020.2996821
+                                                                                                                       the thermal generator
+
+                           0885-8950 © 2020 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                         See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+             Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+4384                                                                             IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020
+
+
+
+Km                                Mechanical power gain factor.                dynamics in power system scheduling models. Traditional power
+H W /H P V                        Synthetic inertia constant of the            system scheduling models only consider the steady-state op-
+                                  wind farm/PV station                         erational constraints and ignore system frequency dynamics
+RW /RP V                          Droop coefficient of the wind                as there are usually enough online synchronous generators to
+                                  farm/PV station                              maintain the system frequency under normal operation and
+β C /β H /β F /β R                Coefficients of the piecewise lin-           contingencies [7]. In the case of the high share of VRE, the
+                                  ear constraints                              online capacity of the synchronous generators decreases, and
+f min                             System frequency security thresh-            the system has a lower level of inertia. The system frequency
+                                  old                                          will drop much faster after a generation-load imbalance under
+ΔP                                Frequency security margin re-                contingency, which may lead to frequency security violations
+                                  quirement                                    or even system-wide instability. More synchronous generators
+C. Variables                                                                   could be scheduled to provide inertia to ensure the system fre-
+                                                                               quency security if frequency dynamics are considered in power
+C sys                             System operating cost
+                                                                               system scheduling models.
+P G /P W /P P V                   Power output of the thermal gen-
+                                                                                  In this paper, we explore how to model frequency dynamics
+                                  erator/wind farm/PV station
+                                                                               in generation scheduling for power systems with a high share
+xG                                Binary variable representing the
+                                                                               of VRE. A novel unit commitment (UC) model considering
+                                  on/off status of the thermal gen-
+                                                                               frequency security constraints is proposed.
+                                  erator
+xG,SU /xG,SD                      Binary variable indicating the
+                                  start-up/shut-down of the thermal            B. Literature Review
+                                  generator
+                                                                                  Currently, there has been some literature focusing on how
+uG /uW /uP V                      Binary      variable    indicating
+                                                                               to incorporate frequency response constraints in power system
+                                  whether the thermal generator/
+                                                                               operation models, such as optimal power flow (OPF) and UC.
+                                  wind farm/PV station participates
+                                                                               Restrepo et al. were one of the first researchers to consider fre-
+                                  in the primary frequency response
+                                                                               quency regulation constraints in the UC model in order to ensure
+DCur                              Load curtailment
+                                                                               the adequacy of primary and tertiary frequency reserves [8].
+FL                                Power flow of the transmission
+                                                                               However, this study only considered the quasi-steady frequency
+                                  line
+                                                                               rather than the frequency dynamics in which the frequency nadir
+θ                                 Voltage angle of the bus node
+                                                                               happens. Chang et al. proposed a UC model considering the
+H/F/R                             System equivalent inertia con-
+                                                                               frequency nadir limit in frequency dynamics. However, the fre-
+                                  stant/turbine parameter/governor
+                                                                               quency nadir after contingency is estimated based on historical
+                                  regulation constant
+                                                                               data, making it difficult to be generalized [9]. Chavez et al. devel-
+ΔP                                Frequency security margin
+                                                                               oped an OPF model considering frequency security constraints
+                                                                               according to simplified frequency dynamics, ignoring the load
+                         I. INTRODUCTION                                       damping effect [10]. Inspired by this work, Wen et al. studied the
+                                                                               benefits of fast-response battery energy storage in maintaining
+A. Motivation
+                                                                               frequency dynamics security [11]. Ahmadi et al. proposed a
+      HE penetration of variable renewable energy (VRE) is                     system frequency response (SFR) model to analytically calculate
+T     gradually increasing all over the world. Since wind tur-
+bines and PV panels are connected to the power grid by power
+                                                                               the system frequency nadir after contingency and derive the
+                                                                               frequency security constraints using a piecewise linearization
+electronic interfaces, the power system synchronous inertia is                 technique [12], [13]. With the assumption that the frequency
+gradually decreasing along with the growing share of VRE                       regulation reserve is delivered linearly in the frequency dynamic
+[1]. Such a trend would deteriorate the frequency response                     process, Teng et al. formulated linear frequency security con-
+performance of the power system [2]. The impact of wind                        straints and applied them in a stochastic UC model [14]. Paturet
+power penetration on system frequency dynamics is analyzed in                  et al. proposed a stochastic UC model considering the minimum
+[3]. The inherent intermittent and non-dispatchable features of                inertial requirement for low-inertia systems [15]. Sokoler et al.
+wind power not only inject additional fluctuations to the already              proposed an optimal reserve planning model for an isolated
+variable nature of frequency deviation but also decrease system                power system to guarantee that the system frequency maintains
+frequency stability by reducing the inertia and the regulation ca-             above a pre-defined limit during the contingency [16].
+pability [4], [5]. Although the interconnection of power systems                  With the presence of increasing VRE share in power sys-
+can improve the system inertia and the frequency regulation                    tems, some studies have explored the techniques and benefits
+capability, the system frequency dynamics may get worse, as                    of providing frequency support by VRE. Xin et al. proposed a
+tripping of tie-lines may lead to a larger power imbalance than                control strategy for PV stations to provide frequency response
+the tripping of large generators [6].                                          [17]. Yang et al. studied how a wind turbine can provide fre-
+   In order to satisfy the inertia requirements in the power system            quency support by releasing the kinetic energy of the revolving
+with a high share of VRE, it is supposed to consider frequency                 mass [18]. Since the control of power electronic interface is
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: MODELING FREQUENCY DYNAMICS IN UNIT COMMITMENT WITH A HIGH SHARE OF RENEWABLE ENERGY                                                   4385
+
+
+
+flexible, some researchers have proposed novel inverter control
+strategies to imitate the frequency characteristics of a mechanical
+rotary interface. In this way, renewable power plants can also
+provide inertia and primary frequency response like conven-
+tional thermal generators. This technique is commonly named
+virtual synchronous machine (VSM) [19]–[23]. Gevorgian et
+al. evaluated the contribution of synthetic inertia and primary
+frequency response from wind generation to improve the system
+frequency response performance [24]. Teng et al. evaluated the
+benefits of frequency support from wind farms in a generation
+scheduling problem [25]. Chu et al. proposed a stochastic system
+scheduling model to optimize the synthetic inertia provision
+from wind turbines [26].
+   In summary, some studies explore how to incorporate fre-
+                                                                               Fig. 1.     Power system frequency dynamics after contingency.
+quency security constraints in power system operation models
+to ensure frequency stability under contingency. Most of them
+consider the quasi-steady frequency and impose frequency re-
+serve constraints to ensure the adequacy of frequency regulation                         of VRE. The benefits of allowing VRE plants to provide
+reserve. Some studies consider the frequency dynamics and                                frequency support are also quantified.
+impose frequency security constraints to limit the frequency
+nadir under contingency. In this paper, instead of limiting the                D. Paper Organization
+frequency nadir, a novel index, frequency security margin, is
+proposed as the maximum tolerable power imbalance under                           The rest of this paper is organized as follows: Section II for-
+frequency security and incorporated into the UC model. The                     mulates the analytical model of frequency dynamics considering
+impact of VRE penetration on the frequency security margin is                  the frequency support from VRE. Section III introduces the
+analyzed.                                                                      frequency security margin. Section IV proposes the frequency
+                                                                               constrained UC model. In Section V and Section VI, case studies
+                                                                               based on the IEEE RTS-79 system and HRP-38 system are
+                                                                               performed. Section VII draws conclusions.
+C. Contributions
+  Considering the literature review, the contributions of this                           II. ANALYTICAL MODEL OF FREQUENCY DYNAMICS
+paper are three-fold:                                                                      CONSIDERING FREQUENCY SUPPORT FROM VRE
+  r The concept of frequency security margin, which denotes
+     the maximum tolerable power imbalance in contingency, is                  A. Frequency Dynamics
+     proposed to formulate the frequency security constraints.                    Power system frequency is closely linked with the real-time
+     Compared with existing researches, the proposed concept                   balance of active power. Fig. 1 shows typical frequency dynam-
+     has a clear physical meaning, and the proposed frequency                  ics after a generator outage. The frequency dynamics can be di-
+     security constraints are linear regarding the power sys-                  vided into four steps chronologically, namely, inertia frequency
+     tem scheduling decision variables. The numerical results                  response, primary frequency response, secondary frequency re-
+     demonstrate that the proposed linear frequency security                   sponse, and tertiary frequency response.
+     margin constraints have high accuracy (error less than 5%                    The inertia response takes effect immediately after the occur-
+     with 95 piecewise linear segments).                                       rence of the contingency. During this initial period, generator
+  r A frequency constrained unit commitment (FCUC) model                       governors do not respond yet because of the frequency dead
+     is proposed based on frequency security margin con-                       band. The rate of change of frequency (RoCoF) is fully deter-
+     straints. Compared with the existing UC model consid-                     mined by the system inertia. The system frequency may drop
+     ering frequency nadir limit, the proposed method is more                  rapidly in a low-inertia system (e.g., a renewable-dominated
+     flexible in modeling frequency security constraints. The                  power system). When the frequency exceeds the dead band,
+     disturbance can either be a pre-defined imbalance power                   the governors start to adjust the output of the prime mover,
+     or the capacity of the largest online generators/tie-line.                and the frequency is gradually pulled back to a quasi-steady
+     Besides, the possible frequency support from VRE is also                  state. The frequency nadir usually occurs in this primary fre-
+     considered.                                                               quency response process. It should be noted that the value
+  r Case studies on the IEEE RTS-79 system and HRP-38                          of the quasi-steady frequency has deviations from that of the
+     system are performed to demonstrate the effectiveness of                  nominal frequency. To further recover the system frequency to
+     the proposed FCUC method. The results indicate that 1)                    the nominal value, automatic generation control (AGC) will then
+     the frequency constraints become binding under high VRE                   be activated to adjust the output of dispatchable generators. This
+     penetration scenarios, and 2) the proposed FCUC model                     process is named the secondary frequency response. The tertiary
+     can guarantee frequency security under different shares                   frequency response refers to online economic dispatch, which
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+4386                                                                               IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020
+
+
+
+
+Fig. 2.   Multi-machine system frequency response (MM-SFR) model.
+                                                                                 Fig. 3.   System frequency model considering frequency support from VRE.
+
+
+aims to reschedule the generation output to recover the frequency
+reserve and prepare for the next possible contingency.                           which can be expressed by the following inertial element.
+   The frequency dynamics can be formulated by the first-order                                                       1    1
+swing equation as follows [27]:                                                                         ΔPa = −                Δf                         (3)
+                                                                                                                    RV 1 + sTV
+            dΔf (t)
+          2H          + DΔf (t) = ΔPm (t) − ΔPe (t)            (1)               where RV is the droop coefficient and TV is a time constant
+                dt                                                               representing the response speed of the inverter.
+where H and D are the system inertia constant and load-damping                      The detailed MM-SFR model considering frequency support
+constant, Δf (t), ΔPm (t) and ΔPe (t) are the deviation of                       from VRE is shown in Fig. 3.
+frequency, electrical power generation and power imbalance,
+respectively. It should be noted that if we normalize both sides                 C. Estimating the Frequency Nadir
+of the equation using the value of total load demand, D would be
+a constant irrespective of the load level, and H would be solely                    Although it is difficult to obtain an analytical expression of the
+determined by the characteristics of the thermal generator and                   frequency with the MM-SFR model, an equivalent aggregated
+would not be affected by its installed capacity. In the derivation               system frequency (ASFR) model is proposed in [29] with an
+of this paper, we assume that all the frequency-related equations                acceptable approximation error, as shown in Fig. 4. The detailed
+are normalized by load demand.                                                   derivation from the MM-SFR model to the ASFR model can be
+   During the primary frequency response, generator governors                    found in [29].
+respond to the power imbalance. This process can be described                       According to the ASFR model, an analytical expression of the
+using a multi-machine system frequency response (MM-SFR)                         frequency dynamics after a step disturbance ΔP can be derived.
+model, as shown in Fig. 2.                                                                              RΔP                              
+                                                                                           Δf (t) =           1 + αe−ζωn t sin (ωr t + ϕ)                 (4)
+                                                                                                       DR + 1
+B. Frequency Support from VRE
+                                                                                 where
+   VRE plants are usually connected into the power system                         ⎧
+                                                                                  ⎪         DR + 1
+by power electronic devices, and hence they do not inherently                     ⎪
+                                                                                  ⎪  ωn 2 =
+                                                                                  ⎪
+                                                                                  ⎪         2HRT
+provide inertia to the power system. Recently, a new control                      ⎪
+                                                                                  ⎪
+                                                                                                  R
+                                                                                  ⎪
+                                                                                  ⎪             + 2HR + FH TR
+strategy, grid-forming inverter or VSM, is proposed to utilize                    ⎪
+                                                                                  ⎪  ζ=
+                                                                                          DRT R
+                                                                                  ⎪
+                                                                                  ⎪                              ωn
+the flexibility of power electronics to provide frequency support.                ⎪
+                                                                                  ⎪            2 (DR  + 1)
+                                                                                  ⎪
+                                                                                  ⎪
+Considering the synthetic inertia provided by VRE, the system                     ⎨ω = ω       1 − ζ2
+                                                                                       r    n
+frequency dynamics can be expressed as follows [28]:                                                                                                      (5)
+                                                                                  ⎪
+                                                                                  ⎪       
+        ⎛                ⎞                                                        ⎪
+                                                                                  ⎪
+                                                                                 ⎪
+                                                                                  ⎪
+                                                                                                               2
+                                                                                            1 − 2TR ζωn + TR2 ωR
+                            dΔf (t)                                               ⎪
+                                                                                  ⎪  α=
+      2 ⎝H +        HV j ⎠            + DΔf (t) = ΔPm (t)                         ⎪
+                                                                                  ⎪
+                                                                                  ⎪                1−ζ    2
+                               dt                                                 ⎪                                                                
+                 j                                                                ⎪
+                                                                                  ⎪                                                          1 − ζ2
+                                                                                  ⎪
+                                                                                  ⎪                  ω r T R
+                                                                                 ⎩ ϕ = arctan 1 − ζωn TR − arctan
+                                                                                  ⎪
+                                                                                                                                             −ζ
+          +        ΔPaj (t) − ΔPe (t)                                     (2)
+               j
+                                                                                    TR is the reheat time constant. The physical meanings of ωn ,
+where HV is the synthetic inertia and ΔPa (t) is the output power                ζ, ωr , α, and ϕ can be found in [29].
+adjustment of the VRE.                                                              According to (4), the frequency nadir can be derived as (6).
+   Generally, VRE plants are operated in the degeneration mode                   Since we normalize the above equations with the load demand,
+or with installed storage devices to provide the frequency regu-                 the value of load damping constant Dremains constant. Equation
+lation service. The control method mostly adopts droop control,                  (6) shows that the frequency nadir fnadir is determined by
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: MODELING FREQUENCY DYNAMICS IN UNIT COMMITMENT WITH A HIGH SHARE OF RENEWABLE ENERGY                                                     4387
+
+
+
+
+Fig. 4.   Aggregated system frequency model.
+
+
+parameters H, R, FH , which are the outputs of the generation
+scheduling, and the level of power imbalance ΔP .
+   ⎧                                  
+   ⎪
+   ⎪            1              ωr TR
+   ⎪
+   ⎪ t nadir =    arctan
+   ⎪
+   ⎪           ωr           ζωr TR − 1
+   ⎨
+                   RΔP                  2 αe−ζωn tnadir
+                                                         
+   ⎪ Δf  nadir =             1 +   1 − ζ                   (6)
+   ⎪
+   ⎪              DR + 1
+   ⎪
+   ⎪
+   ⎪
+   ⎩
+     fnadir = f0 − Δfnadir
+
+                III. FREQUENCY SECURITY MARGIN
+   This section proposes a novel concept referred as frequency
+security margin. It transforms the frequency nadir constraints                   Fig. 5. The upper figure shows the function g(H, FH , R) for FH = 0.3. The
+into the capacity reserve constraints which are easier to be                     lower figure shows the relative error of the approximation.
+understood and linearized in UC.
+
+A. Frequency Security Margin
+  The frequency security is usually built as an inequality in
+which the frequency nadir is supposed to be larger than a pre-
+defined threshold determined by system operators.
+
+                             fnadir ≥ f min                               (7)
+
+   According to (6), the frequency deviation threshold corre-
+sponds to a maximum power disturbance. We name this power                        Fig. 6.   Forecasted load demand and VRE outputs.
+as the frequency security margin. It can be estimated by
+                               
+                                                                                 B. Linearizing the Frequency Security Margin
+              ΔP = f0 − f min  g (H, FH , R)             (8)
+                                                                                    In this subsection, we linearize the function g(H, FH , R)
+where                                                                            using the following piecewise linearization method.
+                                                                                    First, a series of sample points (Hk , FHk , Rk , gk ) is derived
+                                           DR + 1
+          g (H, FH , R) =                                               (9)    from (9), where gk = g(Hk , FHk , Rk ). We choose the param-
+                             R 1+         1 − ζ 2 αe−ζωn tnadir                  eter space as (Hk , FRHk     , R1k ) ∈ S and divide S into a series of
+                                                                                                           k
+                                                                                 subspaces Sj (j = 1, 2, . . . , NJ ). The reason we choose the pa-
+   According to the definition of frequency security margin, it is               rameter space as (Hk , FRHk    k
+                                                                                                                  , R1k ) is that the three parameters can
+the upper bound of power imbalance that leads to the frequency                   be linearly expressed by the decision variables in the UC model,
+nadir within the pre-defined threshold. Therefore, limiting the                  which is further explained in the next section. In each subspace
+frequency nadir is equivalent to limiting the power disturbance                  Sj (j = 1, 2, . . . , NJ ), the following optimization model is used
+below the frequency security margin:                                             to find the closest hyperplane to g(H, FH , R):
+                                                                                             
+                               ΔP ≥ ΔP                                  (10)          min         Errk
+                                                                                             k∈Sj
+where ΔP is determined by the largest disturbance, e.g., the
+maximum thermal generator output or the tie-line capacity.                            s.t. ∀k ∈ Sj
+  According to (9), the formulation of g(H, FH , R) is nonlinear                      ⎧
+with respect to parameters H, FH , R, which is illustrated in                         ⎨ Errk = g 
+                                                                                      ⎪            (Hk , FHk , Rk )                  
+                                                                                                                               R 1
+Fig. 5. Thus, it is difficult to directly incorporate (10) into the                              − βjC + βjH Hk + βjF FRHk + β                         (11)
+                                                                                      ⎪
+                                                                                      ⎩                                  k     j R k
+
+UC model.                                                                                 Errk ≥ 0
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+4388                                                                              IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020
+
+
+
+
+where βjC , βjH , βjF , βjR (j = 1, 2, . . . , NJ ) are the coefficients        cost variable technique originally utilized in MATPOWER.
+that determine the hyperplanes.
+                                                                                                     NG 
+                                                                                                   NT 
+   Then, the frequency security margin ΔP can be estimated by
+                                                                                min C    sys
+                                                                                               =             CgG,SU xG,SU + CgG,SD xG,SD + CgG Pg,t
+                                                                                                                                                G
+the minimum value of the linear approximation ΔPj among all                                                          g,t            g,t
+                                                                                                   t=1 g=1
+subspaces Sj (j = 1, 2, . . . , NJ ):
+                                                                                                             NT 
+                                                                                                                      NN
+                                                               R 1                                 + CgG,B xG    +       V oLL  Dn,t
+                                                                                                                                  Cur
+                                                     F FH                                                                                            (14)
+  ΔPj = f0 − f min · βj + βj H + βj
+                                 C        H
+                                                           + βj                                             g,t
+                                                       R         R                                                    t=1 n=1
+                                                                    (12)
+                                                                                   1) Node Active Power Balance Constraints:
+   The linearization error can be controlled by the number of                                                             
+subspaces. The lower figure in Fig. 5 shows the relative error of
+                                                                                            G
+                                                                                          Pg,t +        W
+                                                                                                      Pw,t +           PV
+                                                                                                                    Ppv,t  −     L
+                                                                                                                               Fl,t
+the approximation. The maximum error is limited to under 5%                            g∈ΩG
+                                                                                          n              w∈ΩW
+                                                                                                            n           pv∈ΩP
+                                                                                                                            n
+                                                                                                                              V             l∈ΩLS
+                                                                                                                                               n
+
+when the number of subspaces NJ = 95.                                                          
+   Then, equation (10) can be transformed into a series of                                +              L
+                                                                                                       Fl,t = Dn,t
+                                                                                                               F ore
+                                                                                                                     − Dn,t
+                                                                                                                        Cur
+                                                                                                                            , ∀n, ∀t                 (15)
+                                                                                               l∈ΩLE
+linear frequency security margin constraints shown in (13). It                                    n
+
+should be noted that the fitting results are conservative be-                         0 ≤ Dn,t
+                                                                                           Cur
+                                                                                               ≤ Dn,t
+                                                                                                  F ore
+                                                                                                        , ∀n, ∀t                                     (16)
+cause the piecewise linear constraints (13) are stricter than
+(10).                                                                              Equation (15) ensures a balance between the load demand and
+                                                                            generation at each node for each period. Equation (16) limits the
+                                  F FH      R 1
+    f0 − f min    βj + βj H + βj
+                   C     H
+                                         + βj       ≥ ΔP, ∀j                    load shedding to less than the load demand.
+                                     R        R                                    2) Transmission Capacity Constraints:
+                                                            (13)
+                                                                                                                         
+                                                                                                L
+                                                                                              Fl,t = BlL θl(+),t − θl(−),t , ∀l, ∀t         (17)
+C. Discussion
+                                                                                                   − π ≤ θn,t ≤ π, ∀l, ∀t                            (18)
+   Though the proposed model may look similar to the work of
+Paturet [15], the two papers have several significant differences.                                 − FlL,M ax ≤ Fl,t
+                                                                                                                  L
+                                                                                                                     ≤ FlL,M ax , ∀l, ∀t             (19)
+This paper proposes a novel concept referred as frequency secu-
+rity margin. It transforms the frequency nadir constraints into the                Equation (17) represents the DC power flow model of each
+capacity reserve constraints which are easier to be understood                  transmission line. Equation (18) limits the phase angle of each
+and linearized in UC. The frequency security margin require-                    node. Equation (19) limits the power flow of each branch to its
+ment ΔP in equation (13) could either be a fixed parameter                      capacity.
+or a decision variable in the UC model, such as the thermal                        3) Operational Constraints of the Thermal Generators:
+generators’ output or transmission power of tie-line. In addition,
+                                                                                  xG    G,M in
+                                                                                   g,t Pg      ≤ Pg,t
+                                                                                                  G
+                                                                                                      ≤ xG    G,M ax
+                                                                                                         g,t Pg      , ∀g, ∀t                        (20)
+this paper adopts the linear programming (LP) to achieve the
+piecewise linearization. As shown in formulation (11), the ap-                    xG,SU − xG,SD = xG
+                                                                                                   g,t − xg,t−1 , ∀g, ∀t
+                                                                                                          G
+                                                                                   g,t     g,t                                                       (21)
+proximation error is required to be non-negative. This guarantees
+                                                                                          G,SU
+that the linearized frequency constraint (13) is stricter than the                xG
+                                                                                   g,t , xg,t  , xG,SD
+                                                                                                  g,t  ∈ {0, 1} , ∀g, ∀t                             (22)
+original constraint (10). Besides, the inter-dependency between                                           G,U P
+system inertia and governor characteristics is also captured
+                                                                                   G
+                                                                                  Pg,t − Pg,t−1
+                                                                                          G
+                                                                                                ≤ xG
+                                                                                                   g,t−1 αg,t   + xG,SU
+                                                                                                                   g,t  PgG,M in , ∀g, ∀t (23)
+using the hyperplanes to approximate the frequency security                        G
+                                                                                  Pg,t−1 − Pg,t
+                                                                                            G
+                                                                                                ≤ xG      G,DN
+                                                                                                               + xG,SD PgG,M in , ∀g, ∀t
+                                                                                                   g,t−1 αg,t     g,t
+margin.
+                                                                                                                                                     (24)
+
+       IV. UC MODEL CONSIDERING FREQUENCY DYNAMICS                                      
+                                                                                        t−1
+                                                                                                            G,SD G,on
+                                                                                                     g,τ ≥ xg,t
+                                                                                                    xG          Tg    , ∀g, ∀t                       (25)
+   This section integrates the frequency security margin con-                      τ =t−TgG,on −1
+straints (13) into a UC model. We firstly introduce the tradi-
+tional UC model and then describe how to link the variables of                           
+                                                                                         t−1
+                                                                                                                  G,SU G,of f
+traditional UC with the frequency constraints.                                                               g,τ ≥ xg,t
+                                                                                                        1 − xG          Tg      , ∀g, ∀t             (26)
+                                                                                   τ =t−TgG,of f −1
+
+A. Traditional Unit Commitment (TUC)                                               Equation (20) limits the output of the thermal generator to
+   The objective function is to minimize the operating cost, in-                [PgG,M in , PgG,M ax ] when online and to zero when offline. Equa-
+cluding the start-up cost, shut-down cost and variable operating                tions (21) and (22) show the relationships among the on/off status
+cost of the thermal generators and the load shedding cost, over                 variable, start-up variable and shut-down variable. Equations
+time periods from 1 to NT . Though the cost model is linear,                    (23) and (24) are the ramp limits. Equations (25) and (26) limit
+it can be extended to nonlinear cost curves using a constrained                 the minimum online and offline time.
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: MODELING FREQUENCY DYNAMICS IN UNIT COMMITMENT WITH A HIGH SHARE OF RENEWABLE ENERGY                                                           4389
+
+
+
+  4) Renewable Energy Operational Constraints:                                                                      TABLE I
+                                                                                            MODIFIED GENERATION MIX OF IEEE RTS-79 SYSTEM (UNIT: MW)
+                                    W,F ore
+                        0 ≤ Pw,t
+                             W
+                                 ≤ Pw,t     , ∀w, ∀t                          (27)
+                                     P V,F ore
+                        0 ≤ Ppv,t
+                             PV
+                                  ≤ Ppv,t      , ∀pv, ∀t                      (28)
+
+   Equations (27) and (28) limit the output power of the VRE
+plants to not larger than the forecasted production.
+   5) System Reserve Constraints:
+                      W,F ore  P V,F ore
+     xG    G,M ax
+      g,t Pg       +      Pw,t      +     Ppv,t
+  g                             w                     pv
+                                                            
+   +          PbB,M ax +              Cur
+                                     Dn,t ≥ (1+ rLoad )              F ore
+                                                                    Dn,t   +rRE
+          b                     n                              n                       either be a pre-defined fixed value or the capacity of the largest
+                                                 
+                                                                                     online generators, which is determined by xG    g,t .
+               W,F ore                P V,F ore
+              Pw,t     +             Ppv,t            , ∀t                    (29)        Equations (33)∼(35) indicate that a certain amount of output
+          w                     pv                                                     spaces of responsive units should be reserved to provide primary
+                                                                                       frequency response.
+  Equation (29) ensures that the online capacity of generation
+can satisfy the load demand considering the forecast errors of                                                   Kmg G,M ax                      
+                                                                                        PgG,M ax − Pg,t
+                                                                                                      G
+                                                                                                         ≥ uGg,t       P       γ   f 0 −    f       , ∀g,∀t
+VRE and the load.                                                                                                 RgG g                       min
+
+                                                                                                                                                          (33)
+B. Frequency Security Margin Constraints                                                                             1 W,F ore                    
+                                                                                        PwW,F ore − Pw,t
+                                                                                                       W
+                                                                                                          ≥ uWw,t W Pw          γ f0 − f min , ∀w,∀t
+   As described in section II.C, the frequency security margin                                                     Rw
+can be estimated by a series of linear constraints using parame-                                                                                          (34)
+ters H, FRH , R1 . To integrate the constraints into the UC model,                                                     1                               
+the parameters H, FRH , R1 are expressed by the operation status
+                                                                                          P V,F ore
+                                                                                        Ppv         − Ppv,t
+                                                                                                        PV
+                                                                                                            ≥ uP  V         P V,F ore
+                                                                                                                 pv,t P V Ppv         γ f0 − f min ,
+                                                                                                                      Rpv
+of generation units and are shown in (30)∼(32).
+                                                                                             ∀pv , ∀t                                                        (35)
+           1
+  Ht =      F ore                                                                       It should be noted that the frequency nadir (f0 − f min ) is
+         n Dn,t
+                                                                                       generally larger than the quasi-steady frequency. Thus, the rea-
+    ⎛  G G G,M ax  W W W,F ore ⎞
+        xg,t Hg Pg       + uw,t Hw Pw,t                                                sonable value of parameter γ is less than 1.0. According to the
+    ⎜ g                      w          ⎟                                              numerical analysis, κ can be set to 0.5 in this paper.
+    ⎜                                   ⎟ , ∀t (30)
+    ⎝                                  ⎠                                                Equation (36) indicates that only online thermal generators
+                   P V P V,F ore
+      + upv,t Hpv Ppv,t
+            PV
+                                                                                       can provide the primary frequency response.
+              pv
+                                                                                                          g,t ≤ xg,t , ug,t ∈ {0, 1} ,∀g, ∀t
+                                                                                                       0 ≤ uG      G      G
+                                                                                                                                                             (36)
+         1                               Kmg FgG G,M ax
+  Ft =  F ore                       uG
+                                      g,t        Pg                , ∀t       (31)        In summary, the formulations from (13) to (36) compose the
+        Dn,t                    g
+                                           RgG
+              n                                                                        proposed FCUC model which is a MILP problem and can be
+  1      1                                                                             efficiently solved by off-the-shelf solvers.
+     =  F ore
+  Rt    Dn,t
+              n                                                                                     V. CASE STUDY I: IEEE RTS-79 SYSTEM
+      ⎛                                                             ⎞
+              Kmg G,M ax         1  W,F ore
+          uG
+           g,t RgG Pg    + uW    W Pw,t
+                            w,t Rw
+                                                                                       A. Data Source
+      ⎜ g                 w                 ⎟
+      ⎜                                                               ⎟                   A case study on a modified IEEE RTS-79 system is provided
+      ⎜                                                               ⎟ , ∀t (32)
+      ⎝                    1    P V,F ore                            ⎠                to verify the effectiveness of the proposed method. The modified
+          +          uP V
+                            P V Ppv,t
+                      pv,t Rpv
+              pv                                                                       generation mix is shown in Table I. The transmission line and
+                                                                                       load demand information can be found in reference [30]. The
+   Equations (30)∼(32) are formulated as linear constraints of                         parameters of thermal generators are listed in Table II. The
+the status variables xG
+                      g,t of the thermal generator and frequency                       performance of two models, namely, the TUC and proposed
+regulation decision variables uG        W      PV
+                                 g,t , uw,t , upv,t . The derivation of                FCUC models, is compared. ΔP is set to 200 MW. Both models
+the three constraints is given in the Appendix. By substituting                        are implemented in GAMS and solved by CPLEX on a PC with
+(30)∼(32) into (13), the linear frequency security margin con-                         16 GB of RAM and an Intel Core i7/1.8 GHz processor. The
+straints are formed for each time period. It should be noted that                      optimality gap is set to 0.1%
+the proposed formulating method is flexible in modeling the                               Table III shows the frequency response characteristic of the
+frequency security margin constraints. A disturbance ΔP can                            thermal generators and VRE plants. The ability of VRE for
+
+                  Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+4390                                                                             IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020
+
+
+
+                              TABLE II
+               PARAMETERS OF THE THERMAL GENERATORS
+
+
+
+
+                          TABLE III
+ FREQUENCY RESPONSE CHARACTERISTICS OF THE THERMAL GENERATORS
+                       AND VRE PLANTS
+
+
+
+
+                                                                               Fig. 7.   Power generation results of TUC (upper) and FCUC (lower).
+
+
+
+
+                             TABLE IV
+             COMPARISON OF THE RESULTS OF TUC AND FCUC
+
+
+
+
+frequency support is set based on [31]. Since the ability of the               Fig. 8.   Frequency dynamics after contingency of FCUC and TUC.
+grid forming inverter installed in VRE has a large range, we
+make a conservative assumption that frequency support ability
+is 50% of those of conventional thermal generators per capacity.
+   The output curves of wind power and PV are obtained from
+SAM software developed by NREL. The following figure shows
+the forecasted power of renewables used in the case study. To
+highlight frequency security issues, we select forecasted wind
+power with the anti-peak regulation feature.
+
+B. Results
+   We set the system nominal frequency to 50 Hz and the
+minimum frequency threshold to 49.5 Hz. The results of the
+TUC and FCUC models are summarized in Table IV. Imposing                       Fig. 9.   Comparison of frequency security margins of TUC and FCUC.
+frequency constraints leads to a 2.31% increase in operating
+cost and more renewables curtailment. The generation schedule
+is shown in Fig. 7. Compared with the TUC model, imposing                      period 14 h. The results indicate that the frequency nadir of TUC
+frequency constraints leads to more synchronous units scheduled                is lower than 49.5 Hz, while in FCUC, it is maintained above
+online from time period 4 h to 17 h to guarantee frequency                     the threshold 49.5 Hz.
+security.                                                                         The frequency security margin reflects the system’s capability
+   We use the MM-SFR model to test the frequency security of                   to withstand a contingency. Fig. 9 compares the frequency secu-
+both results. Fig. 8 compares the frequency dynamics for both                  rity margin of TUC and FCUC. FCUC ensures that the system
+models when encountering a 200 MW power imbalance at time                      can tolerate the power imbalance no more than 200 MW during
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: MODELING FREQUENCY DYNAMICS IN UNIT COMMITMENT WITH A HIGH SHARE OF RENEWABLE ENERGY                                                            4391
+
+
+
+
+                                                                                Fig. 11.   Sensitivity to different shares of VRE.
+Fig. 10. The relationship between frequency security margin and share of
+VRE in power generation.
+                                                                                                               TABLE V
+                                                                                           SENSITIVITY TO WHETHER RENEWABLE ENERGY PROVIDES
+the whole time. For the TUC results, the frequency security                                                FREQUENCY SUPPORT
+margin is below the required value for most of the time. Espe-
+cially from time period 6 h to 18 h, several thermal generators
+are shut down when a large amount of VRE is available, which
+leads to low system inertia and thus a low frequency security
+margin. The results indicate the effectiveness and necessity to
+incorporate frequency constraints into the generation scheduling
+model.
+   Fig. 10 analyses the relationship between frequency security
+margin and the share of VRE in power generation. The frequency
+security margin of the operating points of TUC and FCUC are
+compared using a scatter diagram under different instantaneous
+VRE share from 5% to 80%. We set the frequency security
+margin requirements as 200MW for all time. The findings of
+the case study are: 1) The frequency security margins of TUC
+are strongly driven by the VRE penetration. In this case, when
+VRE penetration is lower than 32%, the set frequency secu-
+rity margin requirements are inherently satisfied. When VRE
+penetration is higher than 32%, the system would face the risk
+of frequency insecurity. 2) The proposed FCUC model enables                     Fig. 12.   Sensitivity to different frequency security margin requirements.
+more synchronous inertia and frequency regulating resources
+to meet the frequency security requirement by optimizing the
+                                                                                   Table V illustrates the value of frequency support provided
+operation of thermal generators and renewable generation. The
+                                                                                by VRE. With frequency support provided by VRE, both the
+results imply that: 1) High VRE penetration would decrease
+                                                                                operating cost and renewable curtailment can be reduced. This
+the system inertia and weaken the system frequency regulation
+                                                                                indicates that frequency support can lead to more cost-effective
+ability. 2) The proposed frequency security margin is a useful
+                                                                                integration of VRE.
+index to reflect the system frequency security under contingency.
+                                                                                   Fig. 12 demonstrates the effect of the preset frequency security
+3) The proposed FCUC model can guarantee frequency security
+                                                                                margin requirement ΔP on the performance of FCUC. As the
+under different shares of VRE.
+                                                                                requirement on the frequency security margin decreases, the
+                                                                                operating cost and renewable curtailment can both be reduced.
+C. Sensitivity Analysis
+                                                                                Operators should choose an appropriate ΔP to make a trade-off
+   Fig. 11 studies the impact of VRE penetration by compar-                     between the safety and economics of system operation. It should
+ing the optimization results of TUC and FCUC. When total                        be noted that FCUC degrades into TUC when ΔP is lower than
+renewables capacity increases from 2400 MW to 3600 MW, both                     120 MW. In other words, frequency constraints are ineffective
+the operating costs of FCUC and TUC decrease because more                       when the frequency security margin requirement is low enough.
+electricity is supplied by low-cost VRE. However, the operating                    Fig. 13 compares the hourly system frequency security margin
+cost difference between FCUC and TUC increases from 0.66%                       under different frequency security margin requirements. As
+to 4.30%. The only difference between the two models is whether                 the frequency security requirement increases from 120 MW to
+the frequency security constraints are considered or not. This                  200 MW, the curves have significant differences between time
+reveals that frequency constraints play a more important role in                period 7 h and time period 18 h just when the VRE output is
+the system with high penetration of VRE.                                        high, while the curves are almost the same between time period
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+4392                                                                              IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020
+
+
+
+                                                                                                             TABLE VI
+                                                                                       THE CALCULATION TIME OF TUC AND FCUC UNDER DIFFERENT
+                                                                                                       RENEWABLES CAPACITIES
+
+
+
+
+                                                                                                           TABLE VII
+                                                                                THE CALCULATION TIME OF FCUC UNDER DIFFERENT FREQUENCY SECURITY
+Fig. 13. System frequency security margin under different frequency security                          MARGIN REQUIREMENTS
+margin requirements.
+
+
+
+
+                                                                                                             TABLE VIII
+                                                                                         PARAMETERS OF THE CONVENTIONAL THERMAL GENERATORS
+                                                                                                           AND VRE PLANTS
+
+
+
+
+                                                                                necessity of the FCUC model. 2) The additional frequency con-
+                                                                                straints are linear. The FCUC is still a MILP model which can be
+Fig. 14. Modified HRP-38 system comprised of 57 conventional units and 52
+                                                                                well handled by current off-the-shelf solvers. 3) There are plenty
+PV stations and 34 wind farms [35].                                             of methods to accelerate the calculation of the MILP-based UC
+                                                                                model, such as inactive constraints identification [32], tightening
+0 h and time period 3 h and between time period 21 h and                        approach [33], parallel computing [34], etc.
+time period 23 h when electricity is mainly generated by the
+conventional thermal generators. In other words, the frequency                                  VI. CASE STUDY II: HRP-38 SYSTEM
+security constraints exactly take effect when the share of VRE
+                                                                                   To analyze the scalability of the proposed model, we conduct a
+in electricity is high.
+                                                                                case study based on a large network, namely the HRP-38 system
+                                                                                [35]. We make some modifications to the generation mix. The
+D. Computational Performance                                                    modified HRP-38 system consists of 38 nodes, 148 branches,
+   Compared with the TUC model, the proposed FCUC model                         57 conventional thermal generators, 52 PV stations and 34 wind
+will add 3NT extra continuous variables, (NG + NP V + NW )                     farms. Parameters of these generators are listed in Table VIII.
+NT binary variables and (2NG + NP V + NW + NJ +4)  NT                          The total installed capacity is 622.9 GW, and the annual peak
+extra constraints. We test the TUC and FCUC under different                     load of this system is 281.1 GW.
+total renewables capacities with a relative optimality gap of                      The forecasted load demand and VRE outputs of the selected
+0.1%. The calculation time of TUC and FCUC is shown in                          typical day are shown in Fig. 15. The maximum power imbalance
+Table VI.                                                                       is set to 16 GW. The results of FCUC and TUC are shown
+   We also test the FCUC models under different frequency                       in Fig. 16. The frequency security margin of TUC is below
+security margin requirements ΔP , the calculation time is listed                the set requirements, which may lead to frequency instability
+in Table VII.                                                                   when facing such contingency. While FCUC could maintain
+   The extra complexity indeed increases the calculation time of                the frequency security margin above the requirements. Table IX
+the UC model. However, we think such additional complexity                      compares the operating cost and renewable curtailment of TUC
+does not hinder the merit of our paper, with three reasons: 1)                  and FCUC. Imposing frequency constraints leads to a slight
+The above numerical results demonstrate the effectiveness and                   increase in operating cost and renewables curtailment.
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: MODELING FREQUENCY DYNAMICS IN UNIT COMMITMENT WITH A HIGH SHARE OF RENEWABLE ENERGY                                                     4393
+
+
+
+                                                                                 regulation ability through scheduling more thermal generators
+                                                                                 online or curtailing some VRE. Although the frequency security
+                                                                                 constraints would indeed increase the system operating cost and
+                                                                                 renewable curtailments, the system could keep the frequency
+                                                                                 security margin above the defined threshold. 2) The impacts
+                                                                                 of VRE penetration on system operation are analyzed with
+                                                                                 the proposed frequency security margin. In the case of IEEE
+                                                                                 RTS-79 systems, when the share of VRE in electricity generation
+                                                                                 is lower than 32%, most of system operating points meet the
+                                                                                 frequency security requirements. When the share is higher than
+Fig. 15.   Forecasted load demand and VRE outputs.                               32%, the system may face the risk of frequency insecurity. 3).
+                                                                                 The frequency security will be a non-negligible factor limiting
+                                                                                 the integration of VRE in future renewable-dominated power
+                                                                                 systems. Frequency support from VRE plants can improve the
+                                                                                 economics of system operation and the integration of high
+                                                                                 penetration renewables.
+
+                                                                                                                  APPENDIX
+                                                                                               DERIVATION OF CONSTRAINTS (30)∼(32)
+                                                                                    The governor characteristics of conventional thermal genera-
+                                                                                 tors can be expressed as
+                                                                                                                 Kmi 1 + FHi TRi s
+                                                                                                   ΔPmi = −                        Δf                  (37)
+                                                                                                                 Ri    1 + sTRi
+Fig. 16.   Comparison of frequency security margins of TUC and FCUC.
+                                                                                   When VRE provides frequency support, the typical control
+                                                                                 method is droop control, which can be expressed as
+                             TABLE IX
+             COMPARISON OF THE RESULTS OF TUC AND FCUC                                                               1       1
+                                                                                                     ΔPaj = −                      Δf                  (38)
+                                                                                                                    RV j 1 + sTV j
+                                                                                    The form of (38) is similar to that of (37). Accordingly, droop
+                                                                                 control provided by VRE can be regarded as a special governor
+                                                                                 with FH = 0 and Km = 1.
+                                                                                    The relationships between the parameters of the aggregated
+   According to the results in Fig. 16, for the TUC model, syn-                  governor and those of multiple governors are also given in [29],
+chronous units are quickly shut down or ramped down from time                    as follow,
+period 8 h to 12 h due to the increase of PV generation and they                                     ⎧
+                                                                                                     ⎪
+                                                                                                     ⎪  κk = KRmk
+are quickly started or ramped up from time period 16 h to 20 h due                                   ⎪
+                                                                                                     ⎪        Nk
+                                                                                                     ⎪
+                                                                                                     ⎪   1
+                                                                                                           =
+to the decrease of PV generation. This leads to the inadequacy                                       ⎪
+                                                                                                     ⎨R          k=1 κk
+                                                                                                                    
+of the frequency security margin. For the FCUC model, more                                              λ k = κk / N  k=1 κk                    (39)
+                                                                                                     ⎪
+                                                                                                     ⎪         N
+synchronous thermal generators are scheduled ramp-down from                                          ⎪
+                                                                                                     ⎪  FH = k=1 λk FHk
+                                                                                                     ⎪
+                                                                                                     ⎪
+time period 8 h to 12 h in order to keep enough synchronous units                                    ⎪
+                                                                                                     ⎩       
+online, and ramp demand is allocated among more synchronous                                             T = N    k=1 λk TRk
+thermal generators from time period 16 h to 20 h such that more                     We assume that the reheat time constants of thermal genera-
+generators keep adequate space for participating in frequency                    tors and the inverter time constants of VRE plants are the same,
+response.                                                                        i.e., TRi = TV j = T , which is a conservative assumption.
+                                                                                    All online thermal generators provide system inertia, while
+                           VII. CONCLUSION                                       only VRE operating in the degrading mode could provide syn-
+   The continuous increase of VRE penetration challenges the                     thetic inertia.
+                                                                                          
+frequency security of the power system. To address this issue,                                 Hi SBi         1
+this paper proposes the concept of frequency security margin                       Ht = i             =        F ore
+                                                                                             SBsys            D
+                                                                                                            n n,t
+and incorporates the frequency security constraints into the UC
+                                                                                       ⎛                                           ⎞
+model. Case studies on a modified IEEE RTS-79 system and                                    xG     G G,M ax
+                                                                                                              + uW         W W,F ore
+                                                                                              g,t Hg Pg               w,t Hw Pw,t
+HRP-38 system are carried out to verify the effectiveness of                           ⎜                                             ⎟
+                                                                                    × ⎝ g  P V P V P V,F ore    w
+                                                                                                                                     ⎠ , ∀t (40)
+the proposed method. The results suggest that: 1) Imposing fre-                          + upv,t Hpv Ppv,t
+quency security constraints would improve the system frequency                               pv
+
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+4394                                                                                 IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 35, NO. 6, NOVEMBER 2020
+
+
+
+
+                                     D Fconstant
+   In order to keep load damping factor
+                                            ore
+                                                     at each hour,                   [9] G. W. Chang, C. Chuang, T. Lu, and C. Wu, “Frequency-regulating reserve
+                                                                                         constrained unit commitment for an isolated power system,” IEEE Trans.
+we choose the hourly load demand n Dn,t         as the base value
+                                                                                         Power Syst., vol. 28, no. 2, pp. 578–586, May 2013.
+of power. As for frequency support provided by VRE, we assume                       [10] H. Chavez, R. Baldick, and S. Sharma, “Governor rate-constrained OPF
+the synthetic inertia and droop control is proportional to their                         for primary frequency control adequacy,” IEEE Trans. Power Syst., vol. 29,
+hourly forecasted output. Thus, (37) and (38) should be rewritten                        no. 3, pp. 1473–1480, May 2014.
+                                                                                    [11] Y. Wen, W. Li, G. Huang, and X. Liu, “Frequency dynamics constrained
+as                                                                                       unit commitment with battery energy storage,” IEEE Trans. Power Syst.,
+                                                                                         vol. 31, no. 6, pp. 5115–5125, Nov. 2016.
+                  P M ax,G Kmi 1 + FHi TRi s                                        [12] H. Ahmadi and H. Ghasemi, “Security-constrained unit commitment with
+           ΔPmi =  i F ore                  Δf                            (41)
+                   n Dn,t   Ri   1 + sTRi                                                linearized system frequency limit constraints,” IEEE Trans. Power Syst.,
+                                                                                         vol. 29, no. 4, pp. 1536–1545, Jul. 2014.
+                                   P F ore                                          [13] P. M. Anderson and M. Mirheydar, “A low-order system frequency re-
+                               1              1
+           ΔPaj = −                j F ore         Δf                     (42)          sponse model,” IEEE Trans. Power Syst., vol. 5, no. 3, pp. 720–729,
+                              RV j n Dn,t 1 + sTV j                                      Aug. 1990.
+                                                                                    [14] F. Teng, V. Trovato, and G. Strbac, “Stochastic scheduling with inertia-
+   According to (39), the aggregated droop coefficient R1t and                           dependent fast frequency response requirements,” IEEE Trans. Power
+                                                                                         Syst., vol. 31, no. 2, pp. 1557–1566, Mar. 2016.
+turbine factor Ft can be calculated as follows                                      [15] M. Paturet, U. Markovic, S. Delikaraoglou, E. Vrettos, P. Aristidou, and
+                                                                                         G. Hug, “Stochastic unit commitment in low-inertia grids,” IEEE Trans.
+   1      Kmk              1                                                            Power Syst., vol. 35, no. 5, pp. 3448–3458, Sep. 2020.
+       =             =       F ore                                                 [16] L. E. Sokoler, P. Vinter, R. Baerentsen, K. Edlund, and J. B. Jorgensen,
+   Rt        k  Rk       n Dn,t                                                          “Contingency-constrained unit commitment in meshed isolated power sys-
+   ⎛        Kmg G,M ax       W 1 W,F ore ⎞                                             tems,” IEEE Trans. Power Syst., vol. 31, no. 5, pp. 3516–3526, Sep. 2016.
+         uG
+          g,t Rg
+               G P g      +      uw,t RW Pw,t                                       [17] H. Xin, Y. Liu, Z. Wang, D. Gan, and T. Yang, “A new frequency regulation
+   ⎜ g                                 w      ⎟
+   ⎝  PV 1
+                              w
+                      P V,F ore               ⎠ , ∀t                       (43)          strategy for photovoltaic systems without energy storage,” IEEE Trans.
+      + upv,t RP V Ppv,t                                                                 Sustain. Energy, vol. 4, no. 4, pp. 985–993, Oct. 2013.
+                         pv
+           pv                                                                       [18] D. Yang et al., “Temporary frequency support of a DFIG for high wind
+                                                                                         power penetration,” IEEE Trans. Power Syst., vol. 33, no. 3, pp. 3428–
+         FHt     1                                                                      3437, May 2018.
+   Ft =      =          λk FHk                                                      [19] M. Ebrahimi, S. A. Khajehoddin, and M. Karimi-Ghartemani, “An im-
+         Rt     Rt    k
+                                                                                         proved damping method for virtual synchronous machines,” IEEE Trans.
+          1  κk FHk        1    1                                                      Sustain. Energy, vol. 10, no. 3, pp. 1491–1500, Jul. 2019.
+       =               =           κk FHk                                         [20] W. Du, Q. Fu, and H. F. Wang, “Power system small-signal angular stability
+         Rt    k
+                   k κk     R t k κk                                                     affected by virtual synchronous generators,” IEEE Trans. Power Syst.,
+                                                        k
+            Kmk                        1
+                                                                                         vol. 34, no. 4, pp. 3209–3219, Jul. 2019.
+                                                                                    [21] U. Markovic, Z. Chu, P. Aristidou, and G. Hug, “LQR-based adaptive
+       =                 FHk =          F ore                                           virtual synchronous machine for power systems with high inverter pen-
+                    Rk                 Dn,t
+             k                                                                           etration,” IEEE Trans. Sustain. Energy, vol. 10, no. 3, pp. 1501–1512,
+                                   n
+                                                                                       Jul. 2019.
+                        Kmg FgG G,M ax                                             [22] Y. Yoo, S. Jung, and G. Jang, “Dynamic inertia response support by energy
+                    uG
+                     g,t        Pg               , ∀t                      (44)          storage system with renewable energy integration substation,” J. Modern
+                g
+                          RgG                                                            Power Syst. Clean Energy, vol. 8, no. 2, pp. 260–266, Mar. 2020.
+                                                                                    [23] J. Liu, D. Yang, W. Yao, R. Fang, H. Zhao, and B. Wang, “PV-based virtual
+  Since droop control provided by VRE plants can be regarded                             synchronous generator with variable inertia to enhance power system
+                                                                                         transient stability utilizing the energy storage system,” Protection Control
+as a special governor with FH = 0 and Km = 1, VRE plants                                 Modern Power Syst., vol. 2, no. 2, pp. 429–437, Dec. 2017.
+have no impact on Ft                                                                [24] V. Gevorgian, Y. Zhang, and E. Ela, “Investigating the impacts of wind
+                                                                                         generation participation in interconnection frequency response,” IEEE
+                                                                                         Trans. Sustain. Energy, vol. 6, no. 3, pp. 1004–1012, Jul. 2015.
+                                   REFERENCES                                       [25] F. Teng and G. Strbac, “Assessment of the role and value of frequency
+                                                                                         response support from wind plants,” IEEE Trans. Sustain. Energy, vol. 7,
+ [1] A. Ulbig, T. S. Borsche, and G. Andersson, “Impact of low rotational                no. 2, pp. 586–595, Apr. 2016.
+     inertia on power system stability and operation,” IFAC Proc. Volumes,          [26] Z. Chu, U. Markovic, G. Hug, and F. Teng, “Towards optimal system
+     vol. 47, pp. 7290–7297, 2014.                                                       scheduling with synthetic inertia provision from wind turbines,” IEEE
+ [2] L. Xie et al., “Wind integration in power systems: Operational challenges           Trans. Power Syst., vol. 35, no. 5, pp. 4056–4066, Sep. 2020.
+     and possible solutions,” Proc. IEEE, vol. 99, no. 1, pp. 214–232, Jan. 2011.   [27] P. Kundur, Power System Stability and Control, New York, NY, USA:
+ [3] N. Nguyen and J. Mitra, “An analysis of the effects and dependency of               McGraw-Hill, 1994.
+     wind power penetration on system frequency regulation,” IEEE Trans.            [28] T. Shintai, Y. Miura, and T. Ise, “Oscillation damping of a distributed
+     Sustain. Energy, vol. 7, pp. 354–363, Jan. 2016.                                    generator using a virtual synchronous generator,” IEEE Trans. Power Del.,
+ [4] Q. Hou, E. Du, N. Zhang, and C. Kang, “Impact of high renewable                     vol. 29, no. 2, pp. 668–676, Apr. 2014.
+     penetration on the power system operation mode: A data-driven approach,”       [29] Q. Shi, F. Li, and H. Cui, “Analytical method to aggregate multi-machine
+     IEEE Trans. Power Syst., vol. 35, no. 1, pp. 731–741, Jan. 2020.                    SFR model with applications in power system dynamic studies,” IEEE
+ [5] E. Du et al., “Managing wind power uncertainty through strategic reserve            Trans. Power Syst., vol. 33, no. 6, pp. 6355–6367, Nov. 2018.
+     purchasing,” IEEE Trans. Power Syst., vol. 32, no. 4, pp. 2547–2559,           [30] Probability Methods Subcommittee, “IEEE reliability test system,” IEEE
+     Jul. 2017                                                                           Trans. Power App. Syst., vol. PAS-98, no. 6, pp. 2047–2054, Nov. 1979.
+ [6] Y. Wang, V. Silva, and M. Lopez-Botet-Zulueta, “Impact of high pen-            [31] I. D. Margaris, S. A. Papathanassiou, N. D. Hatziargyriou, A. D. Hansen,
+     etration of variable renewable generation on frequency dynamics in                  and P. Sorensen, “Frequency control in autonomous power systems with
+     the continental Europe interconnected system,” IET Renewable Power                  high wind power penetration,” IEEE Trans. Sustain. Energy, vol. 3, no. 2,
+     Gener., vol. 10, no. 1, pp. 10–16, 2016.                                            pp. 189–199, Apr. 2012.
+ [7] E. Du, N. Zhang, C. Kang, and Q. Xia, “A high-efficiency network-              [32] Q. Zhai, X. Guan, J. Cheng, and H. Wu, “Fast identification of inactive
+     constrained clustered unit commitment model for power system planning               security constraints in SCUC problems,” IEEE Trans. Power Syst., vol. 25,
+     studies,” IEEE Trans. Power Syst., vol. 34, no. 4, pp. 2498–2508, Jul. 2019.        no. 4, pp. 1946–1954, Nov. 2010.
+ [8] J. F. Restrepo and F. D. Galiana, “Unit Commitment with Primary Fre-           [33] B. Yan et al., “A systematic formulation tightening approach for unit com-
+     quency Regulation Constraints,” IEEE Trans. Power Syst., vol. 20, no. 4,            mitment problems,” IEEE Trans. Power Syst., vol. 35, no. 1, pp. 782–794,
+     pp. 1836–1842, Nov. 2005.                                                           Jan. 2020.
+
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: MODELING FREQUENCY DYNAMICS IN UNIT COMMITMENT WITH A HIGH SHARE OF RENEWABLE ENERGY                                                          4395
+
+
+
+[34] A. Papavasiliou, S. S. Oren, and B. Rountree, “Applying high performance                              Fei Teng (Member, IEEE) received the B.Eng.
+     computing to transmission-constrained stochastic unit commitment for                                  in electrical engineering from Beihang University,
+     renewable energy integration,” IEEE Trans. Power Syst., vol. 30, no. 3,                               China, in 2009, and the Ph.D. degree in electrical
+     pp. 1109–1120, May 2015.                                                                              engineering from Imperial College London, U.K., in
+[35] Z. Zhuo et al., “Transmission expansion planning test system for AC/DC                                2015. Currently, he is a Lecturer in the Department of
+     hybrid grid with high variable renewable energy penetration,” IEEE Trans.                             Electrical and Electronic Engineering, Imperial Col-
+     Power Syst., vol. 35, no. 4, pp. 2597–2608, Jul. 2020.                                                lege London, U.K. His research focuses on schedul-
+                                                                                                           ing and market design for low-inertia power system,
+                                                                                                           cyber-resilient energy system operation and control,
+                                                                                                           and objective-based data analytics for future energy
+                                                                                                           systems.
+
+                         Ziyang Zhang (Student Member, IEEE) received the                                  Ning Zhang (Senior Member, IEEE) received the
+                         B.S. degree in electrical engineering in 2019 from                                B.S. and Ph.D. degrees from the Electrical Engi-
+                         Tsinghua University, Beijing, China, where he is cur-                             neering Department of Tsinghua University, China,
+                         rently working toward the Ph.D. degree. His research                              in 2007 and 2012, respectively. He is now an As-
+                         interests include renewable energy, power system op-                              sociate Professor at the same university. His research
+                         eration, and power system planning.                                               interests include multiple energy systems integration,
+                                                                                                           renewable energy, and power system planning and
+                                                                                                           operation.
+
+
+
+
+                         Ershun Du (Member, IEEE) received the B.S. and                                    Chongqing Kang (Fellow, IEEE) received the Ph.D.
+                         Ph.D. degrees from the Electrical Engineering De-                                 degree from the Electrical Engineering Department of
+                         partment of Tsinghua University, in 2013 and 2018,                                Tsinghua University, in 1997. He is now a Professor
+                         respectively. His research interests include renewable                            at the same university. His research interests include
+                         energy uncertainty analysis, power system economics                               power system planning, power system operation, re-
+                         and planning, and concentrating solar power.                                      newable energy, low carbon electricity technology
+                                                                                                           and load forecasting.
+
+
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 29,2024 at 05:54:45 UTC from IEEE Xplore. Restrictions apply.
+

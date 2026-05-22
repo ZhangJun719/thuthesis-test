@@ -1,0 +1,848 @@
+IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019                                                                                     1501
+
+
+
+
+  LQR-Based Adaptive Virtual Synchronous Machine
+   for Power Systems With High Inverter Penetration
+                         Uros Markovic , Student Member, IEEE, Zhongda Chu, Student Member, IEEE,
+                           Petros Aristidou , Member, IEEE, and Gabriela Hug, Senior Member, IEEE
+
+
+   Abstract—This paper presents a novel virtual synchronous ma-                      technique based on some form of a swing equation equivalent
+chine controller for converters in power systems with a high share                   that “slows down” the transient system dynamics [4]. While the
+of renewable resources. Using a linear quadratic regulator-based                     sole design and implementation can vary from a detailed 7th
+optimization technique, the optimal state feedback gain is deter-
+mined to adaptively adjust the emulated inertia and damping con-                     order SM model to a representation of only the swing equation
+stants according to the frequency disturbance in the system, while                   [5], it is often based on the assumption that the generator can
+simultaneously preserving a tradeoff between the critical frequency                  produce or absorb an infinite amount of power over short periods
+limits and the required control effort. Two control designs are pre-                 of time. Hence, the dynamical limitations of a DC-side capacitor
+sented and compared against the open-loop model. The proposed                        are neglected, which proves to be an issue for real-world appli-
+controllers are integrated into a state-of-the-art converter con-
+trol scheme and verified through electromagnetic transient (EMT)                     cations [6]. This problem was addressed in [7] with a distributed
+simulations.                                                                         virtual inertia approach that regulates the DC-link voltages such
+                                                                                     that the capacitors are aggregated into a large unit for frequency
+  Index Terms—Linear-quadratic regulator (LQR), virtual syn-
+chronous machine (VSM), voltage source converter (VSC), swing
+                                                                                     support. However, it is implemented via a basic proportional
+equation, adaptive control.                                                          frequency controller and does not take into account the overall
+                                                                                     control effort, i.e., the value of the stored energy used for reg-
+                             I. INTRODUCTION                                         ulation. Additionally, a derivative control term corresponding
+      HE current trends towards green energy have led to all-                        to the control of Rate-of-Change-of-Frequency (RoCoF) can
+T     time-high penetration levels of renewable energy sources.
+Unlike traditional Synchronous Machines (SMs), these dis-
+                                                                                     be integrated for containing fast and excessive frequency ex-
+                                                                                     cursions, either as a contribution to the traditional droop-like
+tributed units are usually connected to the grid through fast-                       primary frequency control [8], or component of a more com-
+acting power inverters which electrically decouple the kinetic                       plex heuristic [9] or optimization-based [10] online-tuning of a
+energy stored in the rotating masses of the generator from the                       VSM. Motivated by the same approach, a subgroup of so-called
+network, thus resulting in low-inertia systems [1]. The loss of                      interval-based controllers emerged [11], [12], where a sign of
+rotational inertia can have devastating effects on system dy-                        the trigger signal  = (Δω)(dω/dt) is used to indicate whether
+namics, with large frequency deviations potentially triggering                       the unit is in the “accelerating” or “decelerating” mode. The
+undesirable events such as load-shedding and large-scale black-                      nature of the mode would then heuristically determine the level
+outs, as indicated in [2]. However, this study also shows that                       of virtual inertia and/or damping in a gain-scheduling fashion.
+grid-scale energy storage devices can be employed for provid-                        Nonetheless, all concepts mentioned above focus solely on the
+ing fast frequency support in isolated systems with high shares                      overall frequency improvement, while disregarding the costs
+of renewables; such support can be incorporated within a control                     and energy resources required for such regulation.
+scheme of a grid-forming Voltage Source Converter (VSC) [3].                             We have previously addressed this problem in [13], with an
+   One of the most common VSC control approaches in the lit-                         LQR-based adaptive virtual inertia controller that optimally ad-
+erature is a Virtual Synchronous Machine (VSM), an emulation                         justs the respective inertia gain to achieve a trade-off between
+                                                                                     the two objectives. However, it was implemented on a simpli-
+   Manuscript received July 9, 2018; revised October 23, 2018; accepted Novem-       fied, single-inverter test case, and the adaptive damping was
+ber 18, 2018. Date of publication December 17, 2018; date of current version
+June 20, 2019. This work was supported by the European Union’s Horizon 2020
+                                                                                     not taken into account. This paper extends the work in [13] in
+research and innovation programme under Grant 691800. This paper reflects            several directions by (i) deriving a uniform multi-machine fre-
+only the authors’ views and the European Commission is not responsible for any       quency model; (ii) including adaptive damping and proposing
+use that may be made of the information it contains. Paper no. TSTE-00677-
+2018 (Uros Markovic and Zhongda Chu contributed equally to this work.)
+                                                                                     two novel control methods; (iii) providing a formulation for a
+(Corresponding author: Uros Markovic.)                                               decentralized multi-inverter control scheme; and (iv) incorpo-
+   U. Markovic, Z. Chu, and G. Hug are with the Power Systems Labora-                rating the controllers into a detailed VSC model and verifying
+tory, ETH Zurich, Zurich 8092, Switzerland (e-mail:,markovic@eeh.ee.ethz.ch;
+zhchu@student.ethz.ch; hug@eeh.ee.ethz.ch).
+                                                                                     it through electromagnetic transient (EMT) simulations. To the
+   P. Aristidou is with the School of Electronic and Electrical Engineering,         best knowledge of the authors, such uniform approach has not
+University of Leeds, Leeds LS2 9JT, U.K. (e-mail:,p.aristidou@leeds.ac.uk).          been proposed in the literature thus far.
+   Color versions of one or more of the figures in this paper are available online
+at http://ieeexplore.ieee.org.
+                                                                                         The remainder of the paper is structured as follows.
+   Digital Object Identifier 10.1109/TSTE.2018.2887147                               In Section II, the multi-machine system dynamics are
+
+                          1949-3029 © 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                              See http://www.ieee.org/publications standards/publications/rights/index.html for more information.
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+1502                                                                                IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019
+
+
+
+                                                                                 of the generators, i.e., a sum of nominal powers of all con-
+                                                                                 nected generation units. The low-order model proposed in [14]
+                                                                                 is used for modelling the governor droop and turbine dynam-
+                                                                                 ics; Tg i are the turbine time constants, Rg i and Kg i are the
+                                                                                 respective droop and mechanical power gain factor, while Fg i
+                                                                                 denotes the fraction of total power generated by the turbines of
+                                                                                 synchronous machines. Furthermore, we incorporate the impact
+                                                                                 of grid-forming converters, as they are the only type of PE-
+                                                                                 interfaced units providing frequency support [3], [15]. A par-
+                                                                                 ticular focus is set on droop and VSM-based control schemes,
+                                                                                 as two of the currently most prevalent emulation techniques in
+                                                                                 the literature [5], which in fact have equivalent properties in the
+                                                                                 forming mode of operation [16]. Hence, the set of grid-forming
+                                                                                 converters providing either droop (Nd ) or VSM (Nv ) control is
+                                                                                 represented by Nc = Nd ∪ Nv . In Fig. 1, Tc m are the time con-
+                                                                                 stants of all converters m ∈ Nc , Rc j and Kc j are the respective
+                                                                                 droop and mechanical power gain factors for j ∈ Nd , whereas
+                                                                                 Mc k and Dc k denote the normalized virtual inertia and damping
+                                                                                 constants of converters k ∈ Nv .
+
+
+                                                                                 B. Analytic Formulation of Frequency Metrics
+                                                                                   From Fig. 1 we can now derive a transfer function G(s) of a
+                                                                                 general-order system dynamics, as follows:
+
+                                                                                                                                 Kg (1 + sFg Tg )
+                                                                                               Δf
+                                                                                    G(s) =         =         (sMg + Dg ) +                  i          i    i
+
+                                                                                               ΔPe                                        Rg i (1 + sTg i )
+                                                                                                                                i∈Ng
+                                                                                                                                                             
+                                                                                                                           traditional generators
+Fig. 1.   Uniform system frequency dynamics model.
+                                                                                                              Kc j            sMc + Dc                   −1
+                                                                                               +                           +          k      k
+
+                                                                                                         Rc j (1 + sTc j )         1 + sTc k
+investigated, and the respective frequency metrics are analyt-                                     j ∈Nd                     k ∈Nv
+                                                                                                                                       
+ically derived. Section III describes the adaptive VSM formu-                                          droop converters             VSM converters
+lation and proposes two novel control designs, which are sub-                                                                                                   (2)
+sequently implemented within a detailed VSC control scheme
+presented in Section IV. Section V showcases the EMT simu-
+lation results and compares the methods, whereas Section VI                      Based on the sensitivity of the frequency response to gover-
+draws the main conclusions and discusses the outlook of the                      nor parameters, it was previously shown in [17] that the fre-
+study.                                                                           quency nadir of the SM-based system is the least sensitive to
+                                                                                 the governor time constant. Hence, assuming equal time con-
+                                                                                 stants (Tg i = T ) for all synchronous machines is a reasonable
+                II. SYSTEM FREQUENCY DYNAMICS
+                                                                                 simplification. Additionally, the inverter time constants are ap-
+A. Primary Frequency Control in Low Inertia Systems                              proximately 2-3 orders of magnitude lower than the ones of
+                                                                                 synchronous machines, which justifies T  Tc m ≈ 0. Now we
+   The first goal is to derive a simplified, but sufficiently accu-
+                                                                                 can transform (2) into the following expression:
+rate, uniform frequency response model of a low-inertia system.
+Let us observe such system consisting of multiple traditional
+(subscript g) and converter-based (subscript c) generators, as                                                    1       1 + sT
+                                                                                                     G(s) =                                                     (3)
+depicted in Fig. 1. The generator dynamics are described by                                                      M T s2 + 2ζωn s + ωn2
+the swing equation, with Mg and Dg denoting the normalized
+inertia and damping constants of the generators:
+                                                                               where the natural frequency (ωn ) and damping ratio (ζ) are
+                  i∈Ng Mg i Pg i              i∈Ng Dg i Pg i                     computed as
+        Mg =                     , Dg =                         (1)
+                      Pb g                        Pb g
+where i ∈ Ng is the set of traditional synchronous generators                                           D + Rg                 M + T (D + Fg )
+                                                                                             ωn =              ,          ζ=                                    (4)
+and Pg i are their nominal powers; Pb g refers to the base power                                         MT                    2 M T (D + Rg )
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+MARKOVIC et al.: LQR-BASED ADAPTIVE VSM FOR POWER SYSTEMS WITH HIGH INVERTER PENETRATION                                                                         1503
+
+
+
+and the respective parameters are defined as follows:
+                         Mg P b g + M c P b c
+                 M=                                                          (5a)
+                            Pb g + Pb c
+                         Dg Pb g + Dc Pb c + Rc Pb c
+                  D=                                                         (5b)
+                                 Pb g + Pb c
+                          Kg Fg P g
+                 Fg =               i     i         i
+                                                                             (5c)      Fig. 2.    State feedback control for adaptive VSM approach.
+                                   Rg i       Pb g
+                        i∈Ng
+
+                                    Kg P g                                            By analyzing expressions (9)-(10)1 we can conclude that the
+                         Rg =                   i          i
+                                                                             (5d)
+                                          R g i Pb g                                   two frequency metrics of interest (nadir and RoCoF) are directly
+                                 i∈Ng
+                                                                                       dependent on total inertia and damping constants, both of which
+                                    Kc j P c j                                        can be regulated through adaptive VSM control gains: RoCoF
+                         Rc =                                                (5e)      explicitly as ω̇max ∼ M −1 , and nadir through a highly non-linear
+                                          R c j Pb c
+                                 j ∈Nd
+                                                                                       function ωmax = fω (M, D) given in (9).
+                                                       Pc k
+                        Mc =              Mc k                               (5f)
+                                                        Pb c                                     III. ADAPTIVE VIRTUAL SYNCHRONOUS MACHINE
+                                 k ∈Nv
+                                                       Pc k                           A. Non-Linear System Model
+                         Dc =             Dc k                               (5g)
+                                 k ∈Nv
+                                                        Pb c                              After the disturbance has been applied, i.e., ∀t ∈ [0+ , +∞)
+                                                                                       ΔP can be considered a constant, thus transforming (3) into the
+   It should be noted that the Pg i /Pb g and Pc i /Pb c terms in (5c)-                following expression:
+(5g) come from per unit normalization, with Pb c being the base
+                                                                                                                               ΔP
+power of all converter units. The expressions in (5a) and (5b)                                               ω̈ = −2ζωn ω̇ − ωn2 ω +            (11)
+indicate that the emulated inertia and damping through VSM,                                                                    MT
+as well as the droop control gains, contribute proportionally to                       Combining (4) and (11) yields a state-space representation of
+the overall inertia and damping of the system.                                         the form:
+                                                                                                                                     
+   Assuming a stepwise disturbance in the electrical power                                 ω̇        0             I            ω        0
+ΔPe (s) = −ΔP/s, the time-domain expression for frequency                                      =    D +R             D +F
+                                                                                                                                    + ΔP        (12)
+deviation (ω(t) ≡ Δf (t)) can be derived as:                                               ω̈     − M T g −( T1 + M g ) ω̇              TM
+                                                                                                        T                        T
+            ΔP                                                                         with x = ω ω̇         and x0 = 0 ω̇(0+ )         being the state
+  ω(t) = −
+           M T ωn2                                                                     vector and respective initial condition.
+                                                                                        Let us now consider controlling the total inertia and damping
+             ΔP −ζ ω n t                                    1
+           −      e                sin (ωd t) −                 sin (ωd t + φ)         of the system depicted in Fig. 2 by regulating the converters’
+             M ωd                                          ωn T                        VSM parameters through a state feedback control, i.e.,
+                                                                                 (6)                                                    
+                                                                                         M         M∗         ΔM          M∗        Km K̂m          ω
+with the introduction of new variables                                                         =     ∗
+                                                                                                         +            =      ∗
+                                                                                                                                −
+                                                                                          D        D          ΔD           D         Kd K̂d         ω̇
+          ω d = ωn      1 − ζ2 ,        φ = sin−1               1 − ζ2           (7)                                                
+                                                                                           u            u∗          Δu                                K      x
+                                                                                                                                                    (13)
+The time instance of frequency nadir (tm ) can be determined                           where M ∗ and D∗ are the total inertia and damping constants
+by observing the RoCoF, i.e., finding the instance at which the                        of the system before the disturbance; (Km , K̂m ) and (Kd , K̂d )
+derivative of the frequency is equal to zero:                                          represent the proportional feedback control gains for inertia and
+                                                                                      damping, respectively. It can be computed from (12)-(13) that
+                                1      −1       ωd
+        ω̇(tm ) = 0 −→ tm =       tan                      (8)                        such system would yield the following steady-state point:
+                                ωd          ζωn − T −1
+                                                                                                                                          T
+Substituting tm into (6) and conducting a set of mathematical                                ẋ = 0 −→ xss = [ωss , ω̇ss ]T = D Δ  P
+                                                                                                                                 ∗ +R
+                                                                                                                                      g
+                                                                                                                                         0          (14)
+transformations yields the value of frequency nadir as:
+                                                                                        The main goal of the work presented in this paper is to obtain
+                ΔP               T (Rg − Fg ) −ζ ω n t m                               the control gains K that would guarantee an optimal balance
+    ωmax = −              1+                 e             (9)                         between the frequency regulation and the required energy use
+              D + Rg                  M
+                                                                                       via adaptive control. Such balance can be achieved through the
+The maximum RoCoF occurs at tr = 0+ and is equal to                                    minimization of a quadratic objective function, with separate
+
+                                                         ΔP
+                       ω̇max = ω̇(tr ) = −                                   (10)        1 The “max” term denotes the maximum absolute value of the deviation.
+                                                         M
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+1504                                                                                        IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019
+
+
+
+cost terms for frequency deviation (Q) and overall control effort
+(R), i.e.
+                       ∞
+                           T              
+                  min      x Qx + uT Ru dt                  (15)
+                                 x,u       0
+while simultaneously subjected to the system model constraints
+in (12) and the control input in (13). This problem formula-
+tion resembles the one of a Linear-Quadratic Regulator (LQR),
+which requires a linear system model and a state feedback con-
+trol in order to compute the optimal control gains. Therefore, we
+need to linearize the system in (12) around an adequate lineariza-
+                                                                                         Fig. 3.      Multi-LQR control design in Method A.
+tion point. Intuitively this should be one of the two equilibrium
+                      T                       T
+points, x∗1 = [ 0 0 ] or x∗2 = [ ωss 0 ] , before and after the
+disturbance. However, since ∂∂Df |x ∗1 ,u ∗ = 0 and ∂∂Mf |x ∗2 ,u ∗ = 0, a                 In order to achieve a trade-off between the frequency response
+single linearization does not provide a model that could suffi-                          and the control effort, the following general form of a two-fold
+ciently capture the adaptive nature of the proposed controller.                          optimization problem is used to derive the controllers:
+                                                                                                             t2 , i
+Furthermore, an LQR based on the system linearized around                                                             T                   
+a non-equilibrium operating point would tend to drive the sys-                                 min                    xi Qxi + ΔuTi Ri Δui dt       (18a)
+                                                                                                   x i ,u i           t1 , i
+tem back to the same unstable point, which is not desirable.
+Therefore, we propose two different linearization and control                                        s.t                       ẋi = Axi + Bi Δui             (18b)
+design methods in order to implement a multi-LQR scheme and                                                                    Δui = −Ki xi                   (18c)
+overcome this issue.
+                                                                                         with Q = diag(Q1 , Q2 ) and index i ∈ {M, D} denoting the
+B. Method A: Two Independent Controllers                                                 corresponding multi-LQR formulation, from now on termed
+                                                                                         M-LQR and D-LQR respectively. The two controllers have dif-
+   The first method is based on the assumption that the system                           ferent state space models, state vectors and control inputs but
+damping has little effect in the initial stages of a frequency
+                                                                                         also the weight R in the objective function corresponding to
+response, whereas the system inertia has low impact in the later
+                                                                                         the control effort penalty differs. This allows to distinguish
+stages. These two phases are separated by the time instance of
+                                                                                         between the different nature of energy utilization in the two
+reaching the frequency nadir, thus dividing the response time
+                                                                                         stages. Furthermore, the integral spans over different time in-
+into [0, tm ) and [tm , +∞), with uM = M and uD = D being                                tervals, corresponding to the aforementioned two stages of the
+the only control input, respectively.
+                                                                                         frequency response. For a given set of cost penalties (Q, R) the
+   The initial stage of the system response, i.e., t ∈ [0, tm ),
+                                                                                         optimization in (18) yields the optimal feedback control gains
+can be characterized by linearizing the system in (12) around                            Ki∗ = Ri−1 BiT Pi , where Pi is the solution to the following al-
+(x∗1 , u∗M ), while assuming a constant D = D∗ throughout the
+                                                                                         gebraic Riccati equation:
+sequence, which yields:
+                                                                                                      AT Pi + Pi A − Pi Bi Ri−1 BiT Pi + Q = 0         (19)
+    ω̇            0             1          ω         0
+          =     D ∗ +R     D ∗ +F
+                                               + −Δ P ΔM                                    The two control designs can be completed independently, as
+    ω̈        − T M ∗ g −( M ∗ g + T1 )    ω̇      T M ∗2
+                                                                             shown in Fig. 3, with the control effort factorization providing
+    ẋ M                                       A                        BM               the cost penalties RD and RM under the following ratio:
+                                                                                                                        2               2
+    ω0                      0                                         ω                                            ΔMmax               ωmax
+               =                       ,       ΔM = − Km K̂m                    (16)         RM = R, RD = R                       ≈R                 (20)
+  ω̇0                        +
+                        ω̇(0 )                             ω̇                                                    ΔDmax               ω̇max
+                                                        KM
+ xM 0                                                                                    The approximation is based on equating the energy content of
+                                                                                         the two controllers during peak power injection, which accord-
+Similarly, the period t ∈ [tm , +∞) is described using the lin-                          ing to the dynamics of the swing equation corresponds to the
+earization around (x∗2 , u∗D ) and a no-feedback inertia control,                        ratio of frequency nadir and maximum RoCoF.
+resulting in:                                                                               The application of a multi-LQR scheme in Method A consists
+                                                    
+     ω̂˙          0                1         ω̂        0                                 of a continuous alternation between the two algorithms, with D-
+         =      D ∗ +R        D ∗ +F
+                                                 + −ω s s ΔD                             LQR being initialized at the instance of frequency nadir ( = 1)
+     ω̈       − T M ∗ g −( M ∗ g + T1 ) ω̇           TM∗                                 and remaining active until the frequency stabilization threshold
+                                             
+        ẋ D                                       A                     BD              (εω ) has been met. As soon as the system reaches equilibrium the
+                                                                                   M-LQR control mode is employed ( = 0), as depicted in Fig. 4,
+        ω̂0                 ωm − ωss                                    ω̂             where the blue and red dots refer to the respective linearization
+                   =                               ,   ΔD = − Kd K̂d            (17)
+      ω̇0                         0                             ω̇                   points. The idle mode corresponds to a pre-disturbance period,
+                                                             KD                      where the control gains are kept the same as for the previous
+     xD 0
+                                                                                         M-LQR sequence. Once the fault is detected through a RoCoF
+where ωm = ω(tm ) and ω̂ = ω − ωss .                                                     threshold (εω ) the new KM gains are computed and the active
+                   Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+MARKOVIC et al.: LQR-BASED ADAPTIVE VSM FOR POWER SYSTEMS WITH HIGH INVERTER PENETRATION                                                                                 1505
+
+
+
+
+Fig. 4.   Application of a multi-LQR scheme in Method A.
+
+
+
+
+Fig. 5.   Signal logic scheme for LQR detection in Method A.
+
+                                                                                 Fig. 6.    Multi-LQR control design in Method B.
+M-LQR mode is initiated. In order to generate an adequate
+trigger signal (), the signal logic scheme incorporates three
+main circuits as presented in Fig. 5: (i) a fault detection block
+that employs a RoCoF threshold (εω ) to ignite the active M-                     which after the linearization around (x∗1 , u∗M ) yields:
+LQR mode; (ii) a D-LQR trigger signal using zero-crossing
+of RoCoF; and (iii) a block/reset signal based on frequency                                                                                                        
+stabilization (idle M-LQR trigger).                                                 ω̇                           0                               1                     ω
+                                                                                            =            D ∗ +R g +K d ω s s        (D ∗ +F g )+K d ω s s
+                                                                                     ω̈              −         TM∗             −(           M∗              + T1 )        ω̇
+C. Method B: Two Dependent Controllers                                                                                                                        
+                                                                                    ẋ M                                           AM
+   The second approach attempts to fully capture the properties                                                                       
+                                                                                                             0                          ω
+of both control inputs by designing a cooperative control of the                                 +                        ΔM = AM (Kd )    +BM ΔM (23)
+two LQR-based controllers. This is achieved through an iterative                                         − TΔMP∗ 2                      ω̇
+exchange of optimal control gains between the two consecutive                                               
+                                                                                                            BM
+LQR computations visualized in Fig. 6. The linearization prac-
+tice is kept the same as for Method A.
+   Let us start with the M-LQR design. The same notation as                      Similarly, we can assume KM as a known parameter and define
+in Section II-B is used. Unlike the previous method where we                     the adaptive inertia control for D-LQR as
+assumed D = D∗ , here we include the adaptive damping control
+from (17) of the form:                                                                                                                                 
+                                                                                                                             ∗
+                                                                                                                                                     ω
+                                          ω −  ω ss                                            M = M (ω, ω̇) = M − Km K̂m                                              (24)
+       D = D(ω, ω̇) = D∗ − Kd K̂d                           (21)                                                          ω̇
+                                           ω̇                                                                                           KM
+                                         KD
+
+with KD being the known parameter obtained in the previous                       which gives us a closed-loop, non-linear system of the form:
+update of D-LQR. The system in (12) can now be transformed
+as follows:                                                                                                                                        
+                                                                                      ω̇                    0                     1              ω
+    ω̇               0                          1           ω                                     =
+        =       D (ω , ω̇ )+R g      D (ω , ω̇ )+F g   1                                    ω̈
+                                                                                                                 D +R              D +F
+                                                                                                          − T M (ω ,gω̇ ) −( M (ω , ω̇g ) + T1 ) ω̇
+    ω̈       −(                 ) −(                 + T ) ω̇
+              
+                    TM
+                       
+                                           M
+                                                               (22)                                                      
+                 0                                                                                               0
+            + Δ P = f (ω, ω̇, M, D(ω, ω̇))                                                               +      ΔP          = f (ω, ω̇, M (ω, ω̇), D)                    (25)
+                                                                                                               T M (ω , ω̇ )
+                   TM
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+1506                                                                                  IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019
+
+
+
+
+Fig. 7.     Iteration progress of control gains in Algorithm 1.
+
+
+Finally, the expression for the linearized model around (x∗2 , u∗D )
+can be computed as:
+                                                   
+  ω̂˙            0              1            ω̂        0
+       =       D ∗ +R      D ∗ +F
+                                                 + −ω s s ΔD
+  ω̈        − κT g −( κ g + T1 )             ω̇       κT
+                                                 
+                                AD                                BD
+                       
+                       ω̂
+            = AD (Km )    + BD (Km )ΔD                                    (26)
+                       ω̇
+where κ = M ∗ − Km ωss .
+                                                                                   Fig. 8.   System-level control design algorithm.
+ Algorithm 1: Iterative Computation of Optimal Control
+ Gains.
+                                                                                   properties of the control design in Method B. Since the algo-
+   1: Set k = 0 and ε = 0                                                                                    (0)    (0)
+                                        (0)     (0)
+   2: Initialize system in open-loop  KM = KD = 0                                 rithm is initialized at KM = KD = 0, the computation of the
+   3: while ε > or k = 0 do                                                        first M-LQR is done inefficiently without inclusion of adaptive
+   4:    k =k+1                                                                    damping. With adaptive inertia control in place, the damping
+                                (k −1)              (k )                           feedback can be reasonably determined for k = 1. The inaccu-
+   5:    Run M -LQR = f KD                derive KM                                           (1)       (1)
+                                                                                   racy of K̂m and K̂d is a sole consequence of the linearization,
+                                          (k )                           (k )
+       6:     Run D-LQR = f KM           derive KD                                i.e., the fact that the LQR design stabilizes the inverter around
+                                                      
+                                       (k )    (k −1)                            the equilibrium where the influence of ω̇ is negligible. This prob-
+    7:   Compute error terms  εM = KM − KM                                                                                            (2)        (2)
+                                                                                 lem is resolved in the second iteration, as both K̂m and K̂d
+                                       (k )    (k −1) 
+                                εD = KD − KD                                    are appropriately readjusted, with feedback gains corresponding
+    8:   Determine convergence error    ε = εM + εD                               to ω remaining constant. Therefore, the convergence condition
+    9: end while                                                                   is guaranteed within 3 iterations. This sequence also explains
+                (k ) (k )                                                          the gradual reduction of convergence error: the first iteration
+   10: Return KM , KD
+                                                                                   computes all four control gains initially set to zero, whereas the
+                                                                                   second one only tunes the two gains corresponding to the state
+   Understandably, the multi-LQR optimization problem in                           feedback ω̇.
+Method B resembles the one in (18), with the two main ex-
+ceptions: (i) both LQRs are infinite, i.e., [t1,i , t2,i ] = [0, +∞);              D. Parametrization and Implementation
+and (ii) the state-space model in (18b) is replaced with ẋi =
+Ai xi + Bi Δui . However, due to the numerical interdependence                        The expression in (19) implies that the selection of cost factors
+between the matrices AM (Kd ), AD (Km ) and BD (Km ), the                          Q and R comprehensively determines the optimal control gains,
+two LQR systems can not be solved independently as in Method                       thus highlighting the importance of cost parametrization. One of
+A. Instead, they are iterated until convergence between the con-                   the most common (initial) LQR tuning approaches is to consider
+secutive steps is achieved, as proposed in Algorithm 1. As a                       all objective costs equally [18], i.e., to select the respective
+result, a single, uniform control is obtained, which simplifies                    weights such that
+the implementation compared to the previous method.                                             Q1 (ωmax )2 = Q2 (ω̇max )2 = Ri (Δui,max )2             (27)
+   The performance of Algorithm 1 is presented in Fig. 7 which
+shows the iterative progress of the optimal control gain com-                      This is usually achieved by fixing one penalty factor, in our
+putation. Due to the complexity of a closed-form solution of                       case Q1 = (ωmax )−2 and Q2 = (ω̇max )−2 , and adjusting the
+the combined Riccati equations, the possibility for deriving an                    cost of control accordingly. Since the optimal selection of
+analytic convergence criterion is restricted. However, the fast                    (ΔMmax , ΔDmax ) is unclear, we propose an iterative procedure
+convergence can be justified by analyzing the mathematical                         within the optimal control design scheme, as shown in Fig. 8.
+
+             Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+MARKOVIC et al.: LQR-BASED ADAPTIVE VSM FOR POWER SYSTEMS WITH HIGH INVERTER PENETRATION                                                             1507
+
+
+
+
+Starting from R(0) ≈ 0, the algorithm yields a maximum penalty                 which yields the following expression at the aforementioned
+and thus a minimum control effort, that still ensures maintaining              equilibrium x∗2 :
+the frequency and RoCoF within the given bounds. As a result, a                                                               
+                                                                                                     1              2κ
+uniform 1-D look-up table of the form K ∗ = TP K (ΔP ) is gen-                                  ∗    T (D + Rg − D ∗ +R g )  0
+                                                                                          H(x2 ) =                                     (31)
+erated, which provides the optimal feedback gain scheduling for                                               0             M
+any given system-level disturbance ΔP .
+                                                                               Here, κ > 0 denotes the product Kd ΔP , always positive by the
+                                                                               nature of our control design. Having in mind that M , D and Rg
+E. Stability Assessment
+                                                                               are also positive, according to Sylvester’s theorem H(x∗2 )  0
+   In this section, we focus on deriving the sufficient stability              holds, and thus V is a valid Lyapunov candidate function.
+conditions for adaptive VSM design. Based on the Lyapunov                         In order to guarantee asymptotic stability, V̇ = ∂V /∂t has to
+stability theorem, and assuming a justifiable approximation of                 be positive ∀t ∈ [0, ∞):
+the form RM KM ≈ RD KD , the asymptotic stability of the
+                                                                                    ∂V ∂ ω̇ ∂V ∂ω        ∂V ∂M      ∂V ∂D
+system is guaranteed under the following tuning condition:                     V̇ =         +        +            +
+                                                                                    ∂ ω̇ ∂t    ∂ω ∂t    ∂M ∂t       ∂D ∂t
+      M∗              M ∗ − M ∗ 2 − 4K̂m ΔP                                            
+         + D ∗ + Fg <                                                 (28)              M                   1 ∂M 2      1 ∂D 2
+      T                     4K̂m /Km                                               =−       + D + Fg ω̇ 2 +       ω̇ +             2
+                                                                                                                             (ω − ωss )
+                                                                                         T                  2  ∂t
+                                                                                                                  2T ∂t        
+   Proof: We start the proof by finding an appropriate candidate                                                          νM                   νD
+Lyapunov function of a nonlinear open-loop system. Similar to                                                                                        (32)
+the stability analysis of a synchronous generator in [19], we
+                                                                               Let us now compare the last two terms of (32) by considering
+calculate the respective energy function by neglecting the ω̇
+                                                                               their ratio
+term associated to damping in the second equation of (12), and
+multiply the whole expression with M ω̇ in order to express                           νM       T ∂ M ω̇ 2          T ω̇ 2          −1
+                                                                                         = ∂ D ∂2 t           =   2       2
+                                                                                                                             KM ◦ KD                 (33)
+energy:                                                                               νD    ∂t (ω   −  ω  2 )
+                                                                                                          ss    ω   −   ω ss
+                      1
+             M ω̇ ω̈ +  ((D + Rg )ω − ΔP )ω̇ = 0             (29)              Based on the LQR design and respective cost factor selection,
+                      T                                                        we can assume the following approximation2 :
+Integrating the product from the first equilibrium point x∗1 to                                                            2
+any point on the system transient trajectory yields the following                                     −1    RD      ωmax
+                                                                                             KM ◦ KD ≈          =                       (34)
+Lyapunov function:                                                                                         RM       ω̇max
+V = Ek + Ep                                                                    and hence the ratio in (33) can be transformed into
+     ω̇             
+                    1 ω                                                                   νM     T RD ω̇ 2               2
+                                                                                                                        ωmax ω̇ 2
+  =      M ω̇dω̇ +         ((D + Rg )ω − ΔP )dω                                              ≈                 = T                                   (35)
+     0              T ωs s                                                                νD               2 )
+                                                                                               RM (ω 2 − ωss       ω̇ 2 (ω 2 − ωss2 )
+
+                                                                                                                  max          
+    1     2    1                   1            2   2
+                                                                                                                                       σ
+  = M ω̇ −         ΔP (ω − ωss ) − (D + Rg )(ω − ωss )
+    2          T                   2                                           We can observe that σ > 1 for high values of νM and νD during
+                                                   (30)                        the initial transients, whereas νM ≈ νD = 0 in steady state.
+                                                                               Therefore, it is valid to assume νM + νD ≈ νM and neglect the
+where V (ω, ω̇) represents the transient energy of the system in
+                                                                               last term in (32), leading to the following condition for system
+(ω, ω̇) coordinates after a step disturbance ΔP .
+                                                                               stability:
+   Let us now consider the adaptive approach with M (ω, ω̇)
+and D(ω, ω̇) being functions of state variables through VSM                           M            1 ∂M  1
+                                                                                        + D + Fg >      = (−Km ω̇ − K̂m ω̈)                          (36)
+feedback control described in (13). By analyzing the gradient                         T            2 ∂t  2
+∇V of the proposed Lyapunov function we can determine its                      with the left hand side lower bounded by
+stationary points:
+                                                                                           M            M∗
+              1 ∂M 2      1           1 ∂D   2                                                     + D + Fg >    + D ∗ + Fg
+              2 ∂ ω ω̇ − T ΔP − 2 ∂ ω Δω − ω(D + Rg )
+   ∂V                                                                                                                                                (37)
+   ∂ω
+         =                                                                                       T            T
+                       1 ∂M 2              1 ∂D      2
+                       2 ∂ ω̇ ω̇ + M ω̇ + 2T ∂ ω̇ Δω
+   ∂V
+   ∂ ω̇                                                                        As for the right hand side of (36), we know that both ω̇ and ω̈
+where Δω 2 ≡ ω 2 − ωss   2
+                            . It can easily be shown that the pro-             are decaying oscillations, as well as that during the initial stages
+posed Lyapunov function has a stationary point at the system                   of the response, when ∂∂Mt is relatively large, −Km ω̇ > 0 and
+equilibrium x∗2 , i.e., ∇V (x∗2 ) = 0, which satisfies the first con-          −K̂m ω̈ < 0. Hence, we could neglect the term −K̂m ω̈ and
+dition of Lyapunov stability. The second condition states that it              upper bound the right hand side:
+must be positive definite in the vicinity of the equilibrium point.                 1            1          1
+This can be verified using the Hessian matrix H                                    − Km ω̇max = − Km ω̇(0) > (−Km ω̇ − K̂m ω̈)                       (38)
+  2                   1                                                         2            2          2
+              ∂2 V
+                           T (D + Rg − 2Kd ω)          −Km ω̇
+     ∂ V
+     ∂ω2     ∂ ω ∂ ω̇
+                       =
+     ∂2 V     ∂2 V                 −Km ω̇           M − 2K̂m ω̇                   2 Symbol ◦ denotes the element-wise Schur product.
+    ∂ ω̇ ∂ ω  ∂ ω̇ 2
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+1508                                                                                IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019
+
+
+
+
+                                                                                 Fig. 10.   Individual control scheme for optimal gain selection.
+
+
+
+
+                                                                                 Fig. 11. Topology of the investigated 3-area test system: the converter-based
+                                                                                 generation is placed at nodes 2, 6, and 10.
+
+
+
+Fig. 9. Stability analysis of the adaptive VSM control design. (a) Stability
+region of inertia feedback gains. (b) Transient energy trajectory after a step   F. Multi-Inverter Extension
+disturbance.
+                                                                                    In order to implement the aforementioned adaptive control
+                                                                                 design on a large-scale, multi-inverter system, the information
+From (36)-(38), a sufficient condition for asymptotic stability is               of the global power imbalance (ΔP ) should be extracted from
+derived as follows:                                                              a locally measured disturbance (ΔPc i ) at the terminal of each
+                                                                                 VSM unit i ∈ Nv . Such signal can be obtained as follows:
+                   M∗              1
+                      + D∗ + Fg > − Km ω̇max                            (39)
+                   T               2
+                                                                                                               ΔPc i
+where                                                                                       ΔP = γfn Rc i            = γfn (Dc i Pc i )−1 ΔPc i
+                                                                                                                Pc i         
+                                                                                                                                     ψi
+                           M∗ −        M ∗ 2 − 4K̂m ΔP
+                 ω̇max =                                                (40)                                     1  Pc
+                                        2K̂m                                                   γ = Dl Pl 0 +                   i
+                                                                                                                                                        (41)
+                                                                                                                fn          Rc i
+                                                                                                                     i∈Nc
+Combining (39) and (40) yields the stability condition in (28),
+which concludes the proof.                                     
+   The aforementioned condition also has a physical interpreta-                  with fn denoting the nominal frequency and γ mimicking the
+tion. Since M ∗ /T term corresponds to damping, this stability                   traditional composite frequency response characteristic (β) of
+margin indicates that the system damping has to be higher than                   synchronous generators in a low-inertia system; Pl 0 and Dl are
+the maximum rate of change of inertia. In other words, the pro-                  the load power at nominal frequency and its sensitivity to fre-
+portional inertia feedback gains (Km , K̂m ) are bounded by the                  quency changes, whereas Rc i = Dc−1    i
+                                                                                                                          is the respective droop
+shaded stability region depicted in Fig. 9(a). Furthermore, as a                 equivalent of a VSM-based controller [16]. The traditional gen-
+proof of concept, the proposed Lyapunov function is analyzed                     erators are omitted from the computation of γ due to high time
+based on the respective simulation results. The results shown                    constants and a significantly slower frequency regulation com-
+in Fig. 9(b) indicate that V (ω, ω̇) remains positive, with tran-                pared to VSCs. Once ΔP is determined, the optimal feedback
+sient energy trajectory preserving a decaying trend throughout                   gain of the combined VSM control can be obtained from the
+the disturbance period and converging to zero, thus verifying                    look-up table, as shown in Fig. 10. A sharing property of the
+the system stability. Furthermore, we can observe that the final                 control effort is achieved
+                                                                                                           via proportional scaling factors of the
+equilibrium point is x∗2 , as previously discussed.                              form λi = Pc i / i Pc i , assuming proportional participation.
+   It should be noted that the suggested stability assessment
+applies only to Method B, since M and D gains vary discontin-
+uously in Method A due to explicit switching. However, this can                                 IV. MODELING AND CONTROL DESIGN
+be resolved by approximating the derivative terms ∂M/∂t and                         The proposed adaptive VSM controller is implemented within
+∂D/∂t by their average values at the point of switching instance                 a state-of-the-art VSC control scheme previously described in
+and conducting a similar analysis. As we consider Method B to                    [20], where the outer control loop consists of active and reac-
+be a more sophisticated and efficient approach of the two, the                   tive power controllers providing the output voltage angle and
+other stability proof is omitted for brevity.                                    magnitude reference by adjusting the predefined setpoints (x∗ )
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+MARKOVIC et al.: LQR-BASED ADAPTIVE VSM FOR POWER SYSTEMS WITH HIGH INVERTER PENETRATION                                                               1509
+
+
+
+according to a measured power imbalance:
+            1                    1
+  ω̇c i =     (p∗c i − pc i ) −      Dc (ωc i − ωc∗i ), ∀i ∈ Nv
+         Mc i                   Mc i i
+                      
+                                  ωz
+           ∗
+  ωc j = ωc j + Rc j p∗c j −
+                    p
+                                       pc , ∀j ∈ Nd
+                                ωz + s j
+                      
+                                  ωz
+  vc k = vc∗k + Rcq k qc∗k −           qc , ∀k ∈ Nc           (42)
+                                ωz + s k
+                                                                                 Fig. 12.   Frequency response after a 250 MW load increase.
+with Rcpj and Rcq k denoting the active and reactive power droop
+gains, ωz representing the LPF cut-off frequency, Mc i and Dc i
+being the adaptive control gains, and θ̇c k = ωc k ωn . The first two
+expressions indicate the difference between the VSM and droop-
+based inverters. Subsequently, the reference voltage vector sig-
+nal (vc k ∠θc k ) is passed through a virtual impedance block, as
+well as the inner control loop consisting of cascaded voltage and
+current controllers. The output is combined with the DC-side
+voltage in order to generate the modulation signal m. In order to
+detect the system frequency at the connection terminal, a PLL-
+based synchronization unit is included in the model. However,                    Fig. 13.   Error distribution of frequency nadir computation.
+for the purposes of a grid-forming converter this unit is bypassed
+via ω ∗ = ωn . The complete mathematical model consists of 13
+states and is implemented in per unit. More details on the overall                  Having in mind that the adaptive control gains are computed
+converter control structure and employed parametrization can be                  offline, a risk of inadequate system information pertains to over-
+found in [15], [16], [20].                                                       all error propagation, especially regarding the frequency met-
+   For synchronous generators, we consider a traditional model                   ric expressions in (6)-(10). This potential issue is investigated
+equipped with a prime mover and a TGOV1 governor. Further-                       using a rigorous parametric sensitivity analysis, with all rele-
+more, the automatic voltage regulator based on a simplified                      vant unit parameters arbitrarily selected within a [10 − 500]%
+excitation system SEXS is incorporated, together with a PSS1A                    range of the nominal values. We study a system consisted
+power system stabilizer [21]. Internal machine dynamics are                      of Ng = 1000 synchronous and inverter-based generators, and
+characterized by the transients in the rotor circuits described                  consider Ns = 105 different configuration scenarios. In each
+through flux linkage, as transients in the stator windings decay                 scenario, a set of 100 units is randomly removed in order to
+rapidly and can thus be neglected. The inclusion of stator circuit               account for the generators that could potentially be offline. Sub-
+balance completes the set of differential-algebraic equations,                   sequently, the frequency nadir is analytically computed and
+which combined with 6 controller states and swing equation                       compared to its respective value in the full system. The dis-
+dynamics yields a standard 12th order system. For more de-                       tribution of the computational error shown in Fig. 13 verifies
+tails regarding the generator modeling and internal parameter                    the robustness of the modeling approach, as the worst case mis-
+computation, we refer the reader to [22].                                        match is kept below 1%, and 95% of the scenario set is within
+                                                                                 a 0.5% error range. For the purposes of our control design, a
+                                                                                 small margin corresponding to the maximum computational er-
+                               V. RESULTS
+                                                                                 ror is added to ωmax and ω̇max terms, such that the frequency
+   As proof of concept, we test the proposed method on a modi-                   response of the system always meets the predefined ENTSO-E
+fied version of a well investigated Kundur’s 2-area system shown                 crtieria.
+in Fig. 11, consisting of 3 areas and 6 generators. The same                        In contrast to open-loop, the adaptive VSM schemes fulfill
+test case has been previously used in several studies on place-                  their purpose of alleviating the disturbance and improve the
+ment and effects of inertia and damping in low-inertia systems                   frequency response in terms of nadir and maximum RoCoF,
+[23], [24]. Furthermore, we consider a scenario where three                      as illustrated in Fig. 14. The impact of the cost penalty selec-
+traditional generators are replaced with converter-based units.                  tion is reflected in the frequency nadir reaching the prescribed
+In order to validate the uniform frequency formulation from                      ENTSO-E under-frequency load shedding threshold of 0.5 Hz.
+Section II, a loss of synchronous generator at node 5 is sim-                    Method A achieves a marginally faster convergence rate due to
+ulated using a detailed EMT model developed in MATLAB                            an explicit switch from M-LQR to D-LQR control mode at the
+Simulink and compared against the analytic formulation in (6).                   instance of reaching the frequency nadir, which is also the reason
+Understandably, such contingency leads to unacceptable fre-                      for the discontinuity in the RoCoF curve due to a sudden step
+quency excursion under the open-loop VSM control, indicated                      change in M . On the contrary, the additional damping during
+by the frequency nadir of ≈ 0.7 Hz in Fig. 12. Nonetheless, the                  the initial stages of the response in Method B aids the control
+resulting response verifies the accuracy of the proposed uniform                 of the frequency nadir, thus activating less inertia compared to
+approach.                                                                        the previous method. This however leads to a slightly higher
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+1510                                                                               IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019
+
+
+
+
+                                                                                Fig. 15. Energy utilization for containing a loss of generator. (a) Components
+                                                                                of the additional control effort. (b) Total energy content.
+
+
+
+                                                                                   Some insightful conclusions regarding the two control con-
+                                                                                                                                         effort,
+                                                                                cepts can be drawn from the energy content of the control
+                                                                                with respective  energy terms computed    as ΔE  M  =    ΔM ω̇dt
+                                                                                and ΔED = ΔDωdt. First of all, it clarifies the decision in the
+                                                                                latter approach to compensate inertia with damping during high
+                                                                                RoCoF instances, since the ΔEM term would have a predomi-
+Fig. 14. System response under different VSM control designs: (i) frequency;    nant impact on the total costs. Moreover, it can be observed that
+(ii) RoCoF; (iii) inertia; (iv) damping.                                        Method B reduces the total energy use of the adaptive control
+                                                                                by ≈ 12.5 %. The increase in total battery utilization compared
+                                                                                to the open-loop VSM can be justified by the small size of the
+maximum RoCoF, which is a well-justified trade-off consider-                    test system that makes it highly vulnerable to a loss of genera-
+ing that the RoCoF is significantly below the predefined limit                  tor which accounts for 20 % of total base power. Nonetheless,
+of 1 Hz/s. Nonetheless, the characteristics are reversed in the                 this is just a fraction (≈ 1 %) of the total energy capacity of a
+second stage, as more inertia and less damping is provided by                   100 MW/129 MWh lithium-ion Hornsdale Power Reserve bat-
+Method B than by Method A. Another interesting observation is                   tery in South Australia, better known as “Tesla Big Battery”,
+the initial undershoot of damping in Method B; a consequence                    which was recently installed and successfully used for simi-
+of the D-LQR trying to effectively reach its linearization point                lar fast regulation purposes [25]. Considering that the installed
+x∗2 . This “non-minimum phase” characteristic occurs however                    power of the aforementioned system is an order of magnitude
+only for very large disturbances, with the steady-state frequency               higher than in the observed test case, the application of our LQR
+well below the 50 Hz mark.                                                      control is well justified.
+    The activation of M and D reveals the distinctive nature of the                Finally, the proposed controllers are incorporated into the
+two algorithms. Method A is restricted solely to adaptive inertia               detailed EMT model and analyzed on the same test case. For
+as a mean of frequency regulation during the initial response (M-               simplicity, only the results of Method B design are presented.
+LQR), which directly acts on RoCoF through the explicit M ω̇                    The system frequency response depicted in Fig. 16 validates
+term. The effectiveness of such an approach is however limited,                 the control accuracy, as the frequency nadir is kept within the
+since the impact of inertia decays over time, together with ω̇.                 predefined bounds unlike for the open-loop approach. It also
+As a result, the inertia gain is overdimensioned, leading to high               verifies that the adaptive VSM control and the accompanying
+depletion of energy and a noticeable spike at the switching                     signal processing do not interfere with the cascaded inner loops,
+instance between two LQRs. In contrast, the combined effort of                  nor with the complex synchronous generator controllers.
+inertia and damping in Method B achieves a qualitatively similar
+system performance with a more natural frequency response and
+                                                                                                            VI. CONCLUSION
+less energy consumption, as indicated in Fig. 15. We therefore
+conclude that Method B is both a more efficient and practical                     The presented paper introduces a novel distributed VSM con-
+approach for adaptive VSM design.                                               cept for converters in power systems with high shares of renew-
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+MARKOVIC et al.: LQR-BASED ADAPTIVE VSM FOR POWER SYSTEMS WITH HIGH INVERTER PENETRATION                                                                         1511
+
+
+
+                                                                                    [10] M. A. Torres L., L. A. C. Lopes, L. A. Moran T., and J. R. Espinoza
+                                                                                         C., “Self-tuning virtual synchronous machine: A control strategy for en-
+                                                                                         ergy storage systems to support dynamic frequency control,” IEEE Trans.
+                                                                                         Energy Convers., vol. 29, no. 4, pp. 833–840, Dec. 2014.
+                                                                                    [11] J. Alipoor, Y. Miura, and T. Ise, “Power system stabilization using vir-
+                                                                                         tual synchronous generator with alternating moment of inertia,” IEEE J.
+                                                                                         Emerg. Sel. Topics Power Electron., vol. 3, no. 2, pp. 451–458, Jun. 2015.
+                                                                                    [12] D. Li, Q. Zhu, S. Lin, and X. Y. Bian, “A self-adaptive inertia and damping
+                                                                                         combination control of vsg to support frequency stability,” IEEE Trans.
+                                                                                         Energy Convers., vol. 32, no. 1, pp. 397–398, Mar. 2017.
+                                                                                    [13] U. Markovic, Z. Chu, P. Aristidou, and G. Hug, “Fast frequency con-
+                                                                                         trol scheme through adaptive virtual inertia emulation,” in Proc. IEEE
+Fig. 16. System frequency response to a loss of synchronous generator in the             Innovative Smart Grid Technologies, May 2018.
+detailed EMT model: Method B vs. open-loop.                                         [14] P. M. Anderson and M. Mirheydar, “A low-order system frequency re-
+                                                                                         sponse model,” IEEE Trans. Power Syst., vol. 5, no. 3, pp. 720–729, Aug.
+                                                                                         1990.
+                                                                                    [15] U. Markovic, O. Stanojev, P. Aristidou, and G. Hug, “Partial grid forming
+able resources. An LQR-based optimal feedback gain is com-                               concept for 100% inverter-based transmission systems,” in Proc. IEEE
+puted to adaptively adjust the emulated inertia and damping                              PES Gen. Meeting, Aug. 2018.
+                                                                                    [16] R. Ofir, U. Markovic, P. Aristidou, and G. Hug, “Droop vs. virtual inertia:
+constants according to the frequency disturbance in the system,                          Comparison from the perspective of converter operation mode,” in Proc.
+while simultaneously preserving a trade-off between the critical                         IEEE Int. Energy Conf., Jun. 2018.
+frequency limits and the required control effort. Two control de-                   [17] H. Ahmadi and H. Ghasemi, “Security-constrained unit commitment with
+                                                                                         linearized system frequency limit constraints,” IEEE Trans. Power Syst.,
+signs have been proposed and compared against the open-loop                              vol. 29, no. 4, pp. 1536–1545, Jul. 2014.
+concept, indicating an overall better frequency response with a                     [18] S. Chandrapati, Design and Implementation: Linear Quadratic Regula-
+reasonable increase in energy consumption. Due to its concep-                            tor. LAP LAMBERT Academic Publishing, 2011. [Online]. Available:
+                                                                                         https://www.lap-publishing.com/
+tually superior design, the iterative LQR algorithm in Method                       [19] J. Machowski, J. W. Bialek, and J. R. Bumby, Power System Dynamics:
+B is determined to be the more efficient and practical control                           Stability and Control. Hoboken, NJ, USA: Wiley, 2008.
+concept of the two. Furthermore, the adaptive VSM models are                        [20] U. Markovic, J. Vorwerk, P. Aristidou, and G. Hug, “Stability analysis
+                                                                                         of converter control modes in low-inertia power systems,” in Proc. IEEE
+included into a detailed converter control scheme and verified                           Innovative Smart Grid Technologies, Oct. 2018.
+through a multi-machine EMT simulation, showing that such                           [21] “Documentation on controller tests in test grid configurations,” ENTSO-E,
+control design can be employed in a real-world application.                              Brussels, Belgium, Tech. Rep., Nov. 2013.
+                                                                                    [22] P. Kundur, Power System Stability and Control. New York, NY, USA:
+                                                                                         McGraw-Hill, 1994.
+                           ACKNOWLEDGMENT                                           [23] T. S. Borsche, T. Liu, and D. J. Hill, “Effects of rotational inertia on
+                                                                                         power system damping and frequency transients,” in Proc. 54th IEEE
+   The authors would like to thank O. Stanojev from ETH Zurich                           Conf. Decis. Control, Dec. 2015.
+                                                                                    [24] D. Groß, S. Bolognani, B. Poolla, and F. Dörfler, “Increasing the resilience
+for the support in developing and testing the EMT platform.                              of low-inertia power systems by virtual inertia and damping,” in Proc.
+                                                                                         IREP Bulk Power Syst. Dyn. Control Symp., Aug. 2017.
+                                                                                    [25] “Initial operation of the Hornsdale Power Reserve battery energy storage
+                                  REFERENCES                                             system,” AEMO, Melbourne, VIC, Australia, Tech. Rep., Apr. 2018.
+ [1] A. Ulbig, T. S. Borsche, and G. Andersson, “Impact of low rotational
+     inertia on power system stability and operation,” IFAC Proc. Vol., vol. 47,
+     no. 3, pp. 7290–7297, 2014.
+ [2] G. Delille, B. Francois, and G. Malarange, “Dynamic frequency control
+     support by energy storage to reduce the impact of wind and solar gener-
+     ation on isolated power system’s inertia,” IEEE Trans. Sustain. Energy,                                   Uros Markovic (S’16) was born in Belgrade, Serbia.
+     vol. 3, no. 4, pp. 931–939, Oct. 2012.                                                                    He received the M.Sc. degree in electrical engineering
+ [3] J. Rocabert, A. Luna, F. Blaabjerg, and P. Rodrguez, “Control of power                                    and information technology from the Swiss Federal
+     converters in ac microgrids,” IEEE Trans. Power Electron., vol. 27, no. 11,                               Institute of Technology, Zurich, Switzerland, in 2016,
+     pp. 4734–4749, Nov. 2012.                                                                                 where he has been working toward the Ph.D. degree
+ [4] Q. C. Zhong and G. Weiss, “Synchronverters: Inverters that mimic syn-                                     in the power systems laboratory since March 2016.
+     chronous generators,” IEEE Trans. Ind. Electron., vol. 58, no. 4, pp. 1259–                               His research interests include power system dynamics
+     1267, Apr. 2011.                                                                                          and control and optimization, with a focus on stability
+ [5] U. Tamrakar, D. Shrestha, M. Manisha, B. P. Bhattarai, T. M. Hansen,                                      and operation of inverter-based power systems with
+     and R. Tonkoski, Virtual Inertia: Current Trends and Future Directions.                                   low rotational inertia.
+     Basel, Switzerland: MDPI AG, Jun. 2017.
+ [6] M. Ashabani and Y. A. R. I. Mohamed, “Novel comprehensive control
+     framework for incorporating VSCs to smart power grids using bidi-
+     rectional synchronous-VSC,” IEEE Trans. Power Syst., vol. 29, no. 2,
+     pp. 943–957, Mar. 2014.
+ [7] J. Fang, X. Li, and Y. Tang, “Grid-connected power converters with dis-                                   Zhongda Chu (S’18) received the M.Sc. degree
+     tributed virtual power system inertia,” in Proc. IEEE Energy Convers.                                     in electrical engineering and information technol-
+     Congr. Expo., Oct. 2017, pp. 4267–4273.                                                                   ogy from the Swiss Federal Institute of Technology,
+ [8] J. Morren, S. W. H. de Haan, W. L. Kling, and J. A. Ferreira, “Wind turbines                              Zurich, Switzerland, in 2018. He is currently work-
+     emulating inertia and supporting primary frequency control,” IEEE Trans.                                  ing toward the Ph.D. degree with the Department of
+     Sustain. Energy, vol. 21, no. 1, pp. 433–434, Feb. 2006.                                                  Electrical and Electronic Engineering, Imperial Col-
+ [9] N. Soni, S. Doolla, and M. C. Chandorkar, “Improvement of transient                                       lege London, London, U.K. His research interests in-
+     response in microgrids using virtual inertia,” IEEE Trans. Power Del.,                                    clude control and optimization of low inertia power
+     vol. 28, no. 3, pp. 1830–1838, Jul. 2013.                                                                 systems.
+
+
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+1512                                                                            IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 10, NO. 3, JULY 2019
+
+
+
+                      Petros Aristidou (S’10–M’15) received the Diploma                                  Gabriela Hug (S’05–M’08–SM’14) was born in
+                      degree in electrical and computer engineering from                                 Baden, Switzerland. She received the M.Sc. degree in
+                      the National Technical University of Athens, Athens,                               electrical engineering and the Ph.D. degree both from
+                      Greece, in 2010, and the Ph.D. in engineering sci-                                 the Swiss Federal Institute of Technology (ETH),
+                      ences from the University of Liège, Liège, Belgium,                              Zurich, Switzerland, in 2004 and 2008, respectively.
+                      in 2015. He is currently a Lecturer (Assistant Pro-                                After the Ph.D. degree, she worked with the Special
+                      fessor) in smart energy systems with the University                                Studies Group of Hydro One, Toronto, ON, Canada,
+                      of Leeds, Leeds, U.K. His research interests include                               and from 2009 to 2015, she was an Assistant Pro-
+                      power system dynamics, control, and simulation.                                    fessor with Carnegie Mellon University, Pittsburgh,
+                                                                                                         PA, USA. She is currently an Associate Professor
+                                                                                                         with the Power Systems Laboratory, ETH Zurich. Her
+                                                                              research is dedicated to control and optimization of electric power systems.
+
+
+
+
+       Authorized licensed use limited to: Tsinghua University. Downloaded on May 17,2024 at 05:52:05 UTC from IEEE Xplore. Restrictions apply.
+

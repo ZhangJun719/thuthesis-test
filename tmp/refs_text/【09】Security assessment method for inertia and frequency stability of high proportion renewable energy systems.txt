@@ -1,0 +1,629 @@
+                                                              Electrical Power and Energy Systems 153 (2023) 109309
+
+
+                                                                      Contents lists available at ScienceDirect
+
+
+                            International Journal of Electrical Power and Energy Systems
+                                                             journal homepage: www.elsevier.com/locate/ijepes
+
+
+
+
+Security assessment method for inertia and frequency stability of high
+proportional renewable energy system
+Guihong Zhang a, Junzhi Ren a, Yuan Zeng a, *, Fei Liu b, Shibin Wang b, Hongjie Jia a
+a
+    Key Laboratory of Smart Grid of Ministry of Education, Tianjin University, Tianjin, China
+b
+    State Grid Economic and Technological Research Institute of Qinghai Electric Power Company, Xining Qinghai, China
+
+
+
+
+A R T I C L E I N F O                                        A B S T R A C T
+
+Keywords:                                                    With the increase in large-scale renewable energy and DC transmission, synchronous generators in power grids
+Frequency stability                                          are gradually being replaced, resulting in a continuous reduction in inertia. The resulting low-inertia system
+Large-scale renewable energy                                 influenced the frequency stability of the power grid. On the one hand, knowledge of the inertia level of the
+Inertia evaluation
+                                                             system is relevant to evaluate the frequency stability of the power system. On the other hand, knowledge of the
+Fast frequency response
+                                                             anti-interference ability of the system is also relevant. Based on the frequency response mechanism of a con­
+                                                             ventional synchronous system, this study extended the concept of inertia of a synchronous generator by intro­
+                                                             ducing virtual inertia and proposed an inertia evaluation method for power grids with high-penetration
+                                                             electronic devices. Subsequently, a minimum inertia estimation method considering fast frequency response was
+                                                             proposed based on the virtual inertia technology of grid-connected inverters. Finally, the effectiveness of the
+                                                             proposed model was illustrated using a case study based on the South-East Australian system.
+
+
+
+
+1. Introduction                                                                                   [7], the system inertia under different renewable energy penetrations
+                                                                                                  cannot be evaluated, restricting further improvement in renewable en­
+    Owing to the threat of the depletion of global fossil energy and the                          ergy consumption. Therefore, estimating the inertia of large-scale sys­
+increasingly severe greenhouse effect, an upsurge in clean energy is                              tems under different renewable energy output ratios is crucial to
+being established worldwide and the energy structure dominated by                                 determine the frequency support capacity of the system after a distur­
+fossil energy is gradually shifting to one dominated by wind energy,                              bance, guiding the accurate operation of the power grid, and acceler­
+photovoltaics, hydropower, and other renewable energy sources [1].                                ating the construction of power systems with renewable energy [8]. The
+Many countries and regions have proposed the idea of building 100%                                inertia is crucial in maintaining frequency stability. Therefore, a logical
+renewable energy power systems. More than 60 countries had proposed                               evaluation of the inertia requirement of a system is the basic problem for
+100% renewable energy power system goals by the end of 2019 [2].                                  the frequency stability of a high proportion of renewable energy power
+When a conventional power grid dominated by synchronous units                                     systems [9]. Recently, some researchers introduced the frequency sta­
+gradually transitions to a power system with a high proportion of                                 bility constraint into the unit commitment model of power generation
+asynchronous resources, the inertia and primary frequency modulation                              dispatching [10–12], obtained an economic operation scheme to ensure
+capacity provided by synchronous units decrease continually and the                               the frequency stability of the system, and investigated the online inertia
+anti-disturbance ability of the system decreases [3]. For example, the                            evaluation method of system operation based on synchronous phasor
+“9.28” power outage of the South Australian power grid in 2016 and the                            measurements [13]. An inertia emulation method that uses the fre­
+”8.9” power outage in Britain in 2019 [4,5]. When a power disturbance                             quency of the center of inertia to slow the frequency change rate and
+occurs in a power system dominated by a synchronous machine, power                                increase the frequency nadir during frequency-dropping events was
+support is provided by the synchronous inertia response, primary fre­                             proposed [14]. A novel application of virtual inertia emulation to
+quency modulation, and secondary frequency modulation [6].                                        emulate inertia power, which can improve frequency performance and
+    The installed capacity of renewable energy sources will continue to                           stability, was presented in [15]. Furthermore, [16] proposed a strategy
+rapidly expand in the future. Regarding the system frequency stability                            using the energy stored in a supercapacitor connected to a back-to-back
+
+
+
+    * Corresponding author.
+      E-mail address: zengyuan@tju.edu.cn (Y. Zeng).
+
+https://doi.org/10.1016/j.ijepes.2023.109309
+Received 1 December 2022; Received in revised form 5 June 2023; Accepted 11 June 2023
+Available online 27 June 2023
+0142-0615/© 2023 Elsevier Ltd. This is an open access article under the CC BY-NC-ND license (http://creativecommons.org/licenses/by-nc-nd/4.0/).
+G. Zhang et al.                                                                             International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+converter DC link to emulate the inertial response. However, they                  results cannot be obtained, and an accurate mastery of the system inertia
+determined the minimum inertia required by the system through the                  under the current renewable energy output is challenging.
+constraints of the rate of change of frequency (RoCoF) and frequency                   As shown in Fig. 1, in a low-inertia power system, the inertia
+nadir. Therefore, the system inertia of different renewable energy out­            response and frequency control are crucial and the FFR process of the
+puts should be considered to determine the frequency support capacity              new energy is equivalent to the inertia and frequency response process
+of the system after a disturbance, which can realize the foresight of              of a synchronous generator. This study describes the source of inertia in
+inertia evaluation.                                                                a power system after a high penetration of renewable energy, a calcu­
+    However, the inertia response has a delayed effect on the frequency            lation method for the upper and lower bounds of the inertia estimation
+stability. It may not wait for the primary frequency regulation and the            of the power system, as well as the solution of the minimum inertia
+system triggers a protective action. Therefore, some countries and re­             requirement index, considering the FFR of power electronics. Subse­
+gions faced with the problem of low inertia have designed a fast fre­              quently, the effectiveness of the method was validated through a
+quency response (FFR) [17] to resolve the shortage of synchronous                  simulation, which provides a reference for the frequency stability
+machine inertia and primary frequency modulation reserve capacity, as              analysis of the new power system.
+well as limit the RoCoF before the primary frequency regulation                        The contributions of this study are as follows: 1) Different unit
+response through active power fast injection. Owing to the fast response           startup modes and inertia levels will exist for the same renewable energy
+characteristics of FFR, its action period partially coincides with the             output ratio. No linear relationship exists between the output ratio and
+inertia response. Fradley proposed the use of an adaptive frequency                the system inertia. The inertia should be estimated under a particular
+control implementation to provide FFR within low-inertia systems as                renewable energy output ratio. We theoretically explored the internal
+power electronic interfaced energy sources [18]. In [19], capitalizing on          relationship between renewable energy output and inertia. To address
+the rapid action characteristics of renewable energy, the authors pro­             the problem of the unknown scale and output proportion of the power
+posed a method that considers FFR to improve the participation of                  system with renewable energy, data measurement and real-time esti­
+renewable energy. Additionally, [20] proposed a frequency response                 mation of inertia were conducted to provide auxiliary decision-making
+estimation based on a machine learning algorithm, which could improve              for dispatchers. 2) According to typical measurement data and the
+power system stability. However, they did not analyze different virtual            preset startup state, the inertia level of the system after the renewable
+inertia (VI) technologies such as grid-forming and grid-following VI.              energy output is increased was estimated, which can be applied to
+Therefore, the controllable elements in the system should be fully uti­            formulate the power grid operation mode in combination with the
+lized—mainly the large-scale access to renewable energy—to participate             minimum inertia of the system. The system inertia range under this
+in the FFR of the system through inverter control.                                 renewable energy output ratio can be estimated using the renewable
+    Currently, directly estimating the inertia under the proportion of             energy output ratio to infer the starting capacity range of the synchro­
+renewable energy output is rare. Generally, related studies focus on the           nous machine, combined with the pre-start renewable energy unit
+evaluation of the system inertia and estimation of the minimum inertia.            configuration with virtual inertia. 3) Combined with the correlation
+In converter-dominated power systems, many synchronous generators                  between inertia and frequency and considering the fast frequency
+are replaced by converter-interfaced generations, which are initially              response, the maximum disturbance that can be withstood by the system
+inertia-free because of their operational characteristics. An expression           under a certain renewable energy output proportion can be directly
+for the equivalent inertia was derived, the inertia response of the power          obtained. The fluctuation range of the system frequency under a certain
+system was analyzed, and the equivalent inertia was estimated using                disturbance can be determined to guide the adjustment of the renewable
+system identification [24]. The evaluation of the inertia and primary              energy output proportion in the system, reasonable and orderly
+frequency regulation capability of a power source node using a non-                arrangement, building renewable energy units with virtual inertia, and
+invasive online estimation method from the impedance perspective                   improving the overall control of the power system.
+was investigated in [25]. An approach to estimate the aggregated inertia               The remainder of this paper is organized as follows: In Section II, the
+at the point of interconnection, which can be further used to calculate            definitions of inertia and FFR are introduced and the inertia estimation
+the total inertia of the power system and to monitor the inertia spatial           considering the penetration of renewable energy and minimum inertia
+distribution was proposed [26]. Most current methods estimate the                  requirement considering FFR are presented in Section III. In Section IV, a
+inertia and minimum inertia under the real-time output proportion                  case study is conducted on the modified 14-machine 59-bus system
+using the measurement data of frequency or power change, emphasizing               located in South-East Australia to validate the effectiveness of the
+real time. However, in a large-scale power system, owing to a large                method. Finally, Section V concludes the paper.
+number of synchronous machines and different inertia constants, the
+start and stop status change with the load and other factors, including
+virtual inertia. Thus, determining the frequency in the center of inertia is
+challenging, vulnerable to signal interference, real-time calculation
+
+
+
+
+                                                              Fig. 1. Low-inertia power system.
+
+                                                                               2
+G. Zhang et al.                                                                                 International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+2. System model                                                                    renewable energy, the rotating kinetic energy cannot provide stable
+                                                                                   inertia support, whereas virtual inertia realized by energy storage can
+2.1. Definition of inertia                                                         significantly increase the equivalent inertia level of the system. There­
+                                                                                   fore, in a power system with low renewable energy penetration, to
+   The inertia of the power system can resist the frequency change                 prevent the rapid change of frequency caused by instantaneous distur­
+caused by external disturbances and slow the RoCoF, which guarantees               bance, the minimum inertia can comprise instantaneous synchronous
+the system frequency stability. The swing equation of the i-th synchro­            and grid-following virtual inertia to simultaneously ensure the inertia
+nous generator can be formulated as follows:                                       requirement and reduce the investment. However, the short delay of the
+                                                                                   grid-following virtual inertia device may result in rapid frequency
+    Hi dΔwi
+2           = ΔPm,i − ΔPe,i − DΔwi                                      (1)        change at the instance of disturbance, which threatens the safety of the
+    f dt
+                                                                                   power grid and damages the equipment. Therefore, with improvements
+       Ei                                                                          in renewable energy penetration, grid-forming virtual inertial devices
+Hi =                                                                    (2)        have more application prospects. The interconnection of grid-forming
+       SB,i
+                                                                                   virtual inertia devices is as follows [22]:
+where Hi is the inertia constant of the i-th synchronous generator, Δwi is
+                                                                                   θ̇VI = wVI                                                                             (8)
+the deviation of the rotor speed, dΔw
+                                   dt is the RoCoF, ΔPm,i and ΔPe,i are the
+                                      i
+
+
+mechanical and electrical powers, respectively, and f is the rated fre­                Hvi dwVI
+                                                                                   2            = − DVI wVI + PVI                                                         (9)
+quency. Furthermore, D is the damping factor, SB,i is the rated power,                  f dt
+and Ei is the kinetic energy of the synchronous machine, which can
+immediately realize spontaneous inertial support.                                  where xs is the state vector containing (but not limited to) the me­
+    However, an increasing number of conventional synchronous gen­                 chanical states of the generators, their controllers, and the states of other
+erators are being replaced by power electronics interfaced with renew­             devices (that is, nonlinear dynamic loads and renewable in-feed). zs
+able generation. With an increase in the penetration of renewable                  comprises the AC signals of the transmission network, such as the
+energy and a reduction in the number of synchronous generators, the                transmission line currents and bus voltages. The dynamic model of the
+system inertia level and primary frequency regulation capacity are                 power system is shown in the green oval diagram in Fig. 2. θVI and wVI
+reduced simultaneously. The inertia provided by the synchronous ma­                are the angle and frequency of the voltage (that is, θVI = ∠vVI ) generated
+chine alone does not satisfy the minimum inertia requirement of the                by the grid-forming virtual inertia device, respectively, and PVI is the
+system. It must be provided jointly by the inertia of the synchronous              active power generated by the virtual inertia device. HVI and DVI are the
+generators and the virtual inertia from power electronics.                         inertia and damping constants of the virtual inertial device, respectively.
+    In the case of high penetration of renewable energy, the virtual                   Pmax is the rated power of the converter; wmax and |ẇ|max are the
+inertia of power electronics is the main component of system inertia.              maximum deviations of the frequency and RoCoF, respectively. Equation
+However, owing to the short delay in the grid-following virtual inertia,           (10) represents the constraint on the primary control reserve markets.
+the instantaneous frequency of the disturbance may change rapidly,                 Furthermore, the inertia and damping responses must also satisfy con­
+threatening the safety of the power grid and damaging the equipment.               straints (11) and (12).
+Moreover, a certain proportion of power electronics should be                      ∑
+                                                                                   nRE
+controlled as a voltage source, that is, grid-forming virtual inertia,                   DVI,i ≤ Dsum                                                                   (10)
+considerably to provide immediate inertia support. Therefore, consid­              i=1
+
+ering the inertial support capacity of the new energy, the swing equation
+                                                                                            Pmax
+of the power system is expressed as follows:                                       HVI ≤                                                                                (11)
+                                                                                           |ẇ|max
+         ESG,total + ERE,total
+Hsys =                                                                  (4)
+         SSG,total + SRE,total                                                             Pmax
+                                                                                   DVI ≤                                                                                (12)
+                                                                                           wmax
+              nSG
+              ∑
+ESG,total =         Hi Si                                               (5)        where Dsum is an upper bound on the sum of damping gains.
+              i=1
+
+
+              ∑                                                                    2.2. FFR
+              nRE
+ERE,total =         Hj Sj                                               (6)
+              j=1
+                                                                                       Because converter-interfaced generation operates at a considerably
+  Hsys dΔw                                                                         faster time scale compared with the conventional synchronous genera­
+2          = ΔPm − ΔPe − DΔw                                            (7)        tion, we treat virtual inertia and fast frequency response as remedies for
+   f    dt
+                                                                                   the stability of low-inertia power systems. The control parameters of the
+where ESG,total and ERE,total are the total kinetic energies of the synchro­       fast frequency regulation of renewable energy based on inverter control
+nous generator and renewable energy, respectively. Hsys is the rotational
+inertia constant of the regional system.
+   Virtual inertia devices can exhibit the same performance as syn­
+chronous generators in terms of inertial response. Two virtual inertia
+devices exist: grid-following and grid-forming virtual inertia devices
+[21]. The design of grid-following virtual inertia devices is simple and
+uses a frequency estimator—a phase-locked loop—to obtain the fre­
+quency and RoCoF. However, this requires a short delay (approximately
+100 ms). Grid-forming virtual devices can provide no delay inertia
+support; however, they are complex and expensive. The source of virtual
+inertia can be derived from the rotating kinetic energy of renewable
+energy or the energy storage system. Owing to the uncertainty of
+                                                                                             Fig. 2. Interconnection of grid-forming virtual inertia device.
+
+                                                                               3
+G. Zhang et al.                                                                            International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+are not subject to physical constraints and can be designed according to
+system requirements.
+    The RoCoF represents the rate of system frequency change and ex­
+plains the relationship between the system frequency change as well as
+the scale of disturbance and inertia of the system. RoCoF is generally
+calculated as an estimation on a particular time window because it
+cannot be accurately determined in waveform measurement on a short
+time scale, and the time window is defined as 100–500 ms [23]. After
+deforming Equation (7), the following equation can be obtained:
+dΔw ΔP*f
+    =                                                                 (13)
+ dt   2Hsys
+
+    The frequency response curve considering FFR is shown in Fig. 3.
+Owing to the rapidity of FFR, it partially coincides with the inertial
+response. In a low-inertia power system, numerous FFRs are required to
+provide auxiliary frequency-regulation services. Frequency regulation
+without considering the system inertia level is unsafe and the inertia
+requirement without considering the system frequency modulation
+                                                                                                    Fig. 4. System frequency response model.
+ability is uneconomical.
+    In a synchronous machine-dominated power system, when a large
+                                                                                 3. Minimum inertia estimation
+power disturbance occurs in the system, power support is provided by
+the synchronous inertial response, primary frequency regulation, and
+                                                                                     With continuous access to renewable energy, the inertia of power
+secondary frequency regulation. The synchronous inertia plays a role at
+                                                                                 systems has decreased continually. When the system is subjected to large
+approximately 0–3 s after the disturbance. Influenced by the inherent
+                                                                                 disturbances, it increases the RoCoF of the power system. However, the
+dead zone and response speed of the unit, the primary frequency regu­
+                                                                                 system may be unstable before the action of the primary frequency
+lation resource can respond after 2 ~ 30 s. The RoCoF in a low-inertia
+                                                                                 regulation and the equipment in the system may be damaged. Therefore,
+power grid is generally very high; thus, before the primary frequency
+                                                                                 RoCoF is crucial for measuring the inertia level of a system. Power sys­
+regulation response, the frequency drop caused by the disturbance is
+                                                                                 tem dispatchers require more inertia levels and the minimum inertia
+likely to exceed the threshold of the low-frequency load shedding de­
+                                                                                 requirements of the system. The minimum inertia requirement is
+vice. Therefore, as a new product, FFR has the rapidity of the inertia
+                                                                                 expressed as follows:
+response process and the active support capability of primary frequency
+regulation, that is, the shaded part in Fig. 3.                                             ΔP*f
+                                                                                 Hmin =                                                                            (14)
+    The system frequency response model is shown in Fig. 4, which                         2RoCoF max
+considers the inertia response of synchronous generators and the FFR of
+virtual inertia devices. HSG and HVI are the inertia constants of the            where Hmin is the minimum inertia requirement,ΔP is the disturbance
+synchronous generators and virtual inertia devices, respectively. DSG            that corresponds to changes in the load or generation, and RoCoFmax is
+and DVI are the damping constants of the synchronous generators and              the maximum RoCoF, which can avoid the problem of frequency sta­
+virtual inertia devices, respectively.                                           bility. When the governor does not participate in frequency regulation,
+    Moreover, improving the inertia monitoring ability can support the           the system minimum inertia evaluation based on the frequency devia­
+formulation of more accurate inertia requirement assessment indicators.          tion constraint can be transformed into a minimum inertia evaluation
+Additionally, it can guide the stable operation of power systems. In real-       based on the RoCoF constraint.
+time operations, owing to the coupling relationship between the inertia
+response and frequency regulation, clarifying the inertia level of the           3.1. Inertia estimation considering renewable energy penetration
+power system has guiding significance for the optimal scheduling and
+determination of reserve requirements. The inertia level of the power                The total inertia of the power system can be obtained when the
+system varies with time. Particularly, in systems with high renewable            inertia of the system and the virtual inertia are known. The inertia of the
+energy penetration, renewable energy and energy storage do not have              synchronous machine is only related to the inertia constant H, rated
+the same definite inertia as the conventional synchronous machine;               capacity SB , and the start and stop status of each unit. The inertia con­
+however, they depend on the climatic conditions or state of charge,              stant and rated capacity of the synchronous generator are non-variables;
+which are uncertain.                                                             therefore, the inertia of the synchronous generator is only determined by
+                                                                                 the startup state of the synchronous generator. Currently, renewable
+                                                                                 energy is primarily based on conventional methods. Its inertial response
+                                                                                 is weak under conventional control; thus, its inertia can be ignored. The
+                                                                                 original calculation result of Hsys is no longer applicable when the syn­
+                                                                                 chronous generator is gradually replaced by renewable energy. The
+                                                                                 proportion of replaced synchronous generators and renewable energy
+                                                                                 that can provide virtual inertia must be analyzed.
+                                                                                 α = 1− φ+σ                                                                        (15)
+
+                                                                                 where α is the proportion of resources that can provide inertia, φ is the
+                                                                                 proportion of synchronous generators replaced, and σ is the proportion
+                                                                                 of renewable energy sources that can provide inertia. According to
+                                                                                 Equation (4), the equivalent inertia He of the power system is evaluated
+                                                                                 as follows:
+
+                  Fig. 3. Frequency response curve considering FFR.
+
+                                                                             4
+G. Zhang et al.                                                                             International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+He = α*Hsys                                                             (16)
+
+   The installed capacity of synchronous generators and renewable
+energy in the power system does not change in a short time; thus, only
+the proportion of synchronous generators and renewable energy should
+be known in advance to calculate the inertia level of the power system
+during actual operation.
+
+
+3.2. Minimum inertia requirement considering FFR
+
+    In a conventional power system, only the synchronous generator
+provides inertia; however, with the synchronous generator gradually
+replaced by power electronic equipment, the total inertia level of the                             Fig. 5. Diagram of upper and lower bounds.
+system decreases. Conversely, the inertia of the power system is time-
+varying owing to the introduction of virtual inertia. Therefore, the
+                                                                                   range under different new energy output ratios can be estimated.
+upper and lower bounds of the minimum inertia requirement must be
+                                                                                       Three cases were considered, as shown in Fig. 5. The orange box in
+predicted to ensure the frequency stability of the power system.
+                                                                                   the figure represents the maximum and minimum inertia requirements
+                                                                                   of the system. The pink box represents the maximum and minimum
+   (1) Upper bound estimation of minimum inertia requirement
+                                                                                   inertia estimates for different cases. The inertia demand depends on the
+                                                                                   power deviation and maximum RoCoF, whereas the inertia estimation
+    Conventional synchronous generators are replaced by converter-
+                                                                                   depends on the proportion of renewable energy and the result of the unit
+interfaced generators; not all converters exhibit virtual inertia. Sup­
+                                                                                   commitment.
+pose the proportion of synchronous machines in the power system de­
+                                                                                       In Case 1, some operating points are smaller than Hlower , indicating
+creases gradually. In that case, the inertia level of the system is
+                                                                                   that they are unstable. In Case 2, some operating points are unstable;
+significantly reduced to absorb more new energy and operate with the
+                                                                                   however, sufficient control measures exist to deal with this case. In Case
+minimum technical output. The upper bound Hupper is as follows:
+                                                                                   3, some operating points are greater than Hupper , indicating that they are
+             ΔP*f                                                                  stable. The dispatcher can better determine the frequency stability of the
+Hupper =                                                                (17)
+           2RoCoF max                                                              power system and conduct preventive corrections by obtaining the
+                                                                                   minimum inertia requirement of the power system in advance.
+    The inertia of this condition can be formulated as follows:
+                                                                                       The algorithm is as follows:
+He1 = He                                                                (18)
+                                                                                   4. Case study
+   (2) Lower bound estimation of the minimum inertia requirement
+                                                                                   4.1. Case description
+   The FFR mimics the characteristics of the generator by decreasing
+                                                                                      A case study was conducted on a modified 14-machine 59-bus system
+the response time of power electronics. It can quickly respond to changes
+in frequency and output active power       PVI = 2HVI dwdtVI +DVI wVI
+                                                                to the
+power system, which can resist disturbances.
+    Synchronous generators operate at the rated power; thus, their uti­
+lization can be maximized. However, this results in a shortage in
+renewable energy consumption and all virtual inertia are put into
+operation. The lower bound Hlower is expressed as follows:
+           (ΔP − PVI )*f
+Hlower =                                                                (19)
+            2RoCoF max
+    The inertia of this condition can be formulated as follows:
+He2 = He /k                                                             (20)
+
+where k is the percentage of the minimum technical output. Owing to
+the different geographic locations, generator capacities, and types, the
+minimum technical output percentage of synchronous machines differs.
+The average value of the synchronous units in the system can be ob­
+tained from statistical data. The average minimum technical output
+percentage of synchronous machines is defined as the ratio of the sum of
+the minimum output percentage and the rated capacity product of all
+synchronous units in the system to the rated capacity of the system.
+    For systems with rapid scale expansion or under planning, accurate
+estimates of inertia cannot be obtained owing to the absence of a typical
+case for reference. However, because the inertia and virtual inertia of the
+synchronous machine can be regarded as determined only by the startup
+status of the unit, the startup capacity range of the synchronous machine
+can be inferred from the new energy output ratio. Combined with the
+energy stored by the pre-startup new energy unit with virtual inertia and
+key parameters obtained by the statistical algorithm, the system inertia                        Fig. 6. The framework and process of the method.
+
+                                                                               5
+G. Zhang et al.                                                                           International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+
+
+                                                       Fig. 7. Modified 14-machine 59-bus system.
+
+
+located in southeast Australia for illustration [22].
+                                                                                 Table 1
+    As shown in Fig. 7, this system has a string topology and weak
+                                                                                 Generator Parameters.
+coupling between Area 5 and other areas. To simulate the effect of
+renewable energy integration, the generators at nodes 101, 402, 403,              node     Power (MW)         Inertia (s)     node       Power (MW)        Inertia (s)
+
+and 502 were replaced by constant power sources, which could not                  201       2000              3.2             302        800               3.5
+provide sufficient support. Fifteen VI devices were connected to the grid,        202       1000              2.8             401        1300              2.6
+                                                                                  203       1000              2.6             404        1000              4
+as shown in the figure. Additionally, power system stabilizers, gover­
+                                                                                  204       2000              3.2             501        600               3.5
+nors, and turbines, which are higher-order models, were included in the           301       3000              2.8             503        200               7.5
+system. Six disturbances occurred at nodes 206, 212, 307, 411, 502, and           Total power (MW)                            12,900
+507, which simulated the load increase by changing the active power
+
+
+                                                                             6
+G. Zhang et al.                                                                                    International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+            Table 2                                                                     Table 4
+            Parameters of constant power sources.                                       Upper and Lower Bounds.
+              node                                         Power (MW)                    penetration     Lower bound                               Upper bound
+
+              101                                          800                                           Inertia        Kinetic energy             Inertia        Kinetic energy
+              402                                          900                                           (s)            (MWs)                      (s)            (MWs)
+              403                                          1300
+                                                                                         10%             2.45           36,343                     3.5            51,919
+              502                                          700
+                                                                                         15%             2.32           34,323                     3.3            49,033
+              Total power (MW)                             3700
+                                                                                         20%             2.18           32,304                     3.1            46,149
+                                                                                         25%             2.05           30,285                     2.9            43,264
+
+injection.
+    The parameters of the generators and constant power sources are
+listed in Tables 1 and 2 respectively.
+    In this system, four scenarios were set considering different degrees
+of penetrations and the local load was maintained at 14807 MW.
+
+4.2. Inertia estimation
+
+    Without considering the inertial response of renewable energy, the
+inertia of this system under different degrees of penetration was calcu­
+lated according to the data in Table 1, based on Equation (4). The details
+are as follows.
+    As shown in Table 3, with the continuous increase in renewable
+energy penetration and the lack of virtual inertia, the kinetic energy of
+the system gradually decreases as well as the Hsys .
+                                                                                        Fig. 8. System frequency of different degrees of renewable energy penetration
+    The percentage of minimum technical output is k = 0.7; the upper
+                                                                                        under a disturbance of 200 MW.
+and lower bounds of the inertia estimation are as follows:
+    As shown in Table 4, without considering virtual inertia, the inertia
+level of the power system decreases with an increase in the penetration                 Table 5
+of renewable energy. Suppose the generators adopt minimum technical                     Maximum Frequency Deviation.
+output. In that case, the inertia level in the power system increases,
+                                                                                         penetration            disturbance        f1                        f2              △f
+which is uneconomical. The lower bound is more relevant to the
+                                                                                         10%                    200 MW             49.97 Hz                  49.92 Hz        0.05 Hz
+dispatcher.
+                                                                                         15%                                       49.97 Hz                  49.89 Hz        0.08 Hz
+    Owing to the continuous increase in the degree of penetration, the                   20%                                       49.97 Hz                  49.88 Hz        0.09 Hz
+inertia of the system gradually decreases, thus decreasing its ability to                25%                                       49.97 Hz                  49.86 Hz        0.11 Hz
+resist frequency changes, and frequency stability is a problem. The                      10%                    1000 MW            49.97 Hz                  49.82 Hz        0.15 Hz
+system frequency of different degrees of renewable energy penetration                    15%                                       49.97 Hz                  49.79 Hz        0.18 Hz
+                                                                                         20%                                       49.97 Hz                  49.75 Hz        0.22 Hz
+under a disturbance of 200 MW is shown in Fig. 8.                                        25%                                       49.97 Hz                  49.69 Hz        0.28 Hz
+    When the proportion of renewable energy increased by 5%, the                         10%                    2500 MW            49.97 Hz                  49.65 Hz        0.32 Hz
+maximum frequency deviation changed regularly under a disturbance                        15%                                       49.97 Hz                  49.59 Hz        0.38 Hz
+with the same load power growth. The maximum frequency deviation of                      20%                                       49.97 Hz                  49.54 Hz        0.43 Hz
+                                                                                         25%                                       49.97 Hz                  49.45 Hz        0.52 Hz
+the system gradually increased with a decrease in inertia.
+    In Table 5, where f1 and f2arethe frequencies before and after
+disturbance, respectively.
+    Based on the analysis, the frequency decreased significantly with an                Table 6
+increase in disturbance. When the inertia of the system is insufficient to              Upper and Lower Bounds of the Minimum Inertia Requirement.
+resist the frequency change, the threshold of under-frequency load                       Lower bound                                     Upper bound
+shedding can be easily triggered, that is, 49.5 Hz.                                      Inertia       Minimum inertia                   Inertia         Minimum inertia
+                                                                                         (s)           requirement (MWs)                 (s)             requirement (MWs)
+4.3. Minimum inertia requirement                                                           1.60        23,750                            2.11            31,250
+
+   When the inertia level of the power system is predicted in advance,
+the next step is to predict the minimum inertia requirement to maintain
+the frequency stability of the power system; that is, the sum of the
+synchronous machine inertia and virtual inertia is greater than the
+minimum inertia demand.
+   As shown in Fig. 6, 15 virtual inertial devices were introduced into
+the system. When the system is disturbed, it can output active power
+
+Table 3
+Inertia under Different Degrees of Penetration.
+  Penetration (%)    Renewable energy (MW)   Inertia (s)     Kinetic energy (MWs)
+
+  10                 1480                    2.45            36,343
+  15                 2220                    2.32            34,323
+  20                 2960                    2.18            32,304
+  25                 3700                    2.05            30,285
+                                                                                                       Fig. 9. Frequency response without grid-forming VI.
+
+                                                                                    7
+G. Zhang et al.                                                                           International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+
+
+                  Fig. 10. Frequency response with grid-forming VI.
+
+                                                                                 Fig. 11. Comparative analysis of the frequency responses without and with
+without delay to stabilize the fluctuation, which is equivalent to               grid-forming VI.
+reducing the unbalanced power to reduce the minimum inertia
+requirement of the power system. When PVI = 40MW, the calculation
+indicates that when ΔP = 2500MW and RoCoFmax = 2Hz/s, the mini­
+mum inertia of the system can be estimated as follows in Table 6
+    The frequency responses with and without grid-forming VI are
+shown in Fig. 9 and Fig. 10, respectively, according to which the fre­
+quency of each generator node decreased after the disturbance.
+    As shown in Fig. 9 and Fig. 10, when the system was disturbed, the
+frequency deviation of Node 503 was the most significant. According to
+the analysis in Fig. 9, this satisfies the expectation. Owing to the weak
+connection characteristics between Area 5 and other areas, the pro­
+portion of synchronous generators in the area was relatively small, its
+frequency fluctuation was significant, and the influence of the center of
+inertia must be considered. The analysis is based on the frequency curve
+of Node 503, as follows:                                                                               Fig. 12. Upper and lower bounds.
+    As shown in Fig. 11, Based on the comparison, the frequency of the
+system with virtual inertia reaches the lowest point more slowly and
+recovers better, indicating that the virtual inertia device is crucial in
+improving the frequency stability of the power system.
+    As shown in Fig. 12, when the penetration was 25%, frequency
+instability occurred, that is, at operation point A. The fre­
+quency–response curve is shown in the figure below.
+    As shown in Fig. 13, the lower bound of the predicted system inertia
+value is smaller than that of the minimum inertia requirement provided
+the actual operating point is located near A. This causes the frequency to
+trigger a threshold under the frequency load shed.
+
+5. Conclusion
+
+    This study considered grid-forming virtual inertia devices equipped
+with a low-inertia power system that can provide FFR to support the
+                                                                                                Fig. 13. Frequency response curve of point A.
+frequency of the power system. First, this study proposed a power sys­
+tem inertia estimation method that considered renewable energy
+                                                                                       new energy is uncertain, resulting in the inability to find the exact
+penetration and provided the upper and lower bounds of system inertia,
+                                                                                       center frequency of inertia. Therefore, fully utilizing the fast
+which can be used to determine the frequency stability. After the power
+                                                                                       response capability of converter resources, combined with the
+system is disturbed, the minimum inertia requirement was obtained
+                                                                                       residual inertia response capability of traditional units, can assist
+based on the RoCoF. The upper and lower bounds of the requirement
+                                                                                       dispatchers in monitoring the safety of the power system.
+were provided, which was convenient for dispatchers to control ur­
+gently. Finally, data analysis and simulation validation of the model
+                                                                                    The center of inertia and coordination between the virtual inertia
+were conducted and the main conclusions are as follows:
+                                                                                 equipment and conventional units should be further investigated.
+   (1) The inertia levels of power systems with different degrees of
+       penetration differed and unit commitment influenced the pre­              CRediT authorship contribution statement
+       diction of inertia, which could be conveniently expressed in in­
+       tervals. Based on the simulation results, the lower bound of                  Guihong Zhang: Writing – original draft. Junzhi Ren: Writing –
+       inertia estimation was crucial.                                           original draft. Yuan Zeng: Writing – review & editing. Fei Liu: Re­
+   (2) Grid-forming virtual inertia could provide the necessary power            sources. Shibin Wang: Data curation. Hongjie Jia: .
+       support, which is conducive to system frequency stability. VI
+       devices could significantly increase the system inertia level and
+                                                                                 Declaration of Competing Interest
+       their FFR can reduce the minimum inertia requirement.
+   (3) In large-scale power systems, there are numerous synchronous
+                                                                                     The authors declare that they have no known competing financial
+       machines with different inertia constants, and the proportion of
+                                                                                 interests or personal relationships that could have appeared to influence
+
+                                                                             8
+G. Zhang et al.                                                                                                  International Journal of Electrical Power and Energy Systems 153 (2023) 109309
+
+
+the work reported in this paper.                                                                      [12] Zhang Y, Cui H, Liu J, Qiu F, Hong T, Yao R, et al. Encoding Frequency Constraints
+                                                                                                           in Preventive Unit Commitment Using Deep Learning With Region-of-Interest
+                                                                                                           Active Sampling. IEEE Trans Power Syst 2022;37(3):1942–55.
+Data availability                                                                                     [13] Liu M, Chen J, Milano F. On-line inertia estimation for synchronous and non-
+                                                                                                           synchronous devices. IEEE Trans Power Syst 2020;36(3):2693–701.
+    The data that has been used is confidential.                                                      [14] Ke D, Chung CY, Xu J, Shen Y, Sun Y. Inertia emulation uncorrelated with
+                                                                                                           electromechanical dynamics to improve frequency transients using Center of
+                                                                                                           Inertia (COI) frequency signal. IEEE Trans Power Syst 2021;36(3):1736–49.
+Acknowledgement                                                                                       [15] Kerdphol T, Rahman F S, Phunpeng V, et al, 2018. Demonstration of virtual inertia
+                                                                                                           emulation using energy storage systems to support community-based high
+                                                                                                           renewable energy penetration IEEE Global Humanitarian Technology Conference
+    This study was supported by the National Natural Science Founda­                                       (GHTC), 2018. IEEE: 1-7.
+tion of China (No. 52177106) and the Project of the State Grid Qinghai                                [16] Sacristán J, Goñi N, Berrueta A, et al. Inertial response and inertia emulation in
+Electric Power Company of China (No. SGQHJY00GHJS2100130).                                                 DFIG and PMSG wind turbines: Emulating inertia from a supercapacitor-based
+                                                                                                           energy storage system IEEE. In: International Conference on Environment and
+                                                                                                           Electrical Engineering and 2021 IEEE Industrial and Commercial Power Systems
+References                                                                                                 Europe (EEEIC/I&CPS Europe). IEEE; 2021. p. 1–6.
+                                                                                                      [17] Teng F, Trovato V, Strbac G. Stochastic scheduling with inertia-dependent fast
+ [1] Tavakoli A, Saha S, Arif MT, Haque ME, Mendis N, Oo AMT. Impacts of Grid                              frequency response requirements. IEEE Trans Power Syst 2016;31(2):1557–66.
+     integration of Solar PV andElectric Vehicle on Grid Stability, PowerQuality and                  [18] Fradley J, Preece R, Barnes M, 2019. Adaptive fast frequency response for power
+     Energy Economics: A review. IET Energy Syst Integration 2020;2(3):243–60.                             electronic connected energy sources. IEEE Milan Powertech, 2019. IEEE: 1-6.
+ [2] Hrnčić B, Pfeifer A, Jurić F, Duić N, Ivanović V, Vušanović I. Different investment       [19] Qin X, Zhang X, Ma X, et al. In: Research on fast frequency response technology and
+     dynamics in energy transition towards a 100% renewable energy system. Energy                          device development of photovoltaic power station; 2020. p. 1833–9.
+     2021;237:121526.                                                                                 [20] Sun K, Xiao H, Liu S, et al. Machine learning-based fast frequency response control
+ [3] Chamorro HR, Sevilla FRS, Gonzalez-Longatt F, Rouzbehi K, Chavez H, Sood VK.                          for a VSC-HVDC system. CSEE J Power Energy Syst 2020;7(4):688–97.
+     Innovative primary frequency control in low-inertia power systems based on wide-                 [21] Denis G, Prevost T, Debry M-S, Xavier F, Guillaud X, Menze A. The Migrate project:
+     area RoCoF sharing. IET Energy Syst Integration 2020;2(2):151–60.                                     The challenges of operating a transmission grid with only inverter-based
+ [4] Operator A E M. Black System Event in South Australia on 28 September 2016.                           generation. A grid-forming control improvement with transient current-limiting
+     AEMO, Tech. Rep.; 2016.                                                                               control. IET Renew Power Gener 2018;12(5):523–9.
+ [5] Cooke, Christian. GB Grid 9 August 2019 Power Outage and Grid Inertia. Energy                    [22] Poolla BK, Gros D, Dorfler F. Placement and Implementation of Grid-Forming and
+     and Sustainable Futures. Springer, Cham; 2021. 91-97.                                                 Grid-Following Virtual Inertia and Fast Frequency Response. IEEE Trans Power
+ [6] Dreidy M, Mokhlis H, Mekhilef S. Inertia response and frequency control                               Syst 2019;34(4):3035–46.
+     techniques for renewable energy sources: A review. Renew Sustain Energy Rev                      [23] Amraee T, Darebaghi MG, Soroudi A, Keane A. Probabilistic Under Frequency Load
+     2017;69:144–55.                                                                                       Shedding Considering RoCoF relays of Distributed Generators. IEEE Trans Power
+ [7] Wang C, Li B, Liu C, Li P. Convolutional neural network-based power system                            Syst 2018;33(4):3587–98.
+     frequency security assessment. IET Energy Syst Integration 2021;3(3):250–62.                     [24] Ma H, et al. Power System Equivalent Inertia Estimation Method Using System
+ [8] Tan B, Zhao J, Netto M, Krishnan V, Terzija V, Zhang Y. Power system inertia                          Identification. In: 2022 IEEE 5th International Conference on Electronics
+     estimation: Review of methods and the impacts of converter-interfaced                                 Technology (ICET); 2022. p. 360–5. https://doi.org/10.1109/
+     generations. Int J Electr Power Energy Syst 2022;134:107362.                                          ICET55676.2022.9824227.
+ [9] Power KP. System Stability and Control 1994.                                                     [25] Zhang W, Wen Y, Chung CY. Impedance-based Online Estimation of Nodal Inertia
+[10] Oskouee SS, Kamali S, Amraee T. Primary frequency support in unit commitment                          and Primary Frequency Regulation Capability. IEEE Trans Power Syst 2023;38(3):
+     using a multi-area frequency model with flywheel energy storage. IEEE Trans                           2748–60.
+     Power Syst 2021;36(6):5105–19.                                                                   [26] Liu J, Wang C, Bi T, Xu G. Online Estimation of POI-level Aggregated Inertia
+[11] Wen Y, Li W, Huang G, Liu X. Frequency dynamics constrained unit commitment                           Considering Frequency Spatial Correlation. IEEE Trans Power Syst 2022. https://
+     with battery energy storage. IEEE Trans Power Syst 2016;31(6):5115–25.                                doi.org/10.1109/TPWRS.2022.3197129.
+
+
+
+
+                                                                                                  9
+

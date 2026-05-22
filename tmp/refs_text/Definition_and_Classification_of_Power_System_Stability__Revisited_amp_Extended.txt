@@ -1,0 +1,716 @@
+IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 36, NO. 4, JULY 2021                                                                                            3271
+
+
+
+
+           Definition and Classification of Power System
+                  Stability – Revisited & Extended
+                     Nikos Hatziargyriou , Fellow, IEEE, Jovica Milanovic , Fellow, IEEE,
+                Claudia Rahmann , Senior Member, IEEE, Venkataramana Ajjarapu, Fellow, IEEE,
+       Claudio Canizares , Fellow, IEEE, Istvan Erlich , Senior Member, IEEE, David Hill , Fellow, IEEE,
+           Ian Hiskens , Fellow, IEEE, Innocent Kamwa , Fellow, IEEE, Bikash Pal , Fellow, IEEE,
+    Pouyan Pourbeik , Fellow, IEEE, Juan Sanchez-Gasca, Fellow, IEEE, Aleksandar Stankovic , Fellow, IEEE,
+      Thierry Van Cutsem , Fellow, IEEE, Vijay Vittal , Fellow, IEEE, and Costas Vournas , Fellow, IEEE
+
+
+   Abstract—Since the publication of the original paper on power                          Index Terms—Converter-driven stability, electric resonance
+system stability definitions in 2004, the dynamic behavior of power                    stability, frequency stability, power system stability, small-signal
+systems has gradually changed due to the increasing penetration                        stability, transient stability, voltage stability.
+of converter interfaced generation technologies, loads, and trans-
+mission devices. In recognition of this change, a Task Force was
+established in 2016 to re-examine and extend, where appropriate,                                              LIST OF ACRONYMS
+the classic definitions and classifications of the basic stability terms               BESS           Battery energy storage systems
+to incorporate the effects of fast-response power electronic devices.                  CIGs           Converter interfaced generation
+This paper based on an IEEE PES report summarizes the major                            DDSSO          Device-dependent subsynchronous oscillations
+results of the work of the Task Force and presents extended defini-
+tions and classification of power system stability.
+                                                                                       DFIG           Doubly-fed induction generators
+                                                                                       FACTS          Flexible ac transmission systems
+                                                                                       HVDC           High Voltage Direct Current
+                                                                                       IGE            Induction Generator Effect
+   Manuscript received July 2, 2020; revised October 5, 2020; accepted Novem-
+ber 23, 2020. Date of publication December 8, 2020; date of current version            LCC            Line commutated converters
+June 18, 2021. Paper no. TPWRS-00907-2020. (Corresponding author: Claudia              PLL            Phase locked loop
+Rahmann.)                                                                              PMG            Direct-drive permanent-magnet generator
+   Nikos Hatziargyriou is with the National Technical University of Athens,
+Athens 157 73, Greece (e-mail: nh@power.ece.ntua.gr).                                  PSS            Power system stabilizers
+   Jovica Milanovic is with the The University of Manchester, Manchester M13           PV             Photovoltaic
+9PL, U.K. (e-mail: milanovic@manchester.ac.uk).                                        SCR            Short circuit ratios
+   Claudia Rahmann is with the University of Chile, Santiago, CL N2L 3G1
+USA (e-mail: ccanizar@uwaterloo.ca).                                                   SSCI           Subsynchronous control interaction
+   Venkataramana Ajjarapu is with the Iowa State University, Ames, Iowa 50011          SSR            Subsynchronous resonance
+USA (e-mail: vajjarap@iastate.edu).                                                    STATCOM        Static synchronous compensator
+   Claudio Canizares is with the University of Waterloo, Waterloo, Ontario,
+Canada (e-mail: ccanizares@uwaterloo.ca).                                              SVCs           Static Var compensators
+   Istvan Erlich is with the University of Duisburg-Essen, Duisburg 47057,             VSC            Voltage source converters
+Germany (e-mail: istvan.erlich@uni-due.de).
+   David Hill is with the University of Hong Kong, Hong Kong (e-mail:
+dhill@eee.hku.hk).                                                                                             I. INTRODUCTION
+   Ian Hiskens is with the University of Michigan, Ann Arbor, Michigan 48109
+USA (e-mail: hiskens@umich.edu).                                                       A. Background
+   Innocent Kamwa is with the Hydro-Quebec’s Research Institute, Varennes,
+                                                                                              TASK force set up jointly by the IEEE Power System
+Quebec J3X 1S1, Canada (e-mail: kamwa.innocent@ireq.ca).
+   Bikash Pal is with the Imperial College of Science, Tecnology and Medicine,
+London SW7-2BT, U.K. (e-mail: b.pal@imperial.ac.uk).
+                                                                                       A      Dynamic Performance Committee and the CIGRE Study
+                                                                                       Committee (SC) 38, currently SC C4 – System Technical Perfor-
+   Pouyan Pourbeik is with the Power and Energy, Analysis, Consulting and Ed-
+ucation, PLLC, Flower Mound, Texas 75028 USA (e-mail: pouyan@ieee.org).                mance, had addressed in [1] the issue of stability definition and
+   Juan Sanchez-Gasca is with the GE, Schenectady 12345, New York USA                  classification in power systems from a fundamental viewpoint
+(e-mail: juan1.sanchez@ge.com).                                                        and had closely examined the practical ramifications. This joint
+   Aleksandar Stankovic is with the Tufts University, Medford, Massachusetts
+02155 USA (e-mail: astankov@ece.tufts.edu).                                            effort involving IEEE PES and CIGRÉ was comprehensive and
+   Thierry Van Cutsem is with the University of Li?ge, Li?ge 4000, Belgium             clearly contrasted the electromechanical phenomena associated
+(e-mail: t.vancutsem@uliege.be).                                                       with various classes of power system stability behavior in com-
+   Vijay Vittal is with the Arizona State University, Tempe, Arizona 85287-5706
+USA (e-mail: vijay.vittal@asu.edu).                                                    parison to earlier efforts and limited definitions and classifi-
+   Costas Vournas is with the National Technical University of Athens, Papagou         cations provided in various textbooks and papers. At the time
+15669, Greece (e-mail: vournas@power.ece.ntua.gr).                                     this document was published in 2004, the dynamic behavior of
+   Color versions of one or more of the figures in this article are available online
+at https://doi.org/10.1109/TPWRS.2020.3041774.                                         power systems was predominantly determined by the dynamic
+   Digital Object Identifier 10.1109/TPWRS.2020.3041774                                performance of synchronous generators and their controls and
+        This work is licensed under a Creative Commons Attribution 4.0 License. For more information, see https://creativecommons.org/licenses/by/4.0/
+3272                                                                      IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 36, NO. 4, JULY 2021
+
+
+
+                                                                   representation, which significantly aided the characterization
+                                                                   and analysis of the related phenomena. A key aspect of these sim-
+                                                                   plifications is the assumption that voltage and current waveforms
+                                                                   are dominated by the fundamental frequency component of the
+                                                                   system (50 or 60 Hz). As a consequence, the electrical network
+                                                                   could be modeled considering steady-state voltage and current
+                                                                   phasors, also known as a quasi-static phasor modeling approach.
+                                                                   With this modelling approach, high-frequency dynamics and
+                                                                   phenomena, such as the dynamics associated with the switching
+                                                                   of power electronic converters, are only represented by either
+                                                                   steady-state models or simplified dynamic models, meaning that
+                                                                   fast phenomena, like switching, cannot be completely captured.
+                                                                   Considering the CIG related time scales of operation mentioned
+                                                                   previously, there is a need to extend the bandwidth of the
+                                                                   phenomena to be examined and include faster dynamics within
+Fig. 1.   Power system times scales [3].                           electromagnetic time scales when the faster dynamics is of
+                                                                   importance and can affect overall system dynamics.
+                                                                      This paper as in [3] focuses on two-time scales, namely,
+the dynamic performance of the loads. Consequently, [1] pri-
+                                                                   that of “electromagnetic” and “electromechanical” phenomena.
+marily dealt with fairly slow, electromechanical phenomena,
+                                                                   Electromechanical phenomena are further divided into “short-
+typically present in power systems dominated by synchronous
+                                                                   term” and “long-term” as introduced in [1]. For short- and
+machines, while fast transients related to the network and other
+                                                                   long-term dynamics, a phasor representation is usually implied,
+fast-response devices were considered out of scope and thus
+                                                                   allowing the use of phasor (or quasi sinusoidal) approximation
+neglected, as they typically decay rapidly [2].
+                                                                   in time-domain simulations. However, this representation is not
+   Since the publication of [1], however, electric power systems
+                                                                   directly suitable for the study of electromagnetic phenomena.
+worldwide have experienced a significant transformation, which
+has been predominantly characterized by an increased pene-
+tration of power electronic converter interfaced technologies.     C. Scope of This Work
+Among these new technologies are wind and photovoltaic gen-
+eration, various storage technologies, flexible ac transmission       This paper focuses on classifying and defining power system
+systems (FACTS), High Voltage Direct Current (HVDC), lines,        stability phenomena, including additional considerations due to
+and power electronic interfaced loads.                             the penetration of CIGs into bulk power systems. The classifica-
+   With significant integration of converter interfaced genera-    tion is based on the intrinsic dynamics of the phenomena leading
+tion technologies (CIGs), loads, and transmission devices, the     to stability problems. The classification into time scales refers to
+dynamic response of power systems has progressively become         components, phenomena, and controls that need to be modeled
+more dependent on (complex) fast-response power electronic         to properly reproduce the problem of concern.
+devices, thus, altering the power system dynamic behavior.            The impacts of distributed resources, connected at the dis-
+Accordingly, the report [3] comprehensively addresses the new      tribution level, on the transmission system are addressed in [4]
+stability concerns arisen, which need to be appropriately char-    and hence are not dealt with in this document. Furthermore,
+acterized, classified, and defined.                                the paper does not address: i) cases where an incorrect control
+   This paper focuses on classifying and defining power system     setting causes a local instability, ii) cases when the instability of
+stability phenomena based on [3], including additional consid-     a control loop can be directly characterized without modeling
+erations due to the penetration of CIG in bulk power systems.      the power system, iii) stability issues associated with microgrids
+The effects of converter connected loads on stability are also     (this topic is addressed in [5]), iv) electromechanical and elec-
+briefly discussed, where relevant.                                 tromagnetic wave propagation phenomena [6]–[10].
+
+B. Time Scales of Power System Dynamic Phenomena
+                                                                         II. CHARACTERISTICS OF CONVERTER-INTERFACED
+   Fig. 1 depicts the time scales for various classes of dynamic                  GENERATION TECHNOLOGIES
+phenomena in power systems. It can be seen that the time scale
+                                                                   A. Introduction
+related to the controls of CIGs ranges from a few microseconds
+to several milliseconds, thus encompassing wave and electro-          The increasing share of CIGs in power generation mix leads to
+magnetic phenomena. Considering the proliferation of CIGs,         new types of power system stability problems. These problems
+faster dynamics will gain more prominence when analyzing           arise due to the different dynamic behavior of CIGs compared
+future power system dynamic behavior compared to the phe-          to that of the conventional synchronous generators. The stability
+nomena within the time scale of several milliseconds to minutes.   issues arise due to interactions between CIG controls, reduction
+Focusing on the time scale of the electromechanical transients     in total power system inertia, and limited contribution to short
+enabled several simplifications in power system modeling and       circuit currents from CIG during faults.
+HATZIARGYRIOU et al.: DEFINITION AND CLASSIFICATION OF POWER SYSTEM STABILITY – REVISITED & EXTENDED                                      3273
+
+
+
+B. Characteristics of CIGs and Associated Controllers                   frequency disturbances. In this context, there has been, and
+   The overall performance of CIGs is dominated by the control          continues to be, significant advances and learning of how best
+systems and the strategy used to control the power electronic           to achieve these objectives. Furthermore, due to the significant
+converter interface between the energy source and the electric          differences in the physical and electrical characteristics of CIGs
+grid. The vast majority of large-scale CIGs use voltage-source          compared to synchronous generation, CIGs do not inherently
+converters [11], [12], or some derivative thereof, allowing de-         provide short-circuit current nor inertial response, and so these
+signs that offer full four-quadrant control. In that case, the          aspects will continue to present some challenges.
+converter is fully capable of independently controlling active and
+reactive current that is being exchanged with the grid, as long as              III. DEFINITION OF POWER SYSTEM STABILITY
+the total current remains within the rated capability of the power      A. General Comments
+electronic switches. This allows for fast and accurate control
+of active and reactive power in most circumstances. Therefore,              In this section, the formal definition of power system stability
+CIGs present both a challenge and a greater opportunity for             from [1] is presented. The intent in [1] was to provide a phys-
+hitherto unprecedented flexibility in control of energy sources.        ically based definition which, while conforming to definitions
+For example, with energy sources such as photovoltaic (PV) sys-         from system theory, can be easily understood and readily ap-
+tems and battery energy storage systems (BESS), very fast and           plied by power system engineering practitioners. For the system
+sustained frequency response is technically feasible [13], [14].        transformation resulting from connection of converter interfaced
+   The key attributes that need to be considered when evaluating        generation and load power-electronics based control devices,
+the impact of CIGs on system dynamic behavior are:                      described in Section I, the definition in [1] still applies and hence,
+   1) CIGs can provide limited short-circuit current contribu-          it remains unchanged.
+       tions, often ranging from 0 (converter blocks for close
+       in bolted 3-phase faults) to 1.5 p.u. for a fully converter      B. Formal Definition
+       interfaced resource [15]. Type-3 wind turbine generators            Power system stability is the ability of an electric power
+       [15], i.e., double fed induction generators, can contribute      system, for a given initial operating condition, to regain a state
+       more short circuit current though, as their stator is directly   of operating equilibrium after being subjected to a physical dis-
+       coupled to the grid.                                             turbance, with most system variables bounded so that practically
+   2) The phase locked loop (PLL) and inner-current control             the entire system remains intact.
+       loop play a major role in the dynamic recovery after a
+       fault. For connection points with low-short circuit ratio,       C. Discussion and Elaboration
+       the response of the inner current-control loop and PLL can
+       become oscillatory. This is due to the PLL not being able           As in [1], the discussion here (derived from [3]) applies
+       to quickly synchronize with the network voltage, and also        to all aspects of the dynamic performance of interconnected
+       due to high gains in the inner-current control loop and PLL.     power systems, including synchronous machines and conven-
+       This can potentially be mitigated by reducing the gains          tional individual components. Of particular interest, though, is
+       of these controllers. The exact value of the short circuit       the application of the definition proposed in [1] in characterizing
+       strength at which this may occur will vary depending             stability performance related to CIGs. Akin to the case of a
+       on the equipment vendor and network configuration. A             single remote synchronous machine losing synchronism without
+       typical range of short-circuit ratios below which this may       causing cascading instability of the main system, the stability
+       occur is 1.5 to 2.                                               behavior of a single remote CIG interconnected to the system has
+   3) The overall dynamic performance of CIGs is largely de-            identical stability implications. As long as the dynamic response
+       termined by the dynamic characteristics of the PLL, the          to a disturbance only affects the individual CIG without causing
+       inner-current control loop, and the high-level control loops     the cascading instability of the main system, the definition
+       and their design.                                                provided in [1] still applies.
+   With the switching frequency of the power electronic switches           Section V of reference [1] provides details of the system-
+typically in the kilo-hertz range, and the high-level control loops     theoretic foundation of power system stability. It provides an
+typically in the range of 1 to 10 Hz, similar to most other             introduction to differential-algebraic equations forming math-
+controllers in power systems, CIGs can impact a wide range of           ematical models of power systems. This is then followed by
+dynamic phenomena, ranging from electromagnetic transients to           specific definitions from system theory. With the inclusion of
+voltage stability, and across both small- and large-disturbance         power electronic inverters and the possible need to model pro-
+stability.                                                              tection systems, however, there is also a need to provide similar
+   In summary, with proper design of both the main circuit              definitions for hybrid systems as presented in [3].
+and the converter controls, CIGs can contribute to power
+system control and provide the vast majority of the services            D. Stability Definition Hybrid Systems
+traditionally provided by conventional generation such as (i)             Hybrid dynamical systems are characterized by interactions
+voltage/reactive power control, (ii) active power control and           between continuous dynamics and discrete events [16]. As with
+frequency response, and (iii) ride-through for both voltage and         continuous systems, the concept of stability of hybrid dynamical
+3274                                                                        IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 36, NO. 4, JULY 2021
+
+
+
+
+Fig. 2.    Classification of power system stability [3].
+
+systems should capture the notion that if the continuous state x                                   TABLE I
+                                                                                    CATEGORIES OF POWER SYSTEM STABILITY
+starts close to an equilibrium point then it should remain close
+or converge to the equilibrium point. Lyapunov stability for
+hybrid dynamical systems is also conceptually similar to the
+requirements for continuous systems. However, hybrid systems
+require the additional condition that the Lyapunov function must
+exhibit non-increasing behavior at events.
+   To illustrate potential complications that can arise from
+switching, consider the model for a non-windup lag block. It
+is shown in [17] that this model can encounter situations where
+upon switching, the model must immediately switch back, ad
+infinitum. This infinite switching sequence prevents the trajec-
+tory from progressing beyond that troublesome switching event.
+Such situations are referred to as deadlock or infinite Zeno. They
+are a modeling artifact and cannot occur in real systems, in
+contrast to chattering, which is an actual phenomenon. This
+highlights the need for extra care in developing models that
+involve interactions between continuous dynamics and discrete
+events.
+   An actual event that was driven by hybrid dynamics is ana-
+lyzed in [18]. The event began with an unplanned outage that
+weakened a section of sub-transmission network, resulting in
+voltage oscillations. The oscillations arose due to interactions
+between transformer tapping and capacitor switching, both of
+which caused discrete changes to the network. Furthermore, the
+voltage regulating controls of both the transformer and capacitor     was not included in [1] because such phenomena were outside
+incorporated switching in the form of voltage deadbands and           of the time scale originally considered in [1] (see Fig. 1). Due
+timers. Hence, hybrid dynamics played multiple roles in this          to the addition of the power electronic dynamics, however, the
+event.                                                                time scale of interest for power system stability extended down
+                                                                      to electromagnetic transients.
+          IV. CLASSIFICATION OF POWER SYSTEM STABILITY                   Note that all dynamic phenomena considered in the origi-
+                                                                      nal classification presented in [1], are properly modeled us-
+A. Need for Classification                                            ing the “phasor (or quasi-sinusoidal) approximation”. Most
+  Figure 2 shows the classification of the various types of           often though, this simplified modeling approach is not appli-
+power system stability. With respect to the original classification   cable to the converter-driven and electric resonance stability
+presented in [1], two new stability classes have been introduced,     classes, with the possible exception of the “slow-interaction of
+namely “Converter-driven stability” and “Resonance stability”.        converter-driven stability” (see Fig. 2).
+Adding these two new classes was motivated by the increased              The following table summarizes the categories of stability
+use of CIGs. The traditional sub-synchronous resonance class          presented in the next sections.
+HATZIARGYRIOU et al.: DEFINITION AND CLASSIFICATION OF POWER SYSTEM STABILITY – REVISITED & EXTENDED                                   3275
+
+
+
+   In the following sub sections, different categories of system          Significant effort has already been devoted to understanding
+stability are presented. The discussion starts with describing the     and describing the effects of CIGs on small-disturbance stability.
+effects of CIGs on the existing stability categories, i.e., those      However, results and conclusions obtained are to a large extent
+defined in [1] and finishes by describing the two new stability        influenced by the test power systems used and their operating
+classes.                                                               conditions [25]. Accordingly, there is no general consensus
+                                                                       regarding the effects of increased penetration of CIGs on elec-
+                                                                       tromechanical modes and on the small disturbance rotor angle
+B. Categories of Stability                                             stability [20]. The effects can be both small and large, and the
+   1) Rotor Angle Stability:                                           presence of CIGs beneficial or detrimental [21], [25]. The type
+   Definition and Description of Phenomena: Rotor angle sta-           of impact will depend on several factors, including the number
+bility is concerned with the ability of the interconnected syn-        of CIGs in the system, the type of controls applied, network
+chronous machines in a power system to remain in synchronism           topology and strength, the loading conditions in the system, and
+under normal operating conditions and to regain synchronism            other similar factors.
+after being subjected to a small or large disturbance [1]. A              In terms of transient rotor angle stability, lowering the total
+machine keeps synchronism if the electromagnetic torque is             system inertia may result in larger and faster rotor swings thus
+equal and opposite to the mechanical torque delivered by the           making the system more prone to stability problems [20]. As
+prime mover. Accordingly, this type of stability depends on the        before, studies have shown that increased penetration of CIGs
+ability of the synchronous machines to maintain or restore the         can have both beneficial and detrimental effects on transient rotor
+equilibrium between these two opposing torques.                        angle stability depending on the grid layout, and the location,
+   Insufficient or negative synchronizing torque results in            and control of CIGs [20], [21]. The effects of CIGs on transient
+aperiodic or non-oscillatory transient instability. This kind          rotor angle stability are also impacted by other factors such as the
+of instability involves large excursions of the rotor angles of        type of disturbance and its location with respect to the CIGs and
+the synchronous machines that is typically analyzed using              the large power plants [26]. The control of the converters during
+numerical integration methods. The lack of negative damping            and after the fault and their ride-through capability can also
+torque, on the other hand, will lead to small-disturbance              significantly influence transient rotor angle stability, as pointed
+oscillatory stability [1]. This kind of instability is characterized   out in, e.g., [26], [27].
+by a complex conjugate pair of relatively poorly damped                   2) Voltage Stability:
+eigenvalues of the linearized system state matrix moving from             Definition and Description of Phenomena: Voltage stability
+the left-half plane (stable) to the right half-plane (unstable) of     refers to the ability of a power system to maintain steady voltages
+the complex plane following a system disturbance or a change           close to nominal value at all buses in the system after being
+in the system topology [19].                                           subjected to a disturbance [1]. It depends on the ability of the
+   Effects of CIG: The integration of CIGs does not change the         combined generation and transmission systems to provide the
+fundamental definition of rotor angle stability presented in [1].      power requested by loads [28]. This ability is constrained by the
+Still, as conventional synchronous generators are displaced by         maximum power transfer to a specific set of buses and linked to
+CIGs, the total inertia of the system will be reduced. This in         the voltage drop that occurs when active and/or reactive power
+turn has an impact on rotor angle stability and also on the elec-      flows through inductive reactances of the transmission network.
+tromechanical modes of the system [20]. The displacement of            A possible outcome of voltage instability is loss of load in
+synchronous generation by CIGs, affects the rotor-angle stability      an area, or tripping of transmission lines and other network
+of the remaining synchronous generators in the system by:              components, by their protective systems, leading to cascading
+   1) Changing the flows on major tie-lines, which may in turn         outages. Loss of synchronism of some generators may also
+       affect damping of inter-area modes and transient stability      result from these outages or from operating under field current
+       margins [21], [22].                                             limitation [3].
+   2) Displacing large synchronous generators, which may in               The above definition applies to both short-term and long-term
+       turn affect the mode shape, modal frequency, and damping        voltage stability that are introduced below.
+       of electromechanical modes of rotor oscillations [21].             Short-Term Voltage Stability: Short-term voltage stability in-
+   3) Influencing/affecting the damping torque of nearby syn-          volves dynamics of fast acting load components such as in-
+       chronous generators, similar to the manner in which             duction motors, electronically controlled loads, HVDC links
+       FACTS devices influence damping [23], [24]. This is             and inverter-based generators. The study period of interest
+       reflected in changes in the damping of modes that involve       is in the order of several seconds, similar to rotor angle
+       those synchronous generators.                                   stability or converter-driven stability (slow interaction type).
+   4) Displacing synchronous generators that have crucial              Accordingly, models with the same degree of detail as for
+       power system stabilizers.                                       the above stability classes must be used. In addition, for
+   Given item 3 above, there may be future potential for de-           short-term voltage stability, the dynamic modeling of loads
+signing supplemental controls for CIGs to help mitigate power          is essential, and short circuit faults near loads are the main
+oscillations, similar to the concept of power oscillation dampers      concern.
+on FACTS devices [23], [24].                                               - Instability Driven by Induction Machines
+3276                                                                            IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 36, NO. 4, JULY 2021
+
+
+
+   The most typical case of short-term voltage instability is the
+stalling of induction motors following a large disturbance by ei-
+ther loss of equilibrium (between electromagnetic and mechani-
+cal torques) or by lack of attraction to the stable equilibrium due
+to delayed fault clearing. During a fault, induction motors de-
+celerate (due to decreased electromagnetic torque) which makes
+them draw a higher current and reactive power, causing further
+voltage depression. After fault clearing, electromagnetic torque
+recovers. If the motor has not decelerated below a critical speed,
+it reaccelerates towards a normal operating point. Otherwise,
+it cannot reaccelerate and stalls. Stalled motors can either be
+disconnected by undervoltage protection or remain connected,
+drawing a large (starting) current until they are disconnected
+by thermal overcurrent protection. In the latter case, voltage
+                                                                        Fig. 3. An illustration of power system frequency response to a major loss of
+remains depressed for longer time, possibly inducing a cascade          generation. (IEEE © 2013, reproduced from [32]).
+of similar events on nearby motors [29].
+    - Instability Driven by HVDC Links
+   Voltage stability problems may also be experienced at the ter-
+minals of HVDC links with line commutated converters (LCC).             to be defined, including the load increase pattern and generation
+They are usually associated with HVDC links connected to weak           participation. As stated in [1], linear and nonlinear analyses are
+AC systems and may occur at rectifier or inverter stations, due         used in a complementary manner. Linear analysis can be used to
+to the unfavorable reactive power “load” characteristics of the         assess the stability of an operating point (i.e., eigenvalues of an
+converters. The associated phenomenon is relatively fast with           appropriate Jacobian matrix) to identify the point of maximum
+the time frame of interest being on the order of one second             power transfer and to provide sensitivity information for identi-
+or less. On the other hand, the voltage instability may also            fying factors influencing stability. Nonlinear models, however,
+be associated with converter transformer tap-changer controls,          are required to account for nonlinear effects such as limits,
+which is a considerably slower phenomenon.                              deadbands, discrete tap changer steps, and (constant or variable)
+   The use of voltage source converters (VSC) in HVDC con-              time delays. In this respect, the distinction between both, small-
+verter stations has significantly increased the stable operation        and large-disturbance must be considered for long-term voltage
+limits of HVDC links in weak systems compared to LCC based              stability assessment.
+HVDC links.                                                                While the most common form of voltage instability is the
+   Long-Term Voltage Stability: Long-term voltage stability in-         progressive drop of bus voltages, the risk of overvoltage insta-
+volves slower acting equipment such as tap-changing trans-              bility also exists and has been experienced in a few cases [30],
+formers, thermostatically controlled loads, and generator current       [31]. It is caused by a capacitive behavior of the network (e.g.,
+limiters. It usually occurs in the form of a progressive reduction      EHV/HV transmission lines operating below surge impedance
+of voltages at some network buses. The maximum power trans-             loading, shunt capacitors and filter banks from HVDC stations),
+fer and voltage support are further limited when some of the            as well as by under-excitation limiters preventing generators
+generators hit their field and/or armature current time-overload        and/or synchronous compensators from absorbing the excess
+capability limits.                                                      reactive power. In this case, the instability is associated with the
+   The study period of interest may extend to several minutes,          inability of the combined generation and transmission system to
+and long-term simulations are required for analysis of system           operate below a minimum load consumption level.
+dynamic performance.                                                       3) Frequency Stability: Figure 3 depicts the three distinct pe-
+   This type of stability is usually not determined by an initi-        riods during an event that causes decline in frequency, frequency,
+ating fault, but by the resulting outage of transmission and/or         in a system dominated by synchronous generators, and the
+generation equipment after fault clearing.                              related controls: (i) the initial inertial response of synchronous
+   Long-term instability is usually due to loss of long-term            generators, (ii) the primary frequency response of generators and
+equilibrium, when load dynamics attempt to restore power con-           load damping, and (iii) automatic generation controls bringing
+sumption beyond the maximum power transfer limit. Instability           the frequency back to its nominal value.
+may also result when a remedial action restores a stable post-             CIGs do not inherently provide inertial response. Further-
+disturbance equilibrium, but too late, so that attraction to the        more, since CIGs are typically associated with renewable re-
+equilibrium does not take place.                                        sources, there are considerable economic consequences asso-
+   Alternatively, the disturbance leading to instability could also     ciated with the “spilling” of the incident resource in order
+be a sustained load buildup (e.g., morning load increase).              to maintain a margin for reserve and thus provide primary-
+   Long-term voltage stability is usually assessed by estimating        frequency response. These economic factors aside, it has been
+a stability margin expressed in terms of load power increase            demonstrated that CIGs can contribute quite well and decisively
+from an operating point to the maximum power transfer (onset            to frequency response [13], [14], [33]–[40]. Thus, as CIGs pene-
+of instability). For this purpose, the direction of system stress has   tration increases, it is technically feasible for them to contribute
+HATZIARGYRIOU et al.: DEFINITION AND CLASSIFICATION OF POWER SYSTEM STABILITY – REVISITED & EXTENDED                                   3277
+
+
+
+decisively to controlling system frequency, particularly in the        particularly as it pertains to conventional synchronous
+case of battery-energy storage.                                        generation [44]–[48]. According to the IEEE working group
+   CIGs can provide primary frequency response faster and can          [47], subsynchronous oscillations are mainly classified into SSR
+have smaller droop settings (large response), since the limiting       and device-dependent subsynchronous oscillations (DDSSO).
+factor in many cases (e.g., solar PV and battery energy storage),      SSR involves an electric power system condition where the
+is the response time of electronics/electrical equipment and not       network exchanges significant energy with a turbine-generator
+mechanical systems (e.g., boilers and turbines) [14], [32].            at one or more of the natural sub-synchronous torsional modes
+   As the penetration of CIGs increases in power systems around        of oscillation of the combined turbine-generator mechanical
+the world, it is likely that the frequency response of power           shaft [44], [47]. The oscillations can be poorly damped,
+systems will tend towards the response of smaller systems, which       undamped, or even negatively damped and growing [44], thus
+places a greater emphasis on the need for, and tuning of the           threatening the mechanical integrity of the turbine-generator
+controls associated with primary-frequency response. It should         shaft. DDSSO arise due to the interaction of fast acting control
+be noted that in the case of wind turbine generators, a form of        devices, such as HVDC lines, static Var compensators (SVCs),
+inertial-based fast-frequency response is possible and provided        static synchronous compensators (STATCOM), and power
+by many vendors [13].                                                  system stabilizers (PSS) with the torsional mechanical modes
+   Due to the decreasing grid inertia resulting from the displace-     of nearby turbine-generators [44], [47]–[51]. It should be noted,
+ment of synchronous generators, frequency excursions become            however, that DDSSO are not always detrimental, in some cases
+faster and therefore the likelihood of instability occurring earlier   the interaction can be beneficial and in fact improve torsional
+is increasing. This puts more emphasis on the need to design           damping [52]. For this reason, in many cases devices such as
+appropriate fast acting controllers to arrest frequency drops as       SVCs may in fact be used as a means of providing a solution
+soon as detected. High penetration of CIGs may not always              for SSR by improving torsional damping.
+result in a notable reduction of system inertia if the synchronous        Electrical Resonance: In the case of power systems with
+generators remain connected but de-loaded. For example, the            conventional turbine-generators only, the issue related to SSR
+Western Wind and Solar Integration Study [41] recommends a             is one of torsional interactions and resonance. The IGE [45]
+2/3 de-commitment and 1/3 re-dispatch approach to balance a            (or self-excitation [53]) has never been observed in real power
+reduction in load, i.e., 2/3 to the reduction in load is balanced by   systems with conventional synchronous generation. However, it
+disconnecting synchronous generators and 1/3 of the reduction is       was predicted as early as 2003 that variable speed induction gen-
+balanced by de-loading synchronous generators. In this case the        erators used in doubly-fed induction generators (DFIG) would
+effect on frequency response could be positive as more spinning        be highly susceptible to IGE self-excitation type SSR [54]. This
+reserve becomes available while the drop in system inertia may         is due to the fact that a variable speed DFIG generator is an
+not be significant. The recent studies [42] and [43] have shown        induction generator directly connected to the grid, which makes
+that the frequency response of systems with CIGs is a complex          such an electrical resonance between the generator and series
+phenomenon which requires further investigation.                       compensation possible [53]. In this case, the self-excitation type
+   4) Resonance Stability: The resonance, in general, occurs           SSR occurs when the series capacitor forms a resonant circuit,
+when energy exchange takes place periodically in an oscillatory        at sub-synchronous frequencies, with the effective inductance
+manner. These oscillations grow in case of insufficient dissipa-       of the induction generator, and at these frequencies, the net
+tion of energy in the flow path and are manifested (in electrical      apparent resistance of the circuit is negative.
+power systems) in magnification of voltage/current/torque mag-            The net negative resistance occurs due to the inherent negative
+nitudes. When these magnitudes exceed specified thresholds, it         resistance of the induction generator rotor, as seen on the stator
+is said that a resonance instability has occurred. The term reso-      side, and much more so because of the action of the DFIG
+nance stability encompasses subsynchronous resonance (SSR),            controls governing the converter connected between the stator
+whether it be associated with an electromechanical resonance           and rotor circuits. Thus, if the total negative resistance resulting
+or an entirely electrical resonance. The term SSR, as defined in       from these sources exceeds the positive resistance of the circuit
+the original publications related to this phenomenon [44], can         at or near the resonant frequencies, self-excitation SSR occurs.
+manifest in two possible forms: (i) due to a resonance between         The resultant resonance primarily leads to large current and
+series compensation and the mechanical torsional frequencies of        voltage oscillations that can damage the electrical equipment
+the turbine-generator shaft, and (ii) due to a resonance between       both, within the generators and on the transmission system. It
+series compensation and the electrical characteristics of the          may also be possible that large perturbations in electrical torque,
+generator. The first of these occurs between the series compen-        could result in mechanical damage to the turbine-generator
+sated electrical network and the mechanical modes of torsional         assembly (e.g., gear box). This phenomenon was observed for
+oscillations on the turbine-generator shaft, while the second is       the first time in the field in the Electric Reliability Council of
+a purely electrical resonance and termed Induction Generator           Texas (ERCOT) in 2009 [49], [55]–[57]. Similar events, also
+Effect (IGE) [45], [46]. Hence, in Fig. 2 the resonance stability      including DFIGs and series compensation, have been observed
+has been split into these two categories.                              in the Xcel Energy network in Minnesota [58].
+   Torsional Resonance: The SSR due to torsional interactions             The phenomenon leading to the subsynchronous oscillations
+between the series compensated line(s) and the turbine-generator       in both incidents was termed subsynchronous control interaction
+mechanical shaft are well documented in the literature,                (SSCI) in the literature [55], [59], [60]because the dominant
+3278                                                                         IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 36, NO. 4, JULY 2021
+
+
+
+factor in producing negative damping at the electrical resonant       resonance of an inverter filter can also be triggered by the
+frequencies is the control action of the DFIG converter controls.     control of the inverter itself or by interactions with nearby con-
+This has been widely investigated and documented during the           trollers [76]. The mutual interaction between the control loops
+last ten years, [61]–[68], determining that the major cause of        of grid-connected converters may also lead to high frequency
+SSCI stability problems is the IGE [62]. The term SSCI should         oscillations [77], [78].
+not be misunderstood by thinking that the resonance is only              Due to the very fast controls of the power converter in CIGs,
+due to control interactions with the series capacitor. It should      interactions induced by the coupling between the converters
+be remembered that the underlying phenomenon is the purely            and the grid are also possible [79]. High and very high fre-
+electrical resonance between the series capacitor and the ef-         quency oscillations have been reported in the case of large-scale
+fective reactance of the direct connected induction generator         wind power plants connected to VSC-HVDC [80], [81] (i.e.,
+(i.e., self-excitation [45], [53]) which becomes unstable once        between 500 Hz to 2 kHz). In another paper [82], it is argued
+the apparent resistance in the circuit becomes largely negative       that synthetic inertia controllers that sought to replicate swing
+due to the additional effect of the converter controls. It has        equation inertial response, under high CIG penetration, may
+been shown that supplemental controllers added to the DFIG            trigger super-synchronous stability problems due to converter
+converter controls can help to mitigate and damp the resonant         control interactions. However, it is shown in [83] and [84] that
+oscillations [69].                                                    a properly tuned virtual synchronous machine controller is less
+   5) Converter-driven Stability: The dynamic behavior of CIG         likely to induce these types of fast oscillations, in part due to their
+is clearly different from conventional synchronous generators,        slower control response. These remain areas of active research.
+due to the predominant VSC interface with the grid [70]. As              Recently, some fast oscillation phenomena including sub-
+described in Section II, a typical CIG relies on control loops and    and super-synchronous interactions between STATCOM and
+algorithms with fast response times, such as the PLL and the          weak AC/DC grids have been detected in the China Southern
+inner-current control loops. In this regard, the wide timescale       Grid. The observed oscillations have frequencies of 2.5 Hz and
+related to the controls of CIGs can result in cross couplings         97.5 Hz [49], [85].
+with both the electromechanical dynamics of machines and                 Slow-Interaction Converter-Driven Stability: These types of
+the electromagnetic transients of the network, which may lead         instabilities involve system-wide instabilities driven by slow
+to unstable power system oscillations over a wide frequency           dynamic interactions of the control systems of power electronic-
+range [71]. Consequently, slow- and fast-interactions are dif-        based devices with slow-response components of the power
+ferentiated as shown in Fig. 2, based on the frequencies of the       system such as the electromechanical dynamics of synchronous
+observed phenomena. Instability phenomena showing relatively          generators and some generator controllers.
+low frequencies are classified as Slow-Interaction Converter-            This category of converter-driven instability can be similar
+driven Stability (typically, less than 10 Hz), while phenomena        to voltage stability, in the sense that maximum power transfer
+with relatively high frequencies are classified as Fast-Interaction   between the converter and the rest of the system, i.e., a weak
+Converter-driven Stability (typically, tens to hundreds of Hz, and    system, can be the root cause of instability. The two mechanisms
+possibly into kHz), as discussed in more detail next, providing       are different insofar as voltage instability is driven by loads,
+several examples of both types.                                       while converter-driven instability is associated with the power
+   Fast-Interaction Converter-Driven Stability: These types of        electronic converter controls.
+instabilities involve system-wide stability problems driven by            - Low frequency Oscillations
+fast dynamic interactions of the control systems of power                Unstable low-frequency oscillations in power systems with
+electronic-based systems, such as CIGs, HVDC, and FACTS               CIGs can appear due to a variety of forms of interaction between
+with fast-response components of the power system such as             the controllers of the converters and other system components.
+the transmission network, the stator dynamics of synchronous          The outer (power and voltage) control loops and the PLL of
+generators, or other power electronic-based devices. Instabilities    CIGs can, for instance, lead to unstable low frequency oscil-
+in power systems due to fast converter interactions may arise in      lations [73]. System strength at the connection point of CIGs
+a number of different ways. For instance, interactions of the         has a significant influence on the stability of low-frequency
+fast inner-current loops of CIG with passive system compo-            oscillations [86]–[90]. This has been observed in real events
+nents may cause high frequency oscillations, typically in the         in Xinjiang (China), where the interaction between direct-drive
+range of hundreds of hertz to several kilohertz [72], [73]. This      permanent-magnet generator (PMG) wind turbines and weak
+phenomenon has been referred to as harmonic instability in the        AC grids has resulted in the system experiencing sustained os-
+power electronics community. It is a general term used for a wide     cillations since 2014. The oscillation frequencies range between
+range of phenomena resulting in high frequency oscillations,          20 Hz and 40 Hz, depending on the system operating conditions
+including resonance and multi-resonance issues, which can be          [66], [91]. In power systems with low short circuit ratios (SCR),
+prevented and/or mitigated by active damping strategies [73].         i.e., weak grids with SCR less than 2 [92], [93], the oscillations
+   Several inverters in close proximity to each other may also        may become unstable and could lead to growing low-frequency
+generate interactions leading to multi-resonance peaks [74].          oscillations in the PMG and the local grid.
+They can also be caused by high-frequency switching of CIGs              Other factors affecting low-frequency oscillations in weak
+that may trigger parallel and series resonances associated with       grids include the online capacity of CIG and the control strate-
+LCL power filters or parasitic feeder capacitors [72], [75]. The      gies and parameters of the converters [86], [87]. Although a
+HATZIARGYRIOU et al.: DEFINITION AND CLASSIFICATION OF POWER SYSTEM STABILITY – REVISITED & EXTENDED                                              3279
+
+
+
+higher PLL bandwidth makes the system more stable when                that are likely to result with the contingency associated with
+the converter is in power control mode, there are practical           these devices.
+limitations related to the PLL gains and bandwidth, imposed
+by the low-pass filters used for eliminating noise and harmonics
+                                                                                        V. SUMMARY AND CONCLUSIONS
+from the measured signals [87].
+   Unstable low-frequency oscillations in VSC-HVDC systems               This paper revisits the classic power system stability defini-
+with weak grid connection have also been observed [89], [90].         tion and extends the classifications of the basic stability terms
+In this case, system stability is mainly affected by the tuning of    detailed in [3], in order to cover the effects of the increasing
+the outer loop parameters and the response time of the PLL [90],      penetration of fast-acting, CIGs, loads, and transmission devices
+particularly at low SCR [89].                                         in modern power systems. This extension was needed in order to
+    - Weak System Stability                                           incorporate new stability problems arising from CIGs’ charac-
+   The ability of the CIG PLL to synchronize with the grid in         teristics, which differ from those of conventional synchronous
+the case of nearby faults can be extremely challenging in weak        machines. Factors driving these new problems include potential
+networks [94], [95]. This phenomenon has been shown to be             decrease in system frequency response, notable reduction in
+related to the PLL effectively introducing a negative admittance      total system inertia, and reduced contribution to short circuit
+in parallel with the system input admittance [95]. When the           currents. The formal definition of power system stability in [1]
+PLL attempts to quickly track large changes in the angle during       is shown to apply to the new conditions introduced by CIGs
+transients in weak networks, this effective admittance may lead       while conforming to definitions from system theory. An ex-
+to a high-gain PLL providing an erroneous value of angle to           panded classification is proposed in order to cover the effects of
+the inner current controller. Thus, the resulting current being in-   fast-response power electronic devices down to electromagnetic
+jected by the CIG may be at the wrong phase, which could result       transients. The basic categories of “rotor angle”, “voltage” and
+in further voltage magnitude and angle degradation, thus leading      “frequency” stability are described focusing on the presence
+to instability [95]. A variety of potential solutions may include     of CIGs. Next to these classic categories, two new stability
+tuning the PLL and inner-current control loops to lower their         classes are introduced, namely “Converter-driven stability” and
+gains, considering other emerging control strategies, introducing     “Resonance stability”, also motivated by the increased presence
+other supplemental controls, or adding equipment to improve           of CIGs in modern power systems. It should be noted that the
+system strength (e.g., installation of synchronous condensers).       classification presented in this paper (as developed and detailed
+    - Stability Issues related to Power Transfer Limits               in [3]), is based on the intrinsic system dynamics (time constants
+   As detailed in [3], power transfer limits imposed on CIGs con-     associated with actual physical phenomena) and not on the
+nected to weak networks may also result in stability problems.        scenario or disturbance initiating the instability.
+This can be caused by the inability of the converter to adjust its
+phase to export the generated power or when the inverter hits its                                        REFERENCES
+current limit [97], [98].
+                                                                       [1] P. Kunduret al., “Definition and classification of power system stability,”
+                                                                           IEEE Trans. Power Syst., vol. 19, no. 3, pp. 1387–1401, May 2004.
+                                                                       [2] P. Kundur, Power System Stability and Control. New York, NY, USA:
+                                                                           McGraw-Hill, 1994.
+C. Analysis Tools and Contingency Selection                            [3] Stability definitions and characterization of dynamic behavior in systems
+                                                                           with high penetration of power electronic interfaced technologies, IEEE
+   In order to study the various stability phenomena and concerns          Power and Energy Society, Tech. Rep. PES-TR77, May 2020. [Online].
+addressed in Section IV-B, power system analysts and modelers              Available:       https://resourcecenter.ieee-pes.org/technical-publications/
+                                                                           technical-reports/PES_TP_TR77_PSDP_stability_051320.html
+have suitably adapted existing tools and models to study various       [4] “Contribution to bulk system control and stability by distributed
+phenomena and their associated timescales. In order to study the           energy resources connected at distribution network,” IEEE Power and
+impacts of CIGs on electromechanical phenomena, excellent                  Energy Society, Tech. Rep. PES-TR22, Jan. 2017. [Online]. Available:
+                                                                           https://resourcecenter.ieee-pes.org/technical-publications/technical-
+models for study of the impact of CIGs in positive-sequence                reports/PESTRPDFMRH0022.html
+time-domain simulation software packages have been developed           [5] Microgrid Stability, Definitions, Analysis, and Modeling, IEEE Power and
+and introduced in commercial transient stability software pack-            Energy Society, Tech. Rep. PES-TR66, Jun. 2018. [Online]. Available:
+                                                                           https://resourcecenter.ieee-pes.org/technical-publications/technical-
+ages. These models have also been incorporated in commercial               reports/PES_TR0066_062018.html
+small-signal stability analysis tools. For disturbances in which       [6] A. Semlyen, “Analysis of disturbance propagation in power systems
+the faster timescale response and phenomena are of interest,               based on a homogenous dynamic model,” IEEE Trans. Power App. Syst.,
+                                                                           vol. PAS-93, no. 2, pp. 676–684, Mar. 1974.
+the technical community has developed co-simulation tools              [7] R. L. Cresap and J. F. Hauer, “Emergence of a new swing mode in the
+and techniques which incorporate electromagnetic and elec-                 western power system,” IEEE Trans. Power App. Syst., vol. 100, no. 4,
+tromechanical transient analysis with detailed representation of           pp. 2037–2045, Apr. 1981.
+                                                                       [8] J. S. Thorp, C. E. Seyler, and A. G. Phadke, “Electromechanical wave
+the fast power electronic components and devices. The vari-                propagation in large electric power systems,” IEEE Trans. Circuits Syst. I,
+ous CIGs, storage devices, and power electronics components                Fundam. Theory Appl., vol. 45, no. 6, pp. 614–622, Jun. 1998.
+also need to be appropriately incorporated in the overall study        [9] T. Li, G. Ledwich, Y. Mishra, J. Chow, and A. Vahidnia, “Wave aspect
+                                                                           of power system transient stability—Part I: Finite approximation,” IEEE
+as critical elements while performing contingency selection.               Trans. Power Syst., vol. 32, no. 4, pp. 2493–2500, Jul. 2017.
+Furthermore, based on the timescale considered, appropriate           [10] S. N. Vukosavic and A. M. Stankovic, “Electronic power waves in networks
+analysis tools need to be utilized to examine the phenomena                of inverters,” in Proc. North Amer. Power Symp., 2018, pp. 1–6.
+3280                                                                                           IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 36, NO. 4, JULY 2021
+
+
+
+[11] A. Yazdani and R. Iravani, Voltage-Sourced Converters in Power Systems.           [34] M. Kayikçi and J. V. Milanović, “Dynamic contribution of DFIG-based
+     Hoboken, NJ, USA: Wiley, 2010.                                                         wind plants to system frequency disturbances,” IEEE Trans. Power Syst.,
+[12] R. Teodorescu, M. Liserre, and P. Rodriguez, Grid Converters For Photo-                vol. 24, no. 2, pp. 859–867, May 2009.
+     voltaic and Wind Power Systems. Hoboken, NJ, USA: Wiley, 2011.                    [35] G. Lalor, A. Mullane, and M. O’Malley, “Frequency control and wind tur-
+[13] N. Miller, D. Lew, and R. Piwko, “Technology capabilities for                          bine technologies,” IEEE Trans. Power Syst., vol. 20, no. 4, pp. 1905–1913,
+     fast frequency response,” GE International Inc. Rep., Mar. 2017.                       Nov. 2005.
+     [Online]. Available: https://www.aemo.com.au/-/media/Files/Electricity/           [36] J. Ekanayake and N. Jenkins, “Comparison of the response of doubly fed
+     NEM/Security_and_Reliability/Reports/2017/2017-03-10-GE-FFR-                           and fixed-speed induction generator wind turbines to changes in network
+     Advisory-Report-Final---2017-3-9.pdf                                                   frequency,” IEEE Trans. Energy Convers., vol. 19, no. 4, pp. 800–802,
+[14] P. Pourbeik, S. Soni, A. Gaikwad, and V. Chadliev, “Providing primary                  Dec. 2004.
+     frequency response from photovoltaic power plants,” in Proc. CIGRE                [37] A. Mullane and M. O’Malley, “The inertial response of induction-
+     Symp. 2017, Dublin, Ireland, 2017, pp. 1–10.                                           machine-based wind turbines,” IEEE Trans. Power Syst., vol. 20, no. 3,
+[15] “Impact of inverter based generation on bulk power system                              pp. 1496–1503, Aug. 2005.
+     dynamics and short-circuit performance”, IEEE Power and Energy                    [38] O. Anaya-Lara, F. M. Hughes, N. Jenkins, and G. Strbac, “Contribution of
+     Society, Tech. Rep. PES -TR68, Jul. 2018. [Online]. Available:                         DFIG-based wind farms to power system short-term frequency regulation,”
+     https://resourcecenter.ieee-pes.org/technical-publications/technical-                  IEE Proc. - Gener. Transmiss., Distrib., vol. 153, no. 2, pp. 164–170,
+     reports/PES_TR_7-18_0068.html                                                          Mar. 2006.
+[16] R. Goebel, R. G. Sanfelice, and A. R. Teel, Hybrid Dynamical Systems.             [39] J. Morren, S. W. H. de Haan, W. L. Kling, and J. A. Ferreira, “Wind turbines
+     Princeton, NJ, USA: Princeton Univ. Press, 2012.                                       emulating inertia and supporting primary frequency control,” IEEE Trans.
+[17] I. Hiskens, “Trajectory deadlock in power system models,” in Proc. IEEE                Power Syst., vol. 21, no. 1, pp. 433–434, Feb. 2006.
+     Int. Symp. Circuits Syst., Rio de Janeiro, Brazil, May 2011, pp. 2721–2724.       [40] J. Morren, J. Pierik, and S. W. H. de Haan, “Inertial response of variable
+[18] V. Donde and I. A. Hiskens, “Analysis of tap-induced oscillations observed             speed wind turbines,” Electr. Power Syst. Res., vol. 76, no. 11, pp. 980–987,
+     in an electrical distribution system,” IEEE Trans. Power Syst., vol. 22, no. 4,        Jul. 2006.
+     pp. 1881–1887, Nov. 2007.                                                         [41] N. W. Miller, M. Shao, S. Venkataraman, C. Loutan, and M. Rothleder,
+[19] N. Mithulananthan, C. A. Canizares, J. Reeve, and G. J. Rogers, “Com-                  “Frequency response of california and WECC under high wind and solar
+     parison of PSS, SVC, and STATCOM controllers for damping power                         conditions,” in Proc. IEEE Power Energy Soc. Gen. Meeting, San Diego,
+     system oscillations,” IEEE Trans. Power Syst., vol. 18, no. 2, pp. 786–792,            CA, USA, 2012, pp. 1–8.
+     May 2003.                                                                         [42] A. Adrees, J. V. Milanović, and P. Mancarella, “Effect of inertia hetero-
+[20] P. Tielens and D. Van Hertem, “The relevance of inertia in power systems,”             geneity on frequency dynamics of low-inertia power systems,” IET Gener.
+     Renew. Sustain. Energy Rev., vol. 55, pp. 999–1009, Mar. 2016.                         Transmiss., Distrib., vol. 13, no. 14, pp. 2951–2958, Jul. 2019.
+[21] D. Gautam and V. Vittal, “Impact of DFIG based wind turbine                       [43] A. Adrees and J. Milanović, “Effect of load models on angular and
+     generators on transient and small signal stability of power sys-                       frequency stability of low inertia power networks,” IET Gener. Transmiss.,
+     tems,” IEEE Trans. Power Syst., vol. 24, no. 3, pp. 1426–1434, Aug.                    Distrib., vol. 13, no. 9, pp. 1520–1526, Jun. 2019.
+     2009.                                                                             [44] IEEE subsynchronous resonance working group of the system dy-
+[22] G. Tsourakis, B. M. Nomikos, and C. D. Vournas, “Effect of wind parks                  namic performance subcommitte power system engineering committe,
+     with doubly fed asynchronous generators on small-signal stability,” Electr.            “Terms, definitions and symbols for subsynchronous oscillations,” IEEE
+     Power Syst. Res., vol. 79, no. 1, pp. 190–200, Jan. 2009.                              Trans. Power Appar. Syst., vol. PAS-104, no. 6, pp. 1326–1334, Jun.
+[23] S. Vukosavic, Grid-Side Converter Design and Control. Belgrade, Serbia:                1985.
+     Springer, 2018.                                                                   [45] P. M. Anderson and R. G. Farmer, Ser. Compensation Power System.
+[24] M. J. Gibbard, P. Pourbeik, and D. J. Vowles, Small-Signal Stability,                  Encinitas, CA, USA: PBLSH, 1996.
+     Control and Dynamic Performance of Power Systems Adelaide, Australia:             [46] P. M. Anderson, B. L. Agrawal, and J. E. Van Ness, Subsynchronous
+     Univ. Adelaide Press, 2015. [Online]. Available: https://www.adelaide.                 Resonance in Power Systems. New York, NY, USA: Wiley, 1990.
+     edu.au/press/titles/small-signal                                                  [47] IEEE Subsynchronous resonance working group, “Reader’s guide to
+[25] W. Du, J. Bi, and H. Wang, “Small-signal angular stability of power system             subsynchronous resonance,” IEEE Trans. Power Syst., vol. 7, no. 1,
+     as affected by grid-connected variable speed wind generators- A survey of              pp. 150–157, Feb. 1992.
+     recent representative works,” CSEE J. Power Energy Syst., vol. 3, no. 3,          [48] P. Pourbeik, D. G. Ramey, N. Abi-Samra, D. Brooks, and A. Gaikwad,
+     pp. 223–231, Sep. 2017.                                                                “Vulnerability of large steam turbine generators to torsional interactions
+[26] S. S. Eftekharnejad, V. Vittal, G. T. Heydt, B. Keel, and J. Loehr, “Small             during electrical grid disturbances,” IEEE Trans. Power Syst., vol. 22, no. 3,
+     signal stability assessment of power systems with increased penetration                pp. 1250–1258, Aug. 2007.
+     of photovoltaic generation: A case study,” IEEE Trans. Sustain. Energy,           [49] J. Shair, X. Xie, L. Wang, W. Liu, J. He, and H. Liu, “Overview of emerging
+     vol. 4, no. 4, pp. 960–967, Oct. 2013.                                                 subsynchronous oscillations in practical wind power systems,” Renew.
+[27] S. De Rijcke, H. Ergun, D. Van HErtem, and J. Driesen, “Grid impact of                 Sustain. Energy Rev., vol. 99, pp. 159–168, Jan. 2019.
+     voltage control and reactive power support by wind turbines equipped with         [50] J. V. Milanovic and A. Adrees, “Identifying generators at risk of SSR in
+     direct-drive synchronous machines,” IEEE Trans. Sustain. Energy, vol. 3,               meshed compensated AC/DC power networks,” IEEE Trans. Power Syst.,
+     no. 4, pp. 890–898, Oct. 2012.                                                         vol. 28, no. 4, pp. 4438–4447, Nov. 2013.
+[28] T. Van Cutsem and C. Vournas, Voltage Stability Electric Power System.            [51] A. Adrees and J. V. Milanovic, “Methodology for evaluation of risk
+     Norwell, MA: Kluwer, 1998.                                                             of subsynchronous resonance in meshed compensated networks,” IEEE
+[29] D. H. Popović, I. A. Hiskens, and D. J. Hill, “Stability analysis of induction        Trans. Power Syst., vol. 29, no. 2, pp. 815–823, Mar. 2014.
+     motor networks,” Int. J. Electric Power Energy Syst., vol. 20, no. 7,             [52] P. Pourbeik, A. Boström, and B. Ray, “Modeling and application studies
+     pp. 475–487, 1998.                                                                     for a modern static VAr system installation,” IEEE Trans. Power Del.,
+[30] T. Van Cutsem and R. Mailhot, “Validation of a fast voltage stability                  vol. 21, no. 1, pp. 368–377, Jan. 2006.
+     analysis method on the hydro-Quebec system,” IEEE Trans. Power Syst.,             [53] C. F. Wagner, “Self-excitation of induction motors with series capacitors,”
+     vol. 17, no. 2, pp. 282–292, Feb. 1997.                                                Trans. Am. Inst. Electr. Eng., vol. 60, no. 12, pp. 1241–1247, Dec. 1941.
+[31] C. Vournas and N. Tagkoulis, “Investigation of synchronous generator              [54] P. Pourbeik, R. J. Koessler, D. L. Dickmander, and W. Wong, “Integration
+     underexcited operation in isolated systems,” in Proc. 13th Int. Conf. Elect.           of large wind farms into utility grids (part 2 - performance issues),” in
+     Mach., Alexandroupoli, Greece, 2018, pp. 270–276.                                      Proc. IEEE Power Eng. Soc. Gen. Meeting, Toronto, Onttario Canada,
+[32] “Dynamic models for turbine-governors in power system stud-                            2003, pp. 1–6.
+     ies,” IEEE Power and Energy Society, Tech. Rep. PES -TR1,                         [55] A. E. Leon and J. A. Solsona, “Sub-synchronous interaction damping
+     Jan. 2013. [Online]. Available: https://resourcecenter.ieee-pes.org/                   control for DFIG wind turbines,” IEEE Trans. Power Syst., vol. 30, no. 1,
+     technical-publications/technical-reports/PESTR1.html                                   pp. 419–428, Jan. 2015.
+[33] P. Pourbeik and J. K. Petter, “Modeling and validation of battery energy          [56] J. Adams, C. Carter, and S. H. Huang, “ERCOT experience with Sub-
+     storage systems using simple generic models for power system stability                 synchronous control interaction and proposed remediation,” in Proc. PES
+     studies,” Cigre Sci. Eng., vol. 9, pp. 63–72, Oct. 2017.                               T&D, Orlando, FL, USA, 2012, pp. 1–5.
+HATZIARGYRIOU et al.: DEFINITION AND CLASSIFICATION OF POWER SYSTEM STABILITY – REVISITED & EXTENDED                                                              3281
+
+
+
+[57] Y. Cheng, S. F. Huang, J. Rose, V. A. Pappu, and J. Conto, “ERCOT sub-          [78] E. Ebrahimzadeh, F. Blaabjerg, X. Wang, and C. L. Bak, “Modeling and
+     synchronous resonance topology and frequency scan tool development,”                 identification of harmonic instability problems in wind farms,” in Proc.
+     in Proc. IEEE Power Energy Soc. Gen. Meeting, Boston, MA, USA, 2016,                 IEEE Energy Convers. Congr. Expo., Milwaukee, WI, USA, 2016, pp. 1–6.
+     pp. 1–5.                                                                        [79] F. Milano, F. Dörfler, G. Hug, D. J. Hill, and G. Verbic, “Foundations
+[58] K. Narendra et al., “New microprocessor based relay to monitor and protect           and challenges of low-inertia systems,” in Proc. 20th Power Syst. Comput.
+     power systems against sub-harmonics,” in Proc. IEEE Elect. Power Energy              Conf., Dublin, Ireland, 2018, pp. 1–25.
+     Conf., Winnipeg, MB, Canada, 2011, pp. 438–443.                                 [80] L. P. Kunjumuhammed, B. C. Pal, C. Oates, and K. J. Dyke, “Electrical
+[59] T. Ackermann and R. Kuwahata, “Lessons learned from international wind               oscillations in wind farm systems: Analysis and insight based on de-
+     integration studies,” AEMO, Tech Rep. AEMO Wind Integration WP4(A),                  tailed modeling,” IEEE Trans. Sustain. Energy, vol. 7, no. 1, pp. 51–62,
+     Nov. 2011.                                                                           Jan. 2016.
+[60] V. B. Virulkar and G. V. Gotmare, “Sub-synchronous resonance in series          [81] L. P. Kunjumuhammed, B. C. Pal, R. Gupta, and K. J. Dyke, “Stability
+     compensated wind farm: A review,” Renew. Sustain. Energy Rev., vol. 55,              analysis of a PMSG-based large offshore wind farm connected to a VSC-
+     pp. 1010–1029, Mar. 2016.                                                            HVDC,” IEEE Trans. Energy Convers., vol. 32, no. 3, pp. 1166–1176,
+[61] A. Ostadi, A. Yazdani, and R. K. Varma, “Modeling and stability anal-                Sep. 2017.
+     ysis of a DFIG-based wind-power generator interfaced with a series-             [82] M. Yuet al., “Use of an inertia-less virtual synchronous machine within
+     compensated line,” IEEE Trans. Power Del., vol. 24, no. 3, pp. 1504–1514,            future power networks with high penetrations of converters,” in Proc.
+     Jul. 2009.                                                                           Power Syst. Comput. Conf., Genoa, Italy, 2016, pp. 1–7.
+[62] L. Fan, R. Kavasseri, Z. L. Miao, and C. Zhu, “Modeling of DFIG-based           [83] A. J. Roscoeet al., “A VSM (virtual synchronous machine) convertor con-
+     wind farms for SSR analysis,” IEEE Trans. Power Del., vol. 25, no. 4,                trol model suitable for RMS studies for resolving system operator/owner
+     pp. 2073–2082, Oct. 2010.                                                            challenges,” in Proc. 15th Wind Integration Workshop, Vienna, Austria,
+[63] L. Fan and Z. Miao, “Nyquist-stability-criterion-based SSR explanation               2016, pp. 1–8.
+     for type-3 wind generators,” IEEE Trans. Energy Convers., vol. 27, no. 3,       [84] R. Ierna et al., “Effects of VSM convertor control on penetration limits of
+     pp. 807–809, Sep. 2012.                                                              non-synchronous generation in the GB power system,” in Proc. 15th Wind
+[64] Z. Miao, “Impedance-model-based SSR analysis for type 3 wind generator               Integration Workshop, Vienna, Austria, 2016, pp. 1–8.
+     and series-compensated network,” IEEE Trans. Energy Convers., vol. 27,          [85] D. Shu, X. Xie, H. Rao, X. Gao, Q. Jiang, and Y. Huang, “Sub- and
+     no. 4, pp. 984–991, Dec. 2012.                                                       super-synchronous interactions between STATCOMs and weak AC/DC
+[65] D. H. R. Suriyaarachchi, U. D. Annakkage, C. Karawita, and D. A.                     transmissions with series compensations,” IEEE Trans. Power Electron,
+     Jacobson, “A procedure to study sub-synchronous interactions in wind                 vol. 33, no. 9, pp. 7424–7437, Sep. 2018.
+     integrated power systems,” IEEE Trans. Power Syst., vol. 28, no. 1,             [86] L. Fan and Z. Miao, “Wind in weak grids : 4 hz or 30 hz oscillations?,”
+     pp. 377–384, Feb. 2013.                                                              IEEE Trans. Power Syst., vol. 33, no. 5, pp. 5803–5804, Sep. 2018.
+[66] H. Liu, X. Xie, C. Zhang, Y. Li, H. Liu, and Y. Hu, “Quantitative SSR           [87] L. Fan, “Modeling type-4 wind in weak grids,” IEEE Trans. Sustain.
+     analysis of series-compensated DFIG-based wind farms using aggregated                Energy, vol. 10, no. 2, pp. 853–863, Apr. 2019.
+     RLC circuit model,” IEEE Trans. Power Syst., vol. 32, no. 1, pp. 474–483,       [88] Y. Li, L. Fan, and Z. Miao, “Stability control for wind in weak grids,”
+     Jan. 2017.                                                                           IEEE Trans. Sustain. Energy, vol. 10, no. 4, pp. 2094–2103, Oct. 2019.
+[67] X. Xie, X. Zhang, H. Liu, H. Liu, Y. Li, and C. Zhang, “Characteristic          [89] J. Z. Zhou, H. Ding, S. Fan, Y. Zhang, and A. M. Gole, “Impact of short
+     analysis of subsynchronous resonance in practical wind farms connected to            circuit ratio and phase locked loop parameters on the small signal behavior
+     series-compensated transmissions,” IEEE Trans. Energy Convers., vol. 32,             of a VSC HVDC converter,” IEEE Trans. Power Del., vol. 29, no. 5,
+     no. 3, pp. 1117–1126, Sep. 2017.                                                     pp. 2287–2296, Oct. 2014.
+[68] Y. Cheng, M. Sahni, D. Muthumuni, and B. Badrzadeh, “Reactance scan             [90] L. Papangelis, M.-S. Debry, T. Prevost, and T. Van Cutsem, “Stability of
+     crossover-based approach for investigating SSCI concerns for DFIG-based              a voltage source converter subject to decrease of short-circuit capacity:
+     wind turbines,” IEEE Trans. Power Del., vol. 28, no. 2, pp. 742–751,                 A case study,” in Proc. 20th Power Syst. Comput. Conf., Dublin, Ireland,
+     Apr. 2013.                                                                           2018, pp. 1–7.
+[69] E. V. Larsen, “Wind generators and series-compensated AC transmission           [91] H. Liu et al., “Subsynchronous interaction between direct-drive PMSG
+     lines,” in Proc. IEEE Power Energy Soc. Gen. Meeting, San Diego, CA,                 based wind farms and weak AC networks,” IEEE Trans. Power Syst.,
+     USA, 2012, pp. 1–4.                                                                  vol. 32, no. 6, pp. 4708–4720, Nov. 2017.
+[70] B. Benjamin, B. Johnson, P. Denholm, and B. Hodge, “Achieving a 100%            [92] M. A. Laughton and D. J. Warne, Electrical Engineer’s Reference Book,
+     renewable grid: Operating electric power systems with extremely high                 16th ed., London, UK: Newnes, 2003.
+     levels of variable renewable energy,” IEEE Power Energy Mag., vol. 15,          [93] D. Wu, G. Li, M. Javadi, A. M. Malyscheff, M. Hong, and J. N. Jiang,
+     no. 2, pp. 61–73, Mar./Apr. 2017.                                                    “Assessing impact of renewable energy integration on system strength
+[71] X. Wang and F. Blaabjerg, “Harmonic stability in power electronic based              using site-dependent short circuit ratio,” IEEE Trans. Sustain. Energy,
+     power systems: Concept, modeling, and analysis,” IEEE Trans. Smart                   vol. 9, no. 3, pp. 1072–1080, Oct. 2018.
+     Grid, vol. 10, no. 3, pp. 2858–2870, May 2019.                                  [94] North American Electric Reliability Corporation (NERC). “Integrating in-
+[72] X. Wang, F. Blaabjerg, and W. Wu, “Modeling and analysis of harmonic                 verter - based resources into low short circuit strength systems: Reliability
+     stability in an ac power-electronic-based power system,” IEEE Trans.                 guideline,” Rel. Guideline, Dec. 2017.
+     Power Electron., vol. 29, no. 12, pp. 6421–6432, Dec. 2014.                     [95] D. Ramasubramanian, W. Wang, P. Pourbeik, E. Farantatos, S. Soni, and
+[73] E. Ebrahimzadeh, F. Blaabjerg, X. Wang, and C. L. Bak, “Harmonic                     V. Chadliev, “Positive sequence voltage source converter mathematical
+     stability and resonance analysis in large PMSG-based wind power plants,”             model for use in low short circuit systems,” IET Gener. Transmiss. Distrib.,
+     IEEE Trans. Sustain. Energy, vol. 9, no. 1, pp. 12–23, Jan. 2018.                    vol. 14, no. 1, pp. 87–97, Jan. 2020.
+[74] J. He, Y. W. Li, D. Bosnjak, and B. Harris, “Investigation and active           [96] M. Cespedes and J. Sun, “Impedance modeling and analysis of grid-
+     damping of multiple resonances in a parallel-inverter-based microgrid,”              connected voltage-source converters,” IEEE Trans. Power Electron,
+     IEEE Trans. Power Electron., vol. 28, no. 1, pp. 234–246, Jan. 2013.                 vol. 29, no. 3, pp. 1254–1261, Mar. 2014.
+[75] X. Wang, F. Blaabjerg, M. Liserre, Z. Chen, J. He, and Y. Li, “An active        [97] I. Erlich, F. Shewarega, S. Engelhardt, J. Kretchmann, J. Fortmann, and
+     damper for stabilizing power-electronic-based ac systems,” IEEE Trans.               F. Koch, “Effect of wind turbine output current during faults on grid voltage
+     Power Electron., vol. 29, no. 7, pp. 3318–3329, Jul. 2014.                           and the transient stability of wind parks,” in Proc. IEEE Power Energy Soc.
+[76] M. Liserre, F. Blaabjerg, and S. Hansen, “Design and control of an LCL               Gen. Meeting, Calgary, AB, Canada, 2009, pp. 1–8.
+     -filter-based three-phase active rectifier,” IEEE Trans. Ind. Appl., vol. 41,   [98] T. Souxes and C. Vournas, “System stability issues involving distributed
+     no. 5, pp. 1281–1291, Sep.-Oct. 2005.                                                sources under adverse network conditions,” in Proc. Bulk Power Syst. Dyn.
+[77] C. Yoon, H. Bai, R. N. Beres, X. Wang, C. L. Bak, and F. Blaabjerg,                  Control–X, Porto, Portugal, Sep. 2017, pp. 1–9.
+     “Harmonic stability assessment for multiparalleled, grid-connected invert-
+     ers,” IEEE Trans. Sustain. Energy, vol. 7, no. 4, pp. 1388–1397, Oct. 2016.
+

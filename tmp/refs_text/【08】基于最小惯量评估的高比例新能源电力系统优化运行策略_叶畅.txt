@@ -1,0 +1,1092 @@
+第 47 卷 第 2 期                                                  电 网 技 术                                                      Vol. 47 No. 2
+ 2023 年 2 月                                                Power System Technology                                            Feb. 2023
+文章编号：1000-3673（2023）02-0502-08                          中图分类号：TM 721              文献标志码：A                 学科代码：470·40
+
+
+
+                         基于最小惯量评估的高比例新能源
+                           电力系统优化运行策略
+                 叶畅 1，柳丹 1，杨欣宜 2，刘子文 2，冀肖彤 3，曹侃 1，王伟 3
+                       （1．国网湖北省电力有限公司电力科学研究院，湖北省 武汉市 430077；
+                                    2．河海大学能源与电气学院，江苏省 南京市 211100；
+                                   3．国网湖北省电力有限公司，湖北省 武汉市 430077）
+
+
+                Optimal Operation Strategy of High Proportion New Energy Power System
+                                Based on Minimum Inertia Evaluation
+                 YE Chang1, LIU Dan1, YANG Xinyi2, LIU Ziwen2, JI Xiaotong3, CAO Kan1, WANG Wei3
+                      (1. State Grid Hubei Electric Power Research Institute, Wuhan 430077, Hubei Province, China;
+               2. College of Energy and Electrical Engineering, Hohai University, Nanjing 211100, Jiangsu Province, China;
+                           3. State Grid Hubei Electric Power Co., Ltd., Wuhan 430077, Hubei Province, China)
+
+
+1
+    ABSTRACT: The integration of high proportional renewable              KEY WORDS: high proportion of new energy power system;
+power generation has brought great challenges to the power                virtual inertia; minimum inertia evaluation; frequency stability
+system frequency stability and put forward a new requirement              constraint; optimal operation
+for the power system safe and economical operation. Most of
+                                                                          摘要：高比例新能源接入给电力系统频率稳定带来了严峻挑
+the existing studies use the integration of frequency stability
+                                                                          战，同时也给电力系统的安全经济运行提出了新要求。现有
+constraints to solve this problem. However, this treatment
+                                                                          研究大多采用内嵌频率稳定约束的方式来应对该问题，但该
+normally needs the linearization process or the complex
+                                                                          应对手段通常需要通过线性化处理或复杂的非线性优化手
+non-linear optimization to obtain the solution. Also, these
+                                                                          段进行求解，且通常仅从调度手段出发应对惯量不足问题。
+studies usually deal with the problem of insufficient inertia
+                                                                          从最小惯量评估的思路出发，提出了一种面向高比例新能源
+with scheduling. Inspired by the minimum inertia evaluation,
+                                                                          电力系统优化运行方法。该方法基于“预处理”–“最小惯
+this paper proposes an optimal operation for the power system
+                                                                          量评估”–“优化运行”三阶段运行架构，将内嵌频率稳定
+with a high proportion of renewable power generation. Based
+                                                                          约束的优化运行问题解耦为“最小惯量评估”和“优化运行”
+on a three-step operational framework of "pre-treatment"-"
+                                                                          2 个步骤。该方法通过加入最小惯量约束的方式保障系统的
+minimum inertia evaluation"-"optimal operation", the problem
+                                                                          频率稳定性，且可兼顾考虑调度手段和虚拟惯量补充手段对
+of power system optimal operation integrated with the
+                                                                          惯量不足场景的支撑作用。该方法思路清晰、易操作，优化
+frequency stability constraint is decoupled into two steps with
+                                                                          运行模型的线性程度高，具有一定工程应用前景。最后，通
+“minimum inertia evaluation” and “optimal operation”. In this
+                                                                          过仿真分析验证了该方法的有效性和优越性。
+proposed method, the frequency stability of the system is
+ensured by coupling the minimum power system inertia                      关键词：高比例新能源电力系统；虚拟惯量；最小惯量评估；
+constraint. In addition, the support of inertia by ways of                频率稳定约束；优化运行
+scheduling and virtual inertia improvement is also considered
+                                                                          DOI：10.13335/j.1000-3673.pst.2022.1050
+in this paper. The proposed method has the advantages of
+clear planning and easy implementation with a high degree of              0 引言
+linearization, having practical application prospects. Finally,
+the effectiveness and superiority of the method is verified by                 随着“碳达峰、碳中和”目标的持续推进，构
+simulation analysis.                                                      建新型电力系统已成为我国的重要能源战略之一。
+                                                                          2021 年 9 月 22 日，国务院发布《关于完整准确全
+        基金项目：国家电网有限公司总部科技项目(4000-202222070A                                                    [1]
+                                                                          面贯彻新发展理念做好碳达峰碳中和工作的意见》  ，
+-1-1-ZN)。
+        Project Supported by Science & Technology Project of State Grid
+                                                                          明确指出：2030 年，我国风光总装机目标达到 12
+Corporation of China (4000-202222070A -1-1-ZN).                           万亿 kW 以上，2060 年，我国非化石能源消费比重
+第 47 卷 第 2 期                             电   网   技   术                                503
+
+超 80%。可见，电力系统即将迎来高比例新能源时代。                       略的制定提供了新的解决思路。最小惯量评估通常
+    然而，由于新能源固有的间歇性、不确定性等                         用于衡量电力系统的抗扰能力，通过预想扰动下的
+不友好特征，高比例新能源接入会给电力系统的安                           频率变化率(rate of change of frequency，RoCoF)和
+全稳定运行带来严峻挑战。其中，高比例新能源电                           频率偏差约束得到评估结果后，即可获知满足系统
+力系统的频率稳定问题尤为突出。当前电力系统的                           频率稳定性指标的最小惯量需求。该方法不需要内
+调节资源以常规火电为主，然而在高比例新能源并                           嵌复杂的凸松弛与线性化过程，不需要大量的优化
+网的背景下，火电的装机份额不断被风电与光伏发                           计算资源，具有较好的工程化应用前景。
+                                   [2]
+电取代，系统惯量水平和抗扰能力持续下降 ，给                                   目前，国内外在输电网最小惯量评估领域的研
+                        [3]
+电力系统的频率稳定带来威胁 ，也给电力系统的                           究尚处于起步阶段。文献[9]在构建 RoCoF 约束时
+优化调度运行提出了新的要求。                                   考虑了静态负荷特性和动态频率空间分布特性，在
+   为此，学者们针对考虑频率稳定的电力系统优                          频率最低点约束中计及了多类型调频资源的系统
+化调度策略开展了大量研究。文献[4]针对系统频率                         频率响应模型进行最小惯量评估。文献[10]针对大
+的响应曲线采用直线近似的方法进行分析，建立考                           功率扰动下惯量响应与一次调频之间的相互作用
+虑风电功率不确定性与频率安全约束的机组组合                            进行了研究，以最低点频率为动态频率稳定约束建
+模型，以满足系统发生大功率扰动下的频率安全需                           立评估模型，估算了系统的最小一次调频容量和最
+要。文献[5]将风电并网系统的频率响应模型简化为                         小惯性时间常数。上述研究具有良好的借鉴意义，
+开环形式，基于最低点频率建立动态频率约束并进                           但总体而言，在现有最小惯量求取方法中，大多采
+行分段处理，有效提高了大规模风电渗透的电力系                           用离散化处理或基于线性化处理的方式来直接应
+统频率稳定性。文献[6]计及电力系统源−荷−储多主                        对复杂系统频率响应问题，当系统调度资源种类丰
+体动态频率响应特性，构建了系统机组组合模型，                           富、数量众多且采用的控制策略类型各异的情况
+在改善系统运行经济性的同时能够有效提高系统                            下，直接求得系统故障后的时域频率变化表达式将
+的频率安全水平。文献[7]考虑了各类型虚拟同步机                         变得尤为困难，其给传统的系统最小惯量求取方法
+(virtual synchronous generator，VSG)对微电网惯性        带来挑战。
+和备用的贡献，分别构建了计及基准状态运行约束                                   为此，本文提出了一种基于优化模型的高比例
+和预想故障冲击下频率稳定约束的优化调度模型。                           新能源电力系统的最小惯量评估方法，模型中详细
+文献[8]采用综合惯性(synthetic inertia，SI)控制来表            考虑了常规火电机组、风电、光伏、储能和系统负
+示风电机组和储能的频率响应模型，并将其纳入微                           荷的频率响应特性，通过将系统频率响应模型内嵌
+电网的优化调度模型中，实现了从微电网角度提供                           至优化问题中，并通过求解优化模型得到系统各时
+频率的主动支撑。                                         段的最小惯量需求。基于最小惯量评估结果，本文
+   以上文献在如何将频率稳定约束有效内嵌进                           综合考虑调度手段和虚拟惯量补充手段，进一步提
+电力系统优化调度模型中开展了有益的探索，研究                           出了面向高比例新能源电力系统的优化运行方法，
+结论能够为制定面向高比例新能源电力系统的优                            旨在保障系统频率稳定需求的前提下提升系统经
+化调度策略提供借鉴。但是，上述文献存在以下可                           济运行水平。
+完善之处：1）由于频率稳定相关约束通常具有强                                   本文首先分析了高比例新能源电力系统的最小
+非线性，容易导致模型求解困难，现有文献中通常                           惯量需求影响因素，建立了综合考虑各类调频资源的
+采用较为复杂的凸松弛技术、模型线性化技术或双                           频率响应模型；其次，建立系统的最小惯量评估模型，
+层嵌套求解方法来应对，理论推导过程较为复杂，                           求解得到各时段能够保障高比例新能源电力系统安
+模型求解依赖较高的技术性和大量计算资源，导致                           全稳定运行的最低惯量需求；进而，结合得到的系统
+以上方法在电力系统实际应用过程中面临一定阻                            最小惯量需求，建立考虑最小惯量约束的优化运行模
+碍。2）现有文献大多仅关注从调度手段出发解决                           型，提出了系统惯量不足情况下的优化运行策略。最
+频率约束问题，而增配储能、面向虚拟惯量提升的                           后，通过算例结果验证了本文方法的有效性。
+升级改造、甚至在未来惯量市场出现后，购置惯量
+                                                 1   基于最小惯量评估的高比例新能源电力
+等增加系统惯量的补充手段是否为更加经济的方
+                                                 系统运行策略架构
+式，在以上方法中尚未涉及相关讨论。
+   近年来，最小惯量评估给电力系统优化运行策                                  本文从调度和虚拟惯量补充 2 个手段出发，结
+504           叶畅等：基于最小惯量评估的高比例新能源电力系统优化运行策略          Vol. 47 No. 2
+
+合最小惯量评估方法，提出了基于最小惯量评估的        统的惯量水平得到改善。
+高比例新能源电力系统运行策略架构，示意图如附        2.2     影响电力系统惯量的关键因素分析
+录图 A1 所示。                     2.2.1   火电机组的影响
+      预处理阶段：该阶段主要用于获得影响系统最          火电机组是传统电力系统中最主要的惯量来
+小惯量评估的机组及储能运行情况，即系统各时段        源，其调节空间和响应速度都将会对系统惯量产生
+的基本频率调节能力。通过求解含储能的机组组合        影响。在碳中和背景下新能源接入的比例不断提
+模型，得到系统各调度资源的预调度结果，并将该        高，原本提供主要惯量支撑的火电机组逐步退出运
+结果输入到最小惯量评估阶段。                行，导致系统转动惯量水平大幅降低，呈现出显著
+      最小惯量评估阶段：该阶段主要用于评估系统    的低惯量特征。
+各时段的最小惯量需求。在预处理模型结果的基础        2.2.2   新能源机组的影响
+上，开展最小惯量评估研究。在最小惯量评估过程              在高渗透率新能源机组并网导致系统惯量短
+中，考虑系统频率变化率极值和暂态频率偏差极值        缺的背景下，VSG 技术应运而生，其模拟同步机的
+这 2 个重要的频率稳定指标来建立系统最小惯量评      机电暂态特性，具有同步机的惯量、阻尼和频率等
+估模型，以 1h 为评估周期并进行 24 次循环求解，   运行外特性[14]，从而主动参与电网的运行管理。通
+最后输出一天各时段能够保障高比例新能源电力         过电力电子电源的快速调频可以有效降低系统的
+系统安全稳定运行的最小惯量需求，并将结果送入        惯量需求，从而满足系统的频率偏差要求，提高系
+到下一阶段。                        统的稳定运行能力。
+      优化运行阶段：在该阶段中充分考虑上一阶段          风机的虚拟同步发电机惯量模拟主要靠风机
+得到的最小惯量需求来建立系统优化运行模型，综        叶轮转动惯量实现，得到的虚拟惯量可以参与系统
+合考虑调节机组运行状态和虚拟惯量提升手段，得        的一次调频。光伏虚拟同步机通常由光伏发电单元
+到面向电力系统频率稳定的最优优化运行策略。该        与储能装置联合组成，储能容量可以提供一定的惯
+模型以优化调度成本以及增配虚拟惯量成本为优         量支撑，减小同步惯量需求，从而增大系统的总惯
+化目标，考虑系统最小惯量约束、功率平衡约束、        量储备。
+备用约束、各类型调度资源运行约束等。通过求解        2.2.3   负荷特性的影响
+该模型，得到系统在惯量不足场景下的优化运行策略。            根据系统的负荷静态频率特性，当功率不平衡
+                              导致频率偏移时，负荷自身的惯性作用会阻碍频率
+2 高比例新能源电力系统最小惯量评估技术
+                              的变化，即负荷具有一定的频率调节效应。异步电
+2.1   电力系统最小惯量需求的概念           动机在负荷中的比重最大，它提供的转动惯量可以
+      电力系统惯性表现为对功率扰动引起频率偏     改善频率最低点。另外随着高比例新能源的发展，
+移的抵抗作用，是频率稳定的重要保障[11]，而惯量     静态负荷的电压特性在抑制频率扰动方面的作用
+是惯性的量化表示。本文在充分考虑新能源及储能        逐渐突出，具体体现在可以有效缓解频率变化率[15]。
+的惯量响应作用下，提出电力系统的最小惯量需求        因此负荷的惯性响应在提高频率稳定性、减小系统
+概念，即发生预想故障时能够保证系统频率稳定所        最低惯量需求方面发挥着重要作用。
+需的最小惯量水平。                           根据上述分析，考虑高比例新能源电力系统中
+      在大规模新能源并网的背景下，由于电力电子    火电机组、风电机组、光伏-储能以及系统负荷对
+并网装备对频率、电压变化较为敏感，外界扰动下        系统惯量的影响，建立高比例新能源电力系统的频
+易引发新能源机组连锁脱网、直流闭锁和外联络线        率响应模型如附录图 A2 所示。在考虑常规火电机
+开断等有功冲击事故，进而造成功率大幅缺额[12]，     组频率响应过程的基础上(RGi 表示火电机组 i 的调
+使系统频率性能恶化。为满足电网频率稳定的要         速器调差系数，TGi,1 和 TGi,2 分别表示火电机组的调
+求，系统需要具备一定的惯量支撑能力来抵御外来        速器时间常数和蒸汽箱时间常数)，还计及了风电机
+扰动风险。因此有必要对系统的最小惯量需求进行        组及光伏-储能装置的频率调节能力[16]：风电机组
+                [13]
+有效评估，并作为安全临界值      来衡量系统的惯量   一次调频由下垂控制和惯性响应控制效果叠加得
+充裕度。当实际惯量低于最低惯量需求时说明电网        到(RW 和 KV 分别是风电机组的一次调频调差系数
+惯量不足，需要根据惯量缺额来增开同步机或增大        及虚拟惯量常数，TW 为风电机组的惯性时间常数)，
+新能源机组和储能系统提供的虚拟惯量，使整个系        储能装置一次调频模拟同步发电机的频率响应过
+第 47 卷 第 2 期                                       电   网   技   术                                                       505
+
+程，采用比例环节和一阶惯性环节表示(RES 和 TES                                                            df t           f P
+                                                                         f RoCoFM                   N Loss           (4)
+是储能装置的等效调差系数和惯性时间常数)。系统                                                                 dt t  0        2H e
+频率变化情况还受到系统功率缺额的影响。                                                             | f RoCoFM | f RoCoFmax                (5)
+2.3     电力系统最小惯量需求评估模型                                     式中： f RoCoFM 表示系统最大频率变化率； f RoCoFmax 表
+2.3.1   评估思路                                               示频率变化率上限值。
+      基于上述影响因素分析，本文综合考虑火电机                                         结合附录图 A2 中给出的高比例新能源电力系
+组、风电机组、光伏-储能装置、负荷特性的调节                                     统中各调度资源的频率响应模式以及转子运动方
+控制作用及有功冲击故障的影响，建立高比例新能                                     程，计算故障发生后的最大系统频率偏差水平，其
+源电力系统的最小惯量需求评估模型。该模型以研                                     需要满足系统暂态频率偏差极值约束，表达式如式
+究周期内各时段的系统惯量需求最小化为优化目                                      (6)所示。
+标，综合考虑系统惯量水平约束、频率稳定约束及                                                          max(| ft |)  f max                   (6)
+电源可调容量约束，对系统在不同程度外界扰动下                                     式中：max() 为取最大值算子；f max 为系统最大频
+的最小惯量需求展开评估。                                               率变化偏差。
+2.3.2   目标函数                                                       3）电源可调容量约束。
+      最小惯量需求评估模型的优化目标为最小化                                          由附录图 A2 可知，同步机组、风电机组和储
+系统在研究 周期 内各 时 段 的惯 量需 求 ，表 达式                              能装置的调节功率要受当前时段可调容量的限制[18]，
+如下：                                                        表达式如下：
+                    H e  min H e                  (1)
+                                                                PGi  min(max(PGi , mGDi ), mGUi )                 (7)
+式中： H e 为电力系统待评估的最小惯量需求； H e
+                                                                       PW  min(max(PW , m ), m )D
+                                                                                                      W
+                                                                                                            U
+                                                                                                            W           (8)
+为系统的惯量需求。                                                                               , m ), m )
+                                                                           min(max(PES
+                                                                       PES                           D
+                                                                                                      ES
+                                                                                                            U
+                                                                                                            ES          (9)
+2.3.3   约束条件
+                                                           式中：下标 G、W、ES 分别表示火电机组、风电机
+      1）系统惯量水平约束。
+                                                                                       表示各类电源
+                                                           组与储能装置； PGi 、 PW 、 PES
+              sys
+            H min  H e  H max
+                            sys
+                                                   (2)
+         sys
+                                                           限幅环节的输入量；PGi 、PW 、PES     表示各类电
+式中：H     max   为所有同步机组的转动惯量与新能源机                                       U     U    U
+                                    sys
+                                                           源限幅环节的输出量； mGi 、 mW 、 mES 表示各电源
+组提供的最大虚拟惯量之和；H                      min   为运行同步机组                   D     D    D
+                                                           上调限制容量； mGi 、 mW 、 mES 表示各电源下调限
+的转动惯量之和。
+                                                           制容量。
+      2）系统频率稳定约束。
+      系统频率变化率极值和暂态频率偏差极值是                                  3 含最小惯量约束的电力系统优化运行模型
+衡量系统频率稳定性的 2 个重要指标。在系统最小                                           基于最小惯量评估结果，通过设置系统最小惯
+惯量评估问题中，系统最小惯量应该保障系统频率                                     量约束保障系统的惯量需求，并构建考虑频率稳定
+变化率极值不高于系统最大频率变化率限制；同                                      需求的高比例新能源电力系统优化运行模型。模型
+时，系统最小惯量应该保障系统的频率偏差极值小                                     中通过考虑调度手段和补充手段 2 个方面来满足系
+于系统最大频率偏差限制。                                               统惯量。其中，调度手段主要通过增开机组提升系
+      系统频率的变化情况可由转子运动方程[9]表征：                              统的转动惯量水平，补充手段主要考虑增补风电的
+         2 H e df t
+                      Dsys f t  P  PLoss (3)        虚拟惯量。
+          f N dt
+                                                           3.1     目标函数
+式中： Dsys 为系统阻尼系数，kW/Hz； f N 为系统额
+                                                                   高比例新能源电力系统优化运行模型的目标
+定频率，Hz； ft 为时域下的系统频率变化情况，                                 函数为最小化系统等效运行成本(F)，表达式如式
+Hz； P 为所有调度资源的调频功率，kW； PLoss                            (10)所示。系统等效运行成本主要由 3 部分组成：
+为发电机功率缺额，kW。                                               1）常规机组运行成本；2）弃风和弃光惩罚成本；
+      系统频率变化率极值通常出现在系统发生故                                  3）虚拟惯量提升引入的日均投资成本。
+障的瞬间，根据转子运动方程可以计算得到系统最                                                         T    NG
+
+                                            [17]                    min F   [ f i ( PGi (t ))ui (t )  Si (t )] 
+大频率变化率的计算表达式如式(4)所示                            ；系统最                            t 1 i 1
+
+大频率变化率约束表达式如式(5)所示。                                                           CW,cur +CPV,cur +H W cw,v               (10)
+506                                叶畅等：基于最小惯量评估的高比例新能源电力系统优化运行策略                                                                 Vol. 47 No. 2
+
+         f i [ PGi (t )]  Bi PGi (t )  Ci                                               PV (t ) 分别表示某时段风电和光伏
+                                                                                W (t ) 、 P
+                                                                           式中： P
+         S (t )  s [1  u (t  1)]u (t )                                                         L (t ) 表示系统负荷模糊表达
+         i             i          i            i                          的出力模糊表达式； P
+                          T
+        
+        CW,cur   [ w(t )  wre (t )]w             (11)                 式；E ( ) 表示模糊数  的期望；PES,d (t ) 、PES,c (t ) 分
+                        t 1
+                           T                                              别表示电池储能放电功率、充电功率。风电、光伏
+          C
+         PV,cur              [v (t )  vre (t )]p
+                                                                           及负荷出力模糊数的三元组表达式参见附录 B2。
+                          t 1
+
+式中： fi 表示第 i 台常规机组的燃料成本；PGi (t ) 表                                             4）系统旋转备用约束。
+示第 i 台常规机组 t 时段的输出功率；Si 表示第 i 台                                                采用模糊机会约束表示电力系统旋转备用约
+常规机组启停成本；CW,cur 表示弃风成本；CPV,cur 表                                           束，电力系统的上调和下调旋转备用约束表达式分
+示弃光成本； H W 表示使用补充手段增配的风机                                                  别如式(16)和式(17)所示。
+                                                                                        NG
+虚拟惯量； cw,v 表示风电机组虚拟惯量调整单位成                                                     FCr { [min( PGi ,max ui (t ), PGi (t )  T10 rui ui (t ))] 
+                                                                                        i 1
+本； Bi 、 Ci 表示第 i 台常规机组的运行参数； si 表
+                                                                                               PV (t )  P
+                                                                                     W (t )+ P
+                                                                                    P                      L (t )}                          (16)
+示机组单位启停成本； ui (t ) 表示机组运行状态(1
+                                                                                   NG
+表示运行，0 表示停机)； w(t ) 、 wre (t ) 、 w 表示弃                                                                                             W (t) 
+                                                                              FCr {[max(PGi,minui (t), PGi (t)  T10rdiui (t))]  P
+                                                                                   i 1
+风量、弃风备用量及单位弃风成本； v(t ) 、 vre (t ) 、
+                                                                                                                              L (t)}   (17)
+                                                                                                    PV (t)  v(t)  v (t)  P
+                                                                                  w(t)  wre (t)  P
+p 表示弃光量、弃光备用量及单位弃光成本。                                                                                                re
+
+                                                                           式中： FCr {} 为置信度表达式； T10 为旋转备用响应
+         目前，增加风电机组的虚拟惯量水平通常需要
+                                                                           时间，通常为 10min；  为满足正旋转备用约束和
+增加额外的配置成本。具体的风电虚拟惯量配置成
+                                                                           负旋转备用约束的置信度[19]。
+本计算方法参见附录 B1。
+                                                                               5）常规机组约束。
+3.2       约束条件
+                                                                               常规机组出力上下限约束、机组最小启停时间
+         1）系统最小惯量约束。
+                                                                           约束和爬坡约束参见附录 B3。
+         为保障系统频率稳定需求，系统各时段惯量均
+                                                                               6）储能约束。
+应大于系统最小惯量需求，表达式如式下：
+                                                                               储能功率上下限约束、储能容量约束和充放电
+        H sys (t )  H e (t )                                       (12)
+                                                                           状态约束参见附录 B4。
+式中： H sys (t ) 表示 t 时段的系统当前惯量，在实际
+                                                                           4 求解算法
+系统中，该数值可通过系统惯量在线监测装置测得，
+本优化模型中，该数值可通过式(13)[18]估算得到：                                                    本文提出的优化运行策略架构中，“预处理”、
+                     NG
+                                                                           “最小惯量评估”和“优化运行”3 阶段的优化运
+         H sys (t )   PGi ,0 H Gi ui (t ) PW,0 H W  PES,0 H ES (13)
+                     i 1                                                  行问题具有不同的特征。不同阶段的优化问题特征
+式中： N G 表示常规机组总台数； PGi ,0 、 H Gi 分别                                        及求解思路示意图如附录图 A3 所示。
+表示同步机组的额定功率、惯性时间常数； PW,0 、                                                     预处理阶段主要为了得到面向系统最小惯量
+H W 分别表示风电机组的额定功率和惯性时间常                                                    评估的系统基本频率调节能力，可采用求解机组组
+数； PES,0 、 H ES 分别表示储能装置的额定功率和惯                                            合模型的方式得到上述结果。系统机组组合模型通
+性时间常数。                                                                     常可表示为混合整数线性规划模型，并可采用商业
+         2）增配虚拟惯量上限约束。                                                     优化求解器直接求得。本文采用 CPLEX 求解预处
+               0  H W  H W
+                             max
+                                                                    (14)   理阶段的优化问题。
+
+式中 H W
+      max
+          表示风电机组可上调的虚拟惯量上限。                                                    最小惯量评估为单时段非线性优化问题，该模
+                                                                           型的非线性主要来源于系统时域频率响应过程。为
+         3）系统功率平衡约束。
+                                                                           了准确获取系统时域频率响应动态过程曲线，本文
+         在高比例新能源电力系统中，风光、光伏出力
+                                                                           通过构建仿真模块，并采用时域仿真方法求解系统
+占比较高，其不确定性需要在调度运行被考虑。本
+                                                                           频率响应结果，通过将仿真平台求取的系统时域频
+文采用三角模糊数来表征风电和光伏出力不确定性。
+  NG                                                                       率响应仿真曲线返送至优化问题中，解决频率响应
+   PGi (t )  E ( P W (t ))  w(t )  E ( P PV (t ))  v(t )           结果的获取问题。群智能算法对于优化问题中约束
+  i 1
+                           L (t ))  P (t )
+         PES,d (t )  E ( P                                         (15)   条件及目标函数的表达方式具有较高的宽容度，能
+                                       ES,c
+                                                                           够较为方便地与仿真模块相结合，因此，本文采用
+第 47 卷 第 2 期                 电   网   技   术                             507
+
+群智能算法内嵌仿真模块的方式求解最小惯量评                出现惯量不足，随着功率缺额的进一步增大，出现
+估优化问题。本文采用 Matlab/Simulink 仿真平台求     惯量缺额的时段也在增多，9%功率缺额情况下存在
+取系统频率响应结果，采用粒子群算法求解优化问               惯量缺额的时段有 8 个，分别为时段 9、10、12、
+题，其中，粒子群算法向 Simulink 仿真平台传递系         18、19、20、21、22，10%功率缺额情况下存在惯
+统最小惯量评估结果，Simulink 仿真平台向粒子群          量缺额的时段有 14 个，分别为时段 8、9、10、11、
+算法传递频率响应后得到的暂态频率极值，并将系               12、13、16、17、18、19、20、21、22、23。
+统暂态频率偏差约束以罚函数的形式处理，通过迭                       在 8%、9%、10%功率缺额情况下系统最小惯
+代获取系统最小惯量评估结果。                       量和实际惯量分别对应的系统频率指标示意图分
+      在优化运行阶段，本文综合考虑调度手段和补           别如附录图 A7、附录图 A8、附录图 A9 所示。由
+充手段，提出了基于模糊机会约束规划的系统优化               附录图 A7 至附录图 A9 可知，在 8%~10%功率缺
+运行模型。该模型可先通过清晰化等价处理，转换               额下，系统实际惯量场景下可能会出现部分时段系
+为确定性优化问题后，再行求解。具体的清晰化等               统频率越下限(49Hz)的情况；而系统各时段最小惯
+价处理过程参见附录 B5。                        量需求值对应的系统频率和频率变化率都在约束
+      经过清晰等价处理，本文提出的模糊优化模型           限值范围内，且频率接近下限值 49Hz，以上结果
+可以转换为确定性混合整数线性规划模型，可采用               验证了最小惯量评估算法的有效性。
+商业优化求解器进行直接求解。本文采用 CPLEX             5.3     价格灵敏度分析
+求解清晰等效后的优化运行阶段问题。                            单位虚拟惯量增补价格代表着增配储能、增加
+                                     风电虚拟惯量等补充手段下，增加单位系统惯量所
+5 算例分析
+                                     付出的成本。该价格会对系统应对惯量不足时的优
+5.1   算例数据                           先措施产生关键影响。
+      本文基于 IEEE30 节点系统开展算例分析，                本节主要分析不同单位虚拟惯量增补价格对
+IEEE30 系统的网络拓扑结构见附录图 A4。常规机          系统惯量调节策略(调度手段和补充手段)的影响。
+组的参数详见文献[20]；风电和光伏的装机容量分             设置贴现率 i 为 5%，增配装置的寿命 Tw,v 为 10 年，
+别为 400、350MW，弃风和弃光成本的取值参考文           增加单位风机虚拟惯量水平所需的配置成本 Cw,v 在
+献[21]，分别为 300、450 元/(MWh)；储能充放电     0~3000 万元范围内变化。附录图 A10 和附录图 A11
+功率上限为 150MW，荷电容量上下限为 50~300          分别展示了单位价格从 0 元/s 至 9000 元/s 情况下，
+MWh，循环效率为 90%，风光出力及负荷预测曲            调度手段与补充手段提供的惯量支撑占比以及所
+线见附录图 A5。                            付出的成本情况。
+      最小惯量评估阶段中，设置粒子群算法参数，                   由附录图 A10 和附录图 A11 可看出，随着单
+种群规模 100，迭代次数 200，学习因子 c1=1.51、      位虚拟惯量增补价格的增加，调度手段对应的惯量
+c2=1.49，惯性权重 w=0.9，初始化附录图 A2 频率      贡献量逐渐增加，补充手段对应的惯量贡献量逐渐
+响应模型中的惯性元件特性参数如附录表 A1、A2、            减少。随着单位虚拟惯量增补价格的增加，为了满
+A3 所示。系统最大频率偏差设置为 1Hz，即系统动           足惯量需求所要付出的总成本呈现逐渐增加的趋势。
+态过程中的频率下限为 49Hz，系统最大频率变化                     此外，补充手段单位成本的变化，会对系统是
+率为 3Hz/s[22]。                        优先采用调度手段提供惯量支撑还是优先采用补
+5.2   系统最小惯量评估结果分析                   充手段提供惯量支撑产生关键影响，其临界价格分
+      假设预想故障为系统瞬时损失 5%~10%的供电        别在 5000~6000 元/s 和 7000~8000 元/s 之间：在单
+能力的情况(下文分析中称为 5%~10%功率缺额)，           位虚拟惯量增补价格低于 5000 元/s 时，应该优先
+系统各时段的最小惯量需求与预处理后电力系统                考虑补充手段增加虚拟惯量的方式来满足系统最
+各时段的实际惯量曲线如附录图 A6 所示。                低惯量需求，不考虑采用调度手段提供惯量支撑；
+      由附录图 A6 可知，系统各时段所需的最低惯         单位虚拟惯量增补价格为 6000~7000 元/s 时，同时
+量随着功率缺额的增大而增大。系统在 5%~7%功             考虑调度和补充手段参与优化调整，以满足系统惯
+率缺额情况下评估得到的各时段最小惯量需求值                量需求；当单位虚拟惯量增补价格高于 8000 元/s
+均小于系统实际惯量，满足系统在扰动下的最小惯               后，增补惯量的手段可以分步进行，先穷尽调度手
+量需求；功率缺额为 8%时，时段 10、20、21 开始         段所带来的惯量支撑，再考虑补充手段提供惯量支撑。
+508              叶畅等：基于最小惯量评估的高比例新能源电力系统优化运行策略                                              Vol. 47 No. 2
+
+5.4 含最小惯量约束的电力系统优化运行结果分析            到以下结论：
+      为进一步分析虚拟惯量增补成本对优化运行                  1）本文方法将含频率稳定约束的优化运行问
+结果影响以及本文所提方法的有效性，本节设置了              题解耦为“最小惯量评估”和“优化运行”2 个阶
+4 个算例场景，并开展结果对比分析。场景 1：不            段，通过加入线性最小惯量约束的方式保障系统的
+计最小惯量评估需求约束的优化运行场景；场景 2：            频率稳定性，简化了模型求解，该方法可满足大规
+含最小惯量约束的电力系统优化运行模型，单位虚              模电力系统的计算与运行要求，具有一定工程化应
+拟惯量增补价格为 4000 元/s；场景 3：含最小惯量        用前景。
+约束的电力系统优化运行模型，单位虚拟惯量增补                     2）本文提出的优化运行方法可兼顾考虑调度
+价格为 6000 元/s；场景 4：含最小惯量约束的电力        手段和虚拟惯量补充手段对惯量不足场景的支撑
+系统优化运行模型，单位虚拟惯量增补价格为 8000           作用。其中调度手段主要通过增开机组、调节机组
+元/s。各场景下调度资源的出力情况如附录图 A12           出力等方式实现；补充手段主要通过系统新能源虚
+所示；各场景下机组启停情况如附录图 A13 所示；           拟惯量的升级改造措施实现。
+各场景下成本明细如附录表 A4 所示。                        3）随着补充手段单位成本即单位虚拟惯量增
+      分析上述数据可得到的结论如下。               补价格的降低，当前先穷尽调度手段再考虑补充手
+      1）对比场景 1 和 2：场景 1、2 的机组启停情    段进行系统惯量补充的思路将有所调整，补充手段
+况相同，各机组总出力保持不变，因此总燃料成本              可能将逐渐成为支持系统惯量的主导手段。
+与启停成本不变。系统惯量不足完全由增配的风电                    附 录 见 本 刊 网 络 版 (http://www.dwjs.com.cn/CN/1000-
+虚拟惯量提供。                             3673/current.shtml)。
+      2）对比场景 2 和 3：相比场景 2，由于场景 3
+                                    参考文献
+下虚拟惯量单位成本增加 2000 元/s，增配的虚拟惯
+                                    [1]   中共中央国务院关于完整准确全面贯彻新发展理念做好碳达峰碳
+量由 2.16s 减小到 0.97s，使得增配虚拟惯量成本相
+                                          中和工作的意见[EB/OL]．[2021-9-22]．http://www.gov.cn/zhengce/
+较场景 2 反而降低了 2826 元。但是场景 3 总成本             2021-10/24/content_5644613.htm.
+大于场景 2，这是因为在场景 3 下 15—24 时段增开       [2]   SUN Ming，XIE Gangwen，CHEN Lei，et al．Study on the necessity
+                                          and role of inertia in power system frequency response[C]//2020 IEEE
+了惯性时间常数较大的 2 号机组，关闭了 3 号机组
+                                          4th Conference on Energy Internet and Energy System Integration，
+来填补剩余的惯量缺额，且由于 2 号机组的最低出                  China：IEEE，2020：155-159．
+力限制较高，代替原 3 号机组的 2 号机组出力增大，         [3]   FANG Jingyang，LI Xiaoqiang，TANG Yi，et al．Improvement of
+                                          frequency stability in power electronics-based power systems[C]//
+使经济性较好的 1 号机组出力减小，进一步造成常
+                                          2017 Asian Conference on Energy ， Power and Transportation
+规机组的燃料成本和启停成本增大，总成本增加。                    Electrification，Singapore：IEEE，2017：1-6．
+      3）对比场景 3 和 4：相比场景 3，场景 4 下增   [4]   林恒先，侯凯元，陈磊，等．高比例风电电力系统考虑频率安全
+                                          约束的机组组合[J]．电网技术，2021，45(1)：1-13．
+配的虚拟惯量减小为 0，所有的惯量缺额均由机组
+                                          LIN Hengxian，HOU Kaiyuan，CHEN Lei，et al．Unit commitment
+的调度手段来提供，在惯量缺额最大的 21 时段增                  of power system with high proportion of wind power considering
+开了 3 号机，2、3 号机组同处于运行状态，22—24              frequency safety constraints[J]．Power System Technology，2021，
+                                          45(1)：1-13(in Chinese)．
+时段关闭 2 号机组，3 号机组保持在最小出力状态
+                                    [5]   王博，杨德友，蔡国伟．大规模风电并网条件下考虑动态频率约
+运行，常规机组出力和启停情况的变化使得总成本                    束的机组组合[J]．电网技术，2020，44(7)：2513-2519．
+进一步增加。                                    WANG Bo，YANG Deyou，CAI Guowei．Dynamic frequency
+                                          constraint unit commitment in large-scale wind power grid connection
+6 结论                                      [J]．Power System Technology，2020，44(7)：2513-2519(in Chinese)．
+                                    [6]   王涛，王廷涛，刘芮，等．计及动态频率响应约束的高比例风电
+      本文提出了一种基于最小惯量评估技术的高                 电力系统机组组合模型[J]．高电压技术，2021，47(10)：3463-3479．
+比例新能源电力系统优化运行策略。该策略基于                     WANG Tao，WANG Tingtao，LIU Rui，et al．Unit commitment model
+                                          of high proportion wind power system considering dynamic frequency
+“预处理”-“最小惯量评估”-“优化运行”3 阶
+                                          response constraints[J]．High Voltage Engineering，2021，47(10)：
+段运行架构。其中，系统最小惯量采用基于内嵌仿                    3463-3479(in Chinese)．
+真的优化模型开展评估；基于最小惯量评估结果，              [7]   况理，文云峰，陆艺丹，等．含虚拟同步机的微电网频率稳定约
+                                          束优化调度模型研究[J]．中国电机工程学报，2022，42(1)：71-83．
+在优化运行阶段同时考虑调度手段和虚拟惯量补
+                                          KUANG Li，WEN Yunfeng，LU Yidan，et al．Frequency stability
+充手段对惯量不足场景的支撑作用，开展系统优化                    constrained optimal dispatch model of microgrid with virtual
+运行。通过仿真分析验证了本文方法的有效性，得                    synchronous machines[J]．Proceedings of the CSEE，2022，42(1)：
+第 47 卷 第 2 期                                                          电     网   技   术                                                             509
+
+      71-83(in Chinese)．                                                        [16] MATEJ K ， IGOR K ． Introducing low-order system frequency
+[8]   CHU Zhongda，ZHANG Ning，TENG Fei，et al．Frequency-                               response modelling of a future power system with high penetration of
+      constrained resilient scheduling of microgrid：a distributionally robust        wind power plants with frequency support capabilities[J] ． IET
+      approach[J]．IEEE Transactions on Smart Grid，2021，12(6)：                        Renewable Power Generation，2018，12(13): 1453-1461．
+      4914-4925．                                                                [17] GU H，YAN R，SAHA T K，et al．System strength and inertia
+[9]   王宝财，孙华东，李文锋，等．考虑动态频率约束的电力系统最                                                   constrained optimal generator dispatch under high renewable
+      小惯量评估[J]．中国电机工程学报，2022，42(1)：114-127．                                          penetration[J]．IEEE Transactions on Sustainable Energy，2020，11(4)：
+      WANG Baocai，SUN Huadong，LI Wenfeng，et al．Minimum inertia                       2392-2406．
+      estimation of power system considering dynamic frequency                  [18] 文云峰，林晓煌．孤岛与并网模式下微电网最低惯量需求评估[J]．
+      constraints[J]．Proceedings of the CSEE，2022，42(1)：114-127(in                   中国电机工程学报，2021，41(6)：2040-2053．
+      Chinese)．                                                                      WEN Yunfeng ， LIN Xiaohuang ． Minimum inertia requirement
+[10] 李东东，孙雅茹，徐波，等．考虑频率稳定的新能源高渗透率电                                                    assessment of microgrids in islanded and grid-connected modes[J]．
+      力系统最小惯量与一次调频容量评估方法[J]．电力系统保护与控                                                 Proceedings of the CSEE，2021，41(6)：2040-2053(in Chinese)．
+      制，2021，49(23)：54-61．                                                      [19] 刘宝碇．不确定规划及应用[M]．北京：清华大学出版社，2003．
+      LI Dongdong，SUN Yaru，XU Bo，et al．Minimum inertia and primary              [20] 李姚旺，苗世洪，罗星，等．含压缩空气储能电力系统日前–日内
+      frequency capacity assessment for a new energy high permeability               协调调度策略[J]．中国电机工程学报，2018，38(10)：2849-2860，
+      power system considering frequency stability[J] ． Power System                 3136．
+      Protection and Control，2021，49(23)：54-61(in Chinese)．                          LI Yaowang，MIAO Shihong，LUO Xing，et al．Day-ahead and intra-
+[11] 曾繁宏，张俊勃．电力系统惯性的时空特性及分析方法[J]．中国                                                  day time scales coordinative dispatch strategy of power system with
+      电机工程学报，2020，40(1)：50-58，373．                                                   compressed air energy storage[J]．Proceedings of the CSEE，2018，
+      ZENG Fanhong，ZHANG Junbo．Temporal and spatial characteristics                  38(10)：2849-2860，3136(in Chinese)．
+      of power system inertia and its analysis method[J]．Proceedings of the     [21] 罗纯坚，李姚旺，许汉平，等．需求响应不确定性对日前优化调
+      CSEE，2020，40(1)：50-58，373(in Chinese)．                                         度的影响分析[J]．电力系统自动化，2017，41(5)：22-29．
+[12] 王博，杨德友，蔡国伟．高比例新能源接入下电力系统惯量相关                                                    LUO Chunjian，LI Yaowang，XU Hanping，et al．Influence of demand
+      问题研究综述[J]．电网技术，2020，44(8)：2998-3007．                                           response uncertainty on day-ahead optimization dispatching[J] ．
+      WANG Bo，YANG Deyou，CAI Guowei．Review of research on                            Automation of Electric Power Systems ， 2017 ， 41(5) ： 22-29(in
+      power system inertia related issues in the context of high penetration         Chinese)．
+      of renewable power generation[J]．Power System Technology，2020，            [22] Australian Energy Market Operator．Inertia requirements & shortfalls
+      44(8)：2998-3007(in Chinese)．                                                   [R]．Australia：Australian Energy Market Operator，2018．
+[13] 林晓煌，文云峰，杨伟峰．惯量安全域:概念、特点及评估方法[J]．
+      中国电机工程学报，2021，41(9)：3065-3079．                                                                   在线出版日期：2022-09-01。
+      LIN Xiaohuang，WEN Yunfeng，YANG Weifeng．Inertia security                                          收稿日期：2022-06-05。
+      region ： concept ， characteristics ， and assessment method[J] ．                                  作者简介：
+      Proceedings of the CSEE，2021，41(9)：3065-3079(in Chinese)．                                        叶畅(1989)，男，博士，工程师，研究方向为
+[14] 吕志鹏，盛万兴，刘海涛，等．虚拟同步机技术在电力系统中的                                                                  电网优化调度及新能源运行控制技术等，E-mail：
+      应用与挑战[J]．中国电机工程学报，2017，37(2)：349-360．                                                        yech0131@163.com；
+      LÜ Zhipeng，SHENG Wanxing，LIU Haitao，et al．Application and                                        杨欣宜(1999)，女，通信作者，硕士研究生，
+      challenge of virtual synchronous machine technology in power                      叶畅         研究方向为高比例新能源电力系统运行控制技术
+      system[J]．Proceedings of the CSEE，2017，37(2)：349-360(in                                      等，E-mail：yxy8911@126.com；
+      Chinese)．                                                                                        刘子文(1991)，男，博士，讲师，硕士生导师，
+[15] 孙华东，王宝财，李文锋，等．高比例电力电子电力系统频率响                                                                  研究方向为高比例新能源电力系统主动支撑、柔性
+      应的惯量体系研究[J]．中国电机工程学报，2020，40(16)：5179-5192．                                                  直流输配电技术等，E-mail：liuziwen@hhu.edu.cn。
+      SUN Huadong，WANG Baocai，LI Wenfeng，et al．Research on inertia
+      system of frequency response for power system with high penetration                                  （责任编辑               邱丽萍 马晓华）
+      electronics[J]．Proceedings of the CSEE，2020，40(16)：5179-5192(in
+      Chinese)．
+附录 A
+
+                                               预                  预处理模型
+                                               处
+                                               理
+                                               阶        输出各调度资源的预处
+                                               段           理结果
+
+
+
+                                                           最小惯量评估模型
+
+
+
+                                                                    T=1
+
+                                              最
+                                              小
+                                                        求解当前时段最小惯量
+                                              惯
+                                                            需求
+                                              量
+                                              评
+                                              估
+                                              阶                    T=T+1
+                                              段
+                                                                                        是
+                                                                   T≤24
+                                                                   T24?
+
+                                                                         否
+
+                                                           输出24个时段的
+                                                           最小惯量评估结果
+
+
+
+                                             优          计及最小惯量评估的系
+                                             化
+                                                         统优化运行模型
+                                             运
+                                             行
+                                             阶
+                                             段          求解得到优化运行结果
+
+
+                    图 A1 基于最小惯量评估的高比例新能源电力系统运行策略架构示意图
+       Fig. A1   Schematic diagram of high proportion renewable power generation power system based on
+                                          minimum inertia evaluation
+
+                             PLoss                                  1                                         f t
+                                                             2H sys s  Dsys
+                                      
+                                                                         火电机组i
+                                              1       PGi         U    PGi       1                   1
+                                                                   m
+                                 PGi                               Gi
+                                                                                                    
+                                          1  sTGi ,2        D
+                                                            mGi                   1  sTGi ,1            RGi
+
+                                                                                            ……
+
+
+                                                                         风电机组                        1
+                                                                                                
+                                                  PW                                              RW
+                                              1                           PW
+                                 PW                               mWU
+                                                                                        
+                                          1  sTW      mWD
+                                                                                                    d
+                                                                                              KV
+                                                                                                    dt
+                                                                  光伏-储能装置
+                                                   PES                    
+                                                                          PES
+                                 PES         1                      U
+                                                                    mES                  1
+                                                                                    
+                                          1  sTES
+                                                          D
+                                                         mES                            RES
+
+
+                                  图 A2 高比例新能源电力系统频率响应模型
+                 Fig. A2   Frequency response model of high proportion new energy power system
+                       优化时间窗                        优化模型类型                                              求解思路
+          预
+          处                                         确定性混合整数
+          理             24 h                                                                       商用求解器直接求解
+                                                    线性规划问题
+
+          最
+          小
+          惯
+          量       1h                                复杂非线性优化                           1 ） 仿真手段求得系统频率响应结果
+          评     （循环24次）                               问题                               2 ） 将仿真手段内嵌至群智能算法
+          估
+
+
+          优                                                                          1 ） 通过清晰等价转换的方式处理模糊
+          化
+          运                                         模糊机会约束规                                       ， 将问题转
+                                                                                       期望值表达和模糊机会约束
+                        24 h
+          行                                           划问题                               换为确定性混合整数线性优化问题
+                                                                                     2 ） 商用求解器求解转换后的优化问题
+
+
+                         图 A3 电力系统优化运行策略对应求解算法示意图
+Fig. A3   Schematic diagram of power system optimization operation strategy corresponding algorithm
+                                          G1                 G2                 G3                      G4
+                                 1                  2                   5                 7                  8
+
+
+                                 3             4
+                                                                                                              28
+                                                                                          6
+                           13                                          11   9
+
+                          G6         12                                                                                 29
+                                                                  G5                                          27
+                                                             16             17       10
+                               14              15
+
+                                                                                                   22                   30
+                          W                                                          21
+                          PV              18            19             20
+
+                               23                                                                            25    26
+                                                                                              24
+
+                           图 A4 含风光资源的 IEEE30 系统网络拓扑图
+   Fig. A4    Network topology of IEEE30 node system with wind power and photovoltaic resources
+                        1200              负荷                 风电出力                    光伏出力
+
+                        1000
+
+
+                         800
+               功率/MW
+
+
+
+
+                         600
+
+
+                         400
+
+
+                         200
+
+
+                          0
+                                 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+                                                                                 时段/h
+                                            图 A5 风光出力及负荷预测曲线
+                       Fig. A5       Wind power, photovoltaic output and load forecasting curve
+                             18000
+                                                            5%                  6%              7%
+                             16000                          8%                  9%              10%
+                             14000
+
+
+
+
+                 惯量/(MWs)
+                             12000
+                             10000
+                                8000
+                                6000
+                                4000
+                                2000
+                                    0
+                                                1           3       5       7        9     11    13     15        17        19    21         23
+                                                                                          时段/h
+
+                   图 A6 5%~10%功率缺额下系统最小惯量需求与实际惯量
+Fig. A6   Minimum inertia demand and actual inertia of the system under 5%~10% power deficiency
+                             49.6                                                                                                       1
+                             49.5                                                                                                       0.9
+                             49.4                                                                                                       0.8
+
+
+
+
+                                                                                                                                                            频率变化率/(Hz/s)
+                             49.3                                                                                                       0.7
+                             49.2                                                                                                       0.6
+                             49.1                                                                                                       0.5
+                 频率/Hz
+
+
+
+
+                              49                                                                                                        0.4
+                             48.9                                                                                                       0.3
+                             48.8                                                                                                       0.2
+                             48.7                                                                                                       0.1
+                             48.6                                                                                                       0
+                                        1           3           5       7   9        11   13    15     17    19        21    23
+                                                                                         时段/h
+                                                        H mi n 对应 的频 率                                H sy s 对应 的频 率
+                                                        H mi n 对应 的频 率变 化率                            H sy s 对应 的频 率变 化率
+
+                                                      图 A7 8%功率缺额下系统频率指标
+                             Fig. A7                System frequency index under 8% power deficiency
+                             49.5                                                                                                      0.8
+                             49.4                                                                                                      0.7
+                             49.3
+                                                                                                                                                    频率变化率/(Hz/s)
+
+
+
+
+                                                                                                                                       0.6
+                             49.2
+                             49.1                                                                                                      0.5
+                  频率/Hz
+
+
+
+
+                              49                                                                                                       0.4
+                             48.9                                                                                                      0.3
+                             48.8
+                                                                                                                                       0.2
+                             48.7
+                             48.6                                                                                                      0.1
+                             48.5                                                                                                  0
+                                        1           3           5   7       9        11 13      15    17     19        21    23
+                                                                                      时段/h
+                                                        Hmin 对应的频率                                   Hsys 对应的频率
+                                                        Hmin 对应的频率变化率                                Hsys 对应的频率变化率
+
+                                                      图 A8 9%功率缺额下系统频率指标
+                             Fig. A8                System frequency index under 9% power deficiency
+                                49.6                                                                                               0.7
+
+                                49.4                                                                                               0.6
+                                                                                                                                             频率变化率/(Hz/s)
+
+
+
+
+                                49.2                                                                                               0.5
+                        频率/Hz
+
+
+
+
+                                 49                                                                                                0.4
+
+                                48.8                                                                                               0.3
+
+                                48.6                                                                                               0.2
+
+                                48.4                                                                                               0.1
+
+                                48.2                                                                                               0
+                                            1           3       5       7   9        11 13      15    17     19    21        23
+                                                                                      时段/h
+                                                            Hmin 对应的频率                                Hsys 对应的频率
+                                                            Hmin 对应的频率变化率                             Hsys 对应的频率变化率
+
+                                                        图 A9            10%功率缺额下系统频率指标
+                             Fig.A 9                System frequency index under 10% power deficiency
+                           14000
+                           12000
+                           10000
+
+
+
+
+                    成本/元
+                            8000
+                            6000
+                            4000
+                            2000
+                               0
+                                    0    1000 2000 3000 4000 5000 6000 7000 8000 9000
+                                                单位虚拟惯量增补价格/(元/s)
+                                            调度手段/元               补充手段/元
+
+                    图 A10 调度手段与补充手段提供惯量占比示意图
+Fig. A10          Inertia proportion of scheduling means and supplementary means
+                          100
+
+                           80
+                  百分比/%
+
+
+
+
+                           60
+
+                           40
+
+                           20
+
+                            0
+                                0   1000 2000 3000 4000 5000 6000 7000 8000 9000
+                                         单位虚拟惯量增补价格/(元/s)
+                                         调度手段/s                     补充手段/s
+
+                     图 A11 调度手段与补充手段提供惯量成本示意图
+   Fig. A11           Inertia cost of scheduling means and supplementary means
+                                   场景1                                     场景2
+        1200                                                1200
+        1000                                                1000
+                                                    功率/MW
+
+
+
+
+            800                                              800
+    功率/MW
+
+
+
+
+            600                                              600
+            400                                              400
+            200                                              200
+             0                                                0
+                  1 3 5 7 9 11131517192123                         1 3 5 7 9 11131517192123
+                           时段/h                                             时段/h
+                                场景3                                         场景4
+        1200                                                1200                              Pes
+        1000                                                1000                              Pw
+                                                                                              Ppv
+            800                                             800
+                                                   功率/MW
+
+
+
+
+                                                                                              PG 6
+    功率/MW
+
+
+
+
+            600                                             600                               PG 5
+                                                                                              PG 4
+            400                                             400                               PG 3
+            200                                             200                               PG 2
+                                                                                              PG 1
+             0                                                0                               PL
+                  1 3 5 7 9 11131517192123                         1 3 5 7 9 11131517192123
+                          时段/h                                              时段/h
+
+                               图 A12 各场景下的调度资源出力情况
+                           Fig. A12 Results of schedules in four scenarios
+                                          场景1                      场景2                      场景3                      场景4
+                                    G1 G2 G3 G4 G5 G6        G1 G2 G3 G4 G5 G6        G1 G2 G3 G4 G5 G6        G1 G2 G3 G4 G5 G6
+                                1                        1                        1                        1
+                                2                        2                        2                        2
+                                3                        3                        3                        3
+                                4                        4                        4                        4
+                                5                        5                        5                        5
+                                6                        6                        6                        6
+                                7                        7                        7                        7
+                                8                        8                        8                        8
+                                9                        9                        9                        9
+                               10                       10                       10                       10
+                               11                       11                       11                       11
+                               12                       12                       12                       12
+                               13                       13                       13                       13
+                               14                       14                       14                       14
+                               15                       15                       15                       15
+                               16                       16                       16                       16
+                               17                       17                       17                       17
+                               18                       18                       18                       18
+                               19                       19                       19                       19
+                               20                       20                       20                       20
+                               21                       21                       21                       21
+                               22                       22                       22                       22
+                               23                       23                       23                       23
+                               24                       24                       24                       24
+
+                                                    图 A13 各场景下的机组启停情况
+                                       Fig. A13     ON/OFF states of the units in four scenarios
+                                                          表 A1 常规机组的惯性参数
+                                         Table A1        Inertia parameters of conventional units
+                                        HG/s                                 RG                                    TG,1/s                        TG,2/s
+        G1                               5.8                                0.05                                    0.25                            0.35
+        G2                               5.8                                0.05                                    0.25                            0.35
+        G3                               4.5                                0.05                                    0.25                            0.35
+        G4                               5.8                                0.05                                    0.25                            0.35
+        G5                               5.8                                0.05                                    0.25                            0.35
+        G6                               4.5                                0.05                                    0.25                            0.35
+
+                                                       表 A2 风电机组的惯性参数
+                                               Table A2 Inertia parameters of wind turbine
+                                        HW/s                                RW                                       KV                             TW/s
+        WT                             2-6(3)                               0.05                                     6                              1.0
+
+                                                    表 A3 光伏–储能装置的惯性参数
+                             Table A3          Inertia parameters of photovoltaic-energy storage device
+                                                    HES/s                                           RES                                       TES/s
+             ES                                     1-6(3)                                          0.02                                      0.3
+
+                                                         表 A4 各场景下的成本明细
+                                                        Table A4 Costs of four scenarios                                                                   元
+
+                                       场景 1                                场景 2                                    场景 3                          场景 4
+    燃料消耗                              2189224                             2189224                                 2189779                       2194062
+    启停费用                               25020                               25020                                   30360                         33360
+    补充手段                                  0                                 8625                                    5799                              0
+    弃风备用                                2078                                2078                                    2078                          2078
+        总计                            2216322                             2224947                                 2228016                       2229500
+                                                                                                                                      [19]
+附录 B1                                                                                 别如式(B2-1)和式(B2-2)所示                                    ；负荷模糊数的三
+                                                                                                                                   [19]
+                                                                                      元组表达式如式(B2-3)所示                                     。其中，风电出力模
+  本文采用增加单位虚拟惯量所需要付出的日
+                                                                                      糊数的三元组表达式中考虑了提供虚拟惯量支撑
+均投资成本来近似表征风电机组虚拟惯量调整单
+                                                                                      的可调容量限制。
+位成本，计算表达式如下：
+                                                T                                      P W (t )=( P (t ), P (t ), P (t ))
+                       1          i (1  i ) w,v                                       
+                                                                                                     W1      W2       W3
+             cw,v        Cw , v                                 (B1-1)                                                      D
+                      365                T
+                                 (1  i ) w,v  1                                       W1
+                                                                                         P   (t )   max( P Wf (t )      W (t ), mW )
+                                                                                                                                          (B2-1)
+                                                                                        PW2 (t )  max[min( PWf (t ), PW max  mW ), mW ]
+                                                                                                                                     U D
+式中： Cw,v 表示增加单位风电机组虚拟惯量水平需
+                                                                                       
+                                                                                        PW3 (t )  min( PWf (t )   W (t ), mW )
+                                                                                                                                 U
+要增加额外的配置成本；i 表示贴现率；Tw,v 表示增
+配装置的寿命。
+附录 B2
+  风电出力和光伏出力模糊数的三元组表达分
+      P  PV (t )=( P (t ), P (t ), P (t ))                               状态约束分别如式(B4-1)、式(B4-2)和式(B4-3)所
+                        PV1      PV2        PV3
+      
+       PPV1 (t )  PPVf (t )   PV (t )                                 示。其中，储能充放电上下限约束中考虑了面向虚
+                                               (B2-2)
+       PPV2 (t )  PPVf (t )                                              拟惯量支撑的上调和下调容量限制。
+       P (t )  P (t )   (t )                                                      mES
+                                                                                           D
+                                                                                               PES,d (t )  ud (t )( Pd ,max  mES
+                                                                                                                                  U
+                                                                                                                                     )
+       PV3             PVf          PV
+                                                                                                                                        (B4-1)
+                                                                                         D
+          P  L (t )=( P (t ), P (t ), P (t ))                                         mES  PES,c (t )  uc (t )( Pc ,max  mES )
+                                                                                                                                 U
+                         L1      L2       L3
+          
+           PL1 (t )  PLf (t )   L (t )                                  EES,min  EES (t )  EES,max
+                                               (B2-3)                                                                                 (B4-2)
+           PL2 (t )  PLf (t )                                               EES (t  1)  EES (t )  (c PES,c (t )  PES,d (t ))t
+           P (t )  P (t )   (t )
+           L3           Lf          L                                                            ud (t )  uc (t )  1                 (B4-3)
+式中： PW1 (t ) ， PW2 (t ) 和 PW3 (t ) 为风电出力模糊数                                式中： Pd ,max 和 Pc,max 分别表示储能最大放电和充电
+三元组参数； PPV1 (t ) ， PPV2 (t ) 和 PPV3 (t ) 为光伏出力                             功率；ud (t ) 表示放电状态，即储能装置放电时为 1，
+模糊数三元组参数； PL1 (t ) ， PL2 (t ) 和 PL3 (t ) 为负荷                               非放电时为 0； uc (t ) 表示充电状态，即储能装置充
+模糊数三元组参数； PWf (t ) ， PPVf (t ) 和 PLf (t ) 分别                               电时为 1，非充电时为 0； EES, max 和 EES, min 分别表
+为风电、光伏和负荷在 t 时段的预测值；  W (t ) ，                                           示最大和最小储能容量； EES (t ) 表示当前时段的储
+ PV (t ) 和  L (t ) 分别为风电、光伏出力及负荷在 t                                    能剩余容量；  c 表示储能装置的循环效率。
+时段的预测误差。                                                                   附录 B5
+附录 B3                                                                              将模型功率平衡约束中的模糊期望表达式和
+      常规机组出力上下限约束、机组最小启停时间                                                 基于模糊机会约束的备用约束表达式转换为确定
+约束和爬坡约束分别如式(B3-1)、式(B3-2)和式                                                性约束[19]，转换后的功率平衡约束如式(B5-1)所示，
+(B3-3)所示。其中，常规机组出力上下限约束中考                                                  备用约束如式(B5-2)和式(B5-3)所示：
+                                                                            NG
+                                                                                            1
+虑了常规机组面向一次调频的上调和下调容量需求。
+                                                                             PGi (t )  4 ( PW1 (t )  2PW2 (t )  PW3 (t ))  w(t ) 
+  (PGi,min  mGDi )ui (t)  PGi (t)  (PGi,max  mGUi )ui (t) (B3-1)        i 1
+
+                                                                            1
+                             Ti ,on  Ti ,on,min                             ( PPV1 (t )  2 PPV2 (t )  PPV3 (t ))  v(t )  PES,d (t ) 
+                                                                 (B3-2)    4
+                              Ti ,off  Ti ,off,min                       1
+                                                                               ( PL1 (t )  2 PL2 (t )  PL3 (t ))  PES,c (t )              (B5-1)
+    PGi (t )  PGi (t  1)  rui t  PGi ,max [1  ui (t  1)]           4
+                                                                 (B3-3)
+     PGi (t  1)  PGi (t )  rdi t  PGi ,max [1  ui (t )]                 (2  2 )( PL2 (t )  PW2 (t )  PPV2 (t )) 
+式中： PGi ,max 、 PGi ,min 分别表示常规机组 i 的出力上                                              (2  1)( PL3 (t )  PW1 (t )  PPV1 (t )) 
+                                                                                     NG
+下限； Ti ,on 、 Ti ,off 分别表示第 i 台常规机组的连续
+                                                                                      min( PGi ,max  ui (t ), PGi (t )  T10  rui  ui (t )) (B5-2)
+                                                                                     i 1
+运行时间和连续停运时间； Ti ,on,min 、 Ti ,off,min 分别表
+                                                                            (2  2 )(PL2 (t )  (PW2 (t )  w(t ))  (PPV2 (t )  v(t ))) 
+示第 i 台常规机组允许的最小持续运行时间和最小
+                                                                             (2  1)(PL1 (t )  PW3 (t )  PPV3 (t ))  wre (t )  vre (t ) 
+持续停运时间； rui 和 rdi 分别代表第 i 台常规机组功
+                                                                              NG
+率的向上坡速率和向下坡速率； t 表示单位调度时                                                     max(PGi,min  ui (t), PGi (t)  T10  rdi  ui (t))               (B5-3)
+                                                                              i 1
+长。
+附录 B4
+      储能功率上下限约束、储能容量约束和充放电
+Extended Summary                                                                                                                                                  DOI：10.13335/j.1000-3673.pst.2022.1050
+
+
+        Optimal Operation Strategy of High Proportion New Energy Power
+                                          System Based on Minimum Inertia Evaluation
+                    YE Chang1, LIU Dan1, YANG Xinyi2, LIU Ziwen2, JI Xiaotong3, CAO Kan1, WANG Wei3
+                              (1. State Grid Hubei Electric Power Research Institute, Wuhan 430077, Hubei Province, China;
+                   2. College of Energy and Electrical Engineering, Hohai University, Nanjing 211100, Jiangsu Province, China;
+                                       3. State Grid Hubei Electric Power Co., Ltd., Wuhan 430077, Hubei Province, China)
+
+
+KEY WORDS: high proportion of new energy power system; virtual inertia; minimum inertia evaluation; frequency stability
+constraint; optimal operation
+
+
+      The integration of high proportion renewable power                                                                                    max( f t )  f max                (3)
+generation has brought great challenges to power system                                                               where RoCoFM and RoCoFmax are respectively the
+frequency stability and put forward new requirements for                                                              maximum and upper limit rate of the change of system
+power system safe and economical operation. This paper                                                                frequency; f t and f max are respectively the actual
+is inspired by the minimum inertia evaluation method and                                                              and maximum system frequency deviation.
+proposes an optimal operation method for the power                                                                          Based on the minimum inertia evaluation results, the
+system with a high proportion of renewable power                                                                      minimum inertia constraint of the system is set to
+generation. The problem of power system optimal                                                                       guarantee the inertia demand of the system, and the
+operation integrated with the frequency stability constraint                                                          optimal operation model of the new energy power system
+is decoupled into two steps which are “minimum inertia                                                                with high proportion considering the frequency stability
+evaluation” and “optimal operation”.                                                                                  demand is constructed. In the model, the system inertia is
+      Considering the influence of thermal power units,                                                               satisfied by considering two aspects: scheduling method
+wind turbines, energy storage devices and load on system                                                              and supplementary method.
+inertia in the high-proportion new energy power system,                                                                     The result of simulation analysis shows that with the
+the frequency response model of the high-proportion new                                                               reduction of the price of the unit virtual inertia supplement,
+energy power system is established, as shown in Fig. 1.                                                               the current idea of the system inertia supplement
+    PLoss                                               1                                          f t              considering the supplementary means after the scheduling
+                                                2 H sys s  Dsys
+                                                   Thermal power unit
+                                                                                                                      means are exhausted will be adjusted, and the
+                         1       P 'Gi             U
+                                                   mGi        P ''Gi       1
+                                                                                          
+                                                                                               1                      supplementary means may become the dominant means to
+            PGi
+                     1  sTGi ,2                                        1  sTGi ,1           RGi
+                                        mGiD
+                                                                                                                      support the system inertia, as shown in Fig. 2.
+                                                                                 ……                                                        100%
+
+                                                        Wind turbine                       1                                                     80%
+                                                                                      
+                                                                                                                        The inertia proportion
+
+
+
+
+                                                               P ''W                     RW
+            PW          1        P 'W            m U                                                                                           60%
+                                                                             
+                                                     W
+
+                      1  sTW              mWD
+                                                                                       d                                                         40%
+                                                                                   KV
+                                                                                       dt
+                                               Energy storage device                                                                             20%
+                              P 'ES                            P ''ES
+            PES         1                             mUES                  1
+                                                                                                                                                0%
+                     1  sTES         D
+                                     mES                                    RES
+                                                                                                                                                           0 1000 2000 3000 4000 5000 6000 7000 8000 9000
+ Fig. 1 Frequency response model of high proportion new energy                                                                                             The price of the unit virtual inertia supplement(￥/s)
+                        power system
+                                                                                                                                                             Scheduling means(s)     Supplementary means(s)
+     In the minimum inertia evaluation stage, the
+                                                                                                                                                  Fig. 2     Inertia proportion of scheduling means and
+optimization objective is as follows:
+                                                                                                                                                                    supplementary means
+                        He  min He           (1)
+                                                                                                                            Compared with the traditional optimization method
+where H e and H e are respectively the minimum
+                                                                                                                      with built-in frequency stability constraints, the proposed
+inertia demand to be evaluated and inertia demand of
+                                                                                                                      method does not need the complex convex relaxation and
+the power system.
+                                                                                                                      linearization process, and does not need a lot of
+      The frequency stability constraints are as follows:
+                                                                                                                      optimization computing resources, so it has a good
+                                 RoCoFM  RoCoFmax                                                         (2)        engineering application prospect.
+
+
+                                                                                                                 S1
+

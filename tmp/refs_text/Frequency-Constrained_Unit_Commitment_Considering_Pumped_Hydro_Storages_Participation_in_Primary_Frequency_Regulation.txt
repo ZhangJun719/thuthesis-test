@@ -1,0 +1,580 @@
+                                                                                                                                                                                              2023 IEEE the 7th Conference on Energy Internet and Energy System Integration
+
+
+                                                                                                                                                                       Frequency-Constrained Unit Commitment
+                                                                                                                                                                  Considering Pumped Hydro Storage's Participation in
+                                                                                                                                                                            Primary Frequency Regulation
+                                                                                                                                                                               Danyang Xu                                             Zhigang Wu*                                                  Lin Zhu
+                                                                                                                                                                   South China University of Technology                    South China University of Technology                      South China University of Technology
+2023 IEEE 7th Conference on Energy Internet and Energy System Integration (EI2) | 979-8-3503-4509-4/23/$31.00 ©2023 IEEE | DOI: 10.1109/EI259745.2023.10513255
+
+
+
+
+                                                                                                                                                                            Guangzhou, China                                        Guangzhou, China                                          Guangzhou, China
+                                                                                                                                                                          1132309833@qq.com                                       epzgwu@scut.edu.cn                                           zhul@scut.edu.cn
+
+
+
+                                                                                                                                                                     Abstract—To investigate the crucial role of pumped hydro                       in the UC. Currently, some researchers have incorporated
+                                                                                                                                                                 storage (PHS) in primary frequency regulation (PFR) within the                     frequency constraints into UC models through various methods
+                                                                                                                                                                 context of unit commitment (UC) problems, this paper proposes a                    [2]–[5]. Teng et al. employed a linear approach [6], assuming
+                                                                                                                                                                 frequency-constrained unit commitment considering PHS's                            that the output power of the governor continuously increases at
+                                                                                                                                                                 participation in PFR (PHS-FCUC). Firstly, a detailed modeling of                   a fixed rate after disturbances until it reaches its maximum
+                                                                                                                                                                 PHS within the framework of the average system frequency (ASF)                     power. They derived a linearized expression for the maximum
+                                                                                                                                                                 model is provided to obtain the frequency dynamic response                         frequency deviation and incorporated it into the UC model,
+                                                                                                                                                                 equation for a multi-machine system including the PHS and                          proposing a stochastic frequency-constrained unit commitment
+                                                                                                                                                                 thermal units. Then, by constructing the frequency deviation
+                                                                                                                                                                                                                                                    (FCUC) model [2]. Ahmadi et al. utilized an equivalent model
+                                                                                                                                                                 curve, a concise and practical expression for the frequency nadir
+                                                                                                                                                                 constraint is obtained. Following this, the dynamic frequency
+                                                                                                                                                                                                                                                    approach and derived an analytical expression for the frequency
+                                                                                                                                                                 constraints are integrated into the UC model, resulting in the                     nadir of a multi-machine system after power disturbances based
+                                                                                                                                                                 creation of the PHS-FCUC model. Finally, based on real data from                   on the system frequency response (SFR) model. They then
+                                                                                                                                                                 a provincial-level power grid in south China, multiple scenario                    employed piecewise linearization (PWL) techniques to linearize
+                                                                                                                                                                 cases with varying levels of renewable energy source (RES)                         this constraint and proposed a UC with linearized frequency
+                                                                                                                                                                 penetration and PHS ratios are designed. The proposed model is                     constraints [3]. Lin et al. constructed a linear frequency
+                                                                                                                                                                 solved using particle swarm optimization algorithms, and the                       deviation curve using a linear fitting method and used this curve
+                                                                                                                                                                 results are compared with the traditional unit commitment (TUC)                    to derive a straightforward and practical expression for
+                                                                                                                                                                 model and traditional frequency-constrained unit commitment                        frequency nadir constraint [4]. Zhang et al. proposed the concept
+                                                                                                                                                                 (FCUC) model. The results confirmed the effectiveness of the                       of frequency security margin, which is equivalent to constraints
+                                                                                                                                                                 model.                                                                             on the lowest frequency point. This concept denotes the
+                                                                                                                                                                                                                                                    maximum tolerable power imbalance in contingency [5].
+                                                                                                                                                                    Keywords—frequency-constrained unit commitment, pumped
+                                                                                                                                                                 hydro storage, primary frequency regulation                                            The four methods mentioned above are commonly used
+                                                                                                                                                                                                                                                    approaches for establishing FCUC models at present. Their
+                                                                                                                                                                                           I. INTRODUCTION                                          essence lies in the constraints on the on/off states of synchronous
+                                                                                                                                                                                                                                                    generators, which affect the size of system inertia and ultimately
+                                                                                                                                                                 A. Motivation & Status
+                                                                                                                                                                                                                                                    manifest as the frequency nadir situation. However, their focus
+                                                                                                                                                                     Unit commitment (UC) problem is a traditional scheduling                       is on deriving frequency constraints and the methods used to
+                                                                                                                                                                 problem in power systems and represents a primary means of                         incorporate them into UC. They assume that only thermal units
+                                                                                                                                                                 ensuring the balance of electrical power in the power system. In                   participate in primary frequency regulation (PFR), and such a
+                                                                                                                                                                 recent years, the power system has exhibited the 'dual high'                       model cannot be effectively applied to the day-ahead scheduling
+                                                                                                                                                                 characteristics of an increasing share of renewable energy and a                   of all regions, especially in areas dominated by hydroelectric
+                                                                                                                                                                 growing proportion of power electronic devices. This trend has                     power generation, such as Yunnan Province in China.
+                                                                                                                                                                 significantly reduced the inertia support provided by
+                                                                                                                                                                 synchronous generators, resulting in prominent frequency                               As the most mature and largest capacity energy storage
+                                                                                                                                                                 stability issues [1]. It is necessary to incorporate relevant                      device at the present stage, pumped hydro storage (PHS) have
+                                                                                                                                                                 frequency issues into traditional unit commitment (TUC) model                      the characteristics of rapid start-up and flexible operation. With
+                                                                                                                                                                 and adequately represent measures taken within the model to                        the continuous integration of renewable energy sources (RES)
+                                                                                                                                                                 address these frequency issues.                                                    into the power system, PHS will play an important role in
+                                                                                                                                                                                                                                                    regulating the fluctuations in RES. Currently, research on UC
+                                                                                                                                                                     The frequency nadir after a sudden increase in active power                    involving PHS mainly focuses on assessing its peak shaving
+                                                                                                                                                                 demand in a steady-state power system is an important indicator                    capabilities, with relatively less research in the field of PFR.
+                                                                                                                                                                 of frequency stability issues. It should be included as a constraint
+                                                                                                                                                                                                                                                    B. Contributions
+                                                                                                                                                                     This work is supported by China Southern Power Grid Research Project
+                                                                                                                                                                 under Grant: 036000KK52220004 (GDKJXM20220147)
+
+
+
+
+                                                                                                                                                                  979-8-3503-4509-4/23/$31.00 ©2023 IEEE                                      556
+                                                                                                                                                                           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+    Considering the motivation and status, three contributions of                       There are two types of equivalent models: ASF [8] and SFR
+this paper are stated as follows: (1) In the average system                         [9]. Since this study involves different types of units, the low-
+frequency (ASF) model, a detailed modeling of PHS was                               order SFR model cannot accurately describe all types of units.
+conducted, distinguishing between the frequency dynamic                             Therefore, a high-order ASF model is adopted for equivalence.
+response process of thermal units and PHS units., and
+constraints for the frequency nadir and the rate of change of                           In the frequency dynamic process of a power system, the
+frequency (RoCoF) were derived. (2) Incorporating the above-                        measured frequencies at various buses in the system exhibit
+mentioned constraints into the UC model, a PHS-FCUC model                           different spatiotemporal distribution characteristics. If the
+was proposed. This model addresses the shortcomings in current                      influence of network structure is ignored while retaining the
+research on PHS’s participation in PFR within the UC problem.                       dynamic characteristics of governors, the ASF model, as shown
+(3) Through multiple cases, the role of PHS in FCUC was                             in Fig. 1, can be established, where GiT(s) [4] and GjW(s) [10]
+studied. This provides effective solutions for power system                         represent the dynamic processes of the prime mover and
+scheduling and operation under the 'dual high' context.                             governor of thermal unit i and PHS unit j, respectively.
+                                                                                         To distinguish the differences in their responses during PFR,
+C. Paper Organization
+                                                                                    different transfer functions are used to represent them: where kG
+    The rest of this paper is organized as follows: Section II                      is the power-frequency characteristic coefficient,
+introduces the frequency dynamic response process of the power
+system and derives the analytical expressions for dynamic                                    ΔPe                            1                Δf
+frequency constraints in algebraic form. Section III establishes                                                        2H s + D
+the PHS-FCUC model and provides a detailed explanation of the
+constraints related to PHS. Section IV conducts case studies, and                                   ΔPm
+Section V draws conclusions.                                                                                             G1  s 
+                                                                                                                           T
+
+
+
+
+II. DYNAMIC FREQUENCY CONSTRAINTS IN POWER SYSTEM                                                                        G1  s 
+                                                                                                                           W
+
+
+
+A. Frequency Dynamic Response Process
+    Frequency stability refers to the ability of a power system to                                                       Gn1  s 
+                                                                                                                           T
+
+
+maintain or restore its frequency within an allowable range after
+being disturbed, without experiencing frequency oscillations or                                                          Gn2  s 
+                                                                                                                           T
+
+
+collapse. In terms of frequency regulation, compared to
+frequency increase, frequency decrease are more challenging in                                      Fig. 1. Average system frequency model.
+practical engineering. Therefore, this paper focuses only on the
+frequency decrease issues caused by insufficient active power.                                                 kG 1  sTR 1  sTW 
+However, the measures to deal with the frequency increase are                            GW  s                                                       (2)
+similar and will not be elaborated in this paper.                                                     1  sTG 1  sRT TR kG 1  0.5sTW 
+    The entire stage of frequency dynamic response process can
+reflect the frequency security characteristics of the power system
+                                                                                                                               kG
+                                                                                                              GT (s)                                   (3)
+and can be divided into four stages: inertia and primary to                                                               1  sTG
+tertiary frequency response. These four stages, which may
+partially overlap in time. The frequency dynamic process can be                        TG is the response time of the generator governor. TR、RT
+formulated by the swing equation [7]:                                               and TW represent the time constants of the governor's soft
+                                                                                    feedback, the coefficient of the governor's soft feedback, and the
+                                          d f                                      time constant of the prime mover's water hammer, respectively.
+                   Pm  Pe  2 H                Df                  (1)
+                                           dt                                       Their values vary depending on the type and model of the
+                                                                                    generator.
+where H and D are the inertia constant and load-damping
+constant, Δf, ΔPm and ΔPe are the deviation of frequency, PFR                          Based on Fig. 1, one can obtain:
+power and power imbalance, respectively. Next, we will
+introduce the methods for analyzing the frequency dynamic                                                      n                    n2
+                                                                                                                                            
+                                                                                              Pm  s      GiT ( s )   GWj ( s )  f  s 
+                                                                                                                  1
+
+
+response process.                                                                                                                                       (4)
+                                                                                                               i 1                 j 1   
+B. Average System Frequency Model
+                                                                                    where n1 and n2 respectively represent the total number of
+    Analyzing the frequency dynamic process is a prerequisite                       thermal units and PHS units with PFR capability.
+for assessing frequency stability and lays the foundation for
+addressing power system optimization problems considering                           C. Analytical Expressions for Dynamic Frequency Security
+frequency security. Currently, frequency analysis primarily                             Constraints
+relies on three methods: time-domain simulation, equivalent                             Based on the previous ASF model and (1), it can be
+model calculations, and artificial intelligence (AI) techniques.                    determined that when the frequency deviation reaches its
+Among them, the equivalent model method is more favored in                          maximum, which is when the frequency reaches its nadir, the
+the UC problem.                                                                     RoCoF is 0. Let this time be denoted as tnadir, corresponding to
+
+
+
+
+                                                                              557
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+the maximum frequency deviation, denoted as Δfnadir (Δfnadir=f0-                              By combining (2)-(4), (6), (13) and (14), the constraint
+fnadir):                                                                                   expression for the frequency nadir can be written as:
+
+             Pe  Df nadir  L1  Pm  s                                                                    PPFR  Dfnadir  Pe
+                                                                                                               T      W
+                                                                               (5)                            PPFR                                             (15)
+                                                                  t tnadir
+                                                                                           where:
+where L-1[  ] represents the Laplace inverse transform. From the
+perspective of unit frequency regulation power, if (6) is satisfied                                              n1     tnadir                   
+at tnadir or before tnadir, it can ensure that the maximum frequency                                  P T
+                                                                                                                 1i  e TGi  e1   2i tnadir          (16)
+deviation in the system remains below Δfnadir under a power
+                                                                                                        PFR
+                                                                                                                i 1 
+                                                                                                                                                   
+                                                                                                                                                  
+disturbance ΔPe:
+                                                                                                                             t
+                                                                                                                            nadir
+                                                                                                                                                   t
+                                                                                                                                                   nadir  
+    T
+  PPFR  PPFR
+          W
+               L1  Pm  s                   Pe  Df nadir           (6)                           n2 
+                                                                                                                    m  j
+                                                                                                                         e
+                                                                                                                            kGj R Tj TRj
+                                                                                                                                          m  j
+                                                                                                                                                e
+                                                                                                                                                     TGj
+                                                                                                                                                           
+                                       t tnadir
+                                                                                                            
+                                                                                                       W              1                      2
+                                                                                                      PPFR                      t
+                                                                                                                                                              (17)
+                                                                                                             j 1           2 nadir                      
+         T         W
+where PPFR and PPFR respectively represent the power available                                                      m j e TWj  m j t                   j
+                                                                                                                   3                       4 nadir  m5 
+for PFR from thermal units and PHS units.
+    To incorporate this constraint into the UC model, it is                                   The expressions for 1 , 2 and m1-m5 can be found in the
+necessary to have the analytical expressions for unit frequency                            appendix.
+regulation power, which relies on the analytical expression of
+the frequency deviation curve. To address this issue, this paper                               In addition to frequency nadir constraint, the RoCoF is also
+adopts the method described in [11] to construct the frequency                             an important indicator of system frequency stability. According
+deviation curve and obtain the corresponding analytical                                    to (1), it can be determined that at the moment of disturbance,
+expression.                                                                                when the frequency has not yet changed, the power of the unit
+                                                                                           frequency regulation is 0, and the RoCoF is at its maximum.
+    Based on the characteristics of the frequency dynamic                                  Therefore, the expression for RoCoF at this moment is as
+response curve during the time interval from 0 to tnadir, the                              follows:
+frequency deviation in the time domain and the frequency
+expression can be set as follows:                                                                                                     Pe
+                                                                                                                          RoCoF=                              (18)
+                                                                                                                                      2H
+                           f  t   ate          bt
+                                                                               (7)
+                                                                                              A significant RoCoF can potentially lead to damage the
+                                                                                           generator. To ensure the safe operation of units, the following
+                                                   a
+                         f  s                                             (8)         constraint regarding RoCoF should be satisfied:
+                                          s  b
+                                                          2
+
+                                                                                                                          Pe
+     According to the given conditions, this curve passes through                                                             RoCoFmax                       (19)
+(tnadir, -Δfnadir), and its derivative is 0 at tnadir:                                                                    2H
+                                                                                           III. FREQUENCY-CONSTRAINED UNIT COMMITMENT MODEL
+                       fnadir  atnadir ebtnadir                           (9)                 CONSIDERING PHS'S PARTICIPATION IN PFR
+                                                                                               Due to the large number of units and their diverse types in
+                  aebtnadir  abtnadir ebtnadir  0                        (10)         actual power grids, in order to reduce model complexity and
+                                                                                           enhance model generality, it is assumed that units of the same
+one can obtain:                                                                            type have consistent parameters, simplifying the process of
+                                                                                           simulating unit operation. Therefore, unlike TUC model, the 0-
+                                      f nadir
+                              ae                                             (11)         1 variables related to unit start-stop states in this model are
+                                      tnadir                                               transformed into integer variables representing the number of
+                                                                                           units of various types that are started or stopped.
+                                         1                                                 A. Objective Function
+                                b                                            (12)
+                                      tnadir                                                   The objective function is the sum of generation and
+                                                                                           operating costs, which includes the total generation cost within
+                                  f       
+                                                              t                            a day (F1), the start-stop cost of thermal units (F2), the start cost
+                     f  t   e nadir te tnadir                            (13)         of PHS units (F3), and the cost of load shedding and RES
+                                  tnadir                                                   curtailment (F4). The expression for the objective function is as
+                                                                                           follows:
+                                     2 Hef nadir
+                          tnadir                                             (14)                        min F  min  F1  F2  F3  F4                     (20)
+                                        Pe
+
+
+
+                                                                                     558
+         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+                                 T
+                                                                                                                                 Wup ,min  Wup ,t  Wup ,max
+                F1   (Ccoal  Pcoal ,t Cgas  Pgas ,t 
+                                                                                                                                                                             (31)
+                              t 1                                                          (21)
+                                                                                                                        Wup ,t  Wdown,t  Wup ,initial  Wdown ,initial     (32)
+                                     C pump  Ppump ,t  Cgen  Pgen,t )
+                      T                                                                                                    Wup ,t 1  Wup ,t  c1 Ppump ,t  c2 Pgen,t      (33)
+           F2   (Ccoal ,on  N coal ,on ,t  C gas ,on  N gas ,on ,t 
+                                                                                            (22)
+                   t 1
+                                                                                                                        Wdown,t 1  Wdown ,t  c1Ppump ,t  c2 Pgen,t       (34)
+                              Ccoal ,off  N coal ,off ,t  C gas ,off  N gas , off ,t )
+                                                                                                             Equation (25) and (26) restrict the output of PHS; (27)
+                  T                                                                                      restricts that only one state can be active at time t; (28) and (29)
+          F3   (Cgen ,on  N gen ,on ,t  C pump ,on  N pump , on ,t ) (23)                           restrict that PHS must transition through a shutdown state as an
+                 t 1                                                                                    intermediate step to change between operating states, where
+                                                                                                         Sgen,t and Spump,t represent the generation state and storage state of
+                          T
+                                                                                                         the PHS at time t, represented by Boolean variables indicating
+            F4   (Clcut  Plcut ,t  CREScut  PREScut ,t )                               (24)         whether the PHS is currently in that state or not. (30) restricts
+                          t 1                                                                           the number of state transitions for PHS, where Smax represents
+    Among thermal units, there are two types: gas-fired units and                                        the maximum allowed number of state transitions for PHS
+coal-fired units. Ccoal, Cgas, Cpump Cgen and Ccoal,on, Cgas,on, Cpump,on,                               within the time period T. (31) and (32) restrict that the water
+Cgen,on represent generation and startup cost parameter for coal-                                        levels in the upper and lower reservoirs must remain within
+fired unit, gas-fired unit, PHS unit in storage status and PHS unit                                      certain limits, and the sum of the water levels in these reservoirs
+in generation status, respectively. Ccoal,off and Cgas,off represent                                     is fixed. (33) and (34) specify the functional relationship
+shutdown cost parameter for coal-fired unit and gas-fired unit.                                          between the water levels in the upper and lower reservoirs and
+Clcut and CREScut represent load and RES curtailment cost                                                the power output of the PHS. Where Wup,t, Wup,max, Wup,min,
+parameter. Pcoal,t, Pgas,t, Ppump,t, Pgen,t and Ncoal,on,t, Ngas,on,t, Npump,on,t,                       Wup,initial and Wdown,initial respectively represent the water level in
+Ngen,on,t represent output power and unit number of startup for                                          the upper reservoir at time t, the maximum and minimum water
+coal-fired unit, gas-fired unit, PHS unit in storage status and                                          levels in the upper reservoir, and the initial water levels in both
+PHS unit in generation status at time t, respectively. Ncoal,off,t and                                   the upper and lower reservoirs. c1 and c2 represent the
+Ngas,off,t represent unit number of shutdown for coal-fired unit and                                     coefficients for the conversion between the water levels in the
+gas-fired unit at time t. Plcut,t and PREScut,t represent load and RES                                   reservoirs and the power of the PHS.
+curtailment power at time t.                                                                                 Frequency constraints
+B. Constraints                                                                                              Equation (15)-(17) represent the frequency nadir constraint,
+                                                                                                         and (19) represents the RoCoF constraint.
+     Traditional unit commitment constraints
+    TUC constraints include power constraints, ramping                                                       PFR unit power constraint
+constraints, minimum startup and shutdown time constraints for                                                           Pi , PFR  min  Pi ,install  Pi ,t , Pi , PFR    (35)
+thermal units, as well as power balance constraint. These
+constraints can be found in [4], and will not be repeated here. In                                           Equation (35) restricts the PFR power of unit i at time t to
+this section, the focus is on introducing constraints related to                                         not exceed its maximum available output at that moment.
+PHS.
+                                                                                                         C. Solution Method
+     Pumped hydro storage units constraints
+                                                                                                            Due to the inclusion of both integer and continuous variables,
+                                     Pgen,min  Pgen ,t  Pgen,max                          (25)         as well as nonlinear constraints in this model, it can be solved
+                                                                                                         by the general form of particle swarm optimization (PSO)
+                                 Ppump ,min  Ppump ,t  Ppump ,max                         (26)         algorithm, which is employed to ensure the completeness of the
+                                                                                                         model.
+                                         S gen,t  S pump ,t  1                            (27)                                   IV. CASE STUDY
+                                                                                                            To validate the effectiveness of the proposed model in this
+                                        Sgen,t  S pump ,t 1  1                           (28)         paper, multiple cases with varying levels of RES penetration and
+                                                                                                         PHS ratios are designed based on data from a provincial-level
+                                                                                                         power grid.
+                                        Sgen,t 1  S pump ,t  1                           (29)
+                                                                                                         A. Case Introduction
+                                            T    S gen ,t  S gen ,t 1                                   In the provincial-level power grid of south China in this
+           S gen ,1  S pump ,1                                           S max (30)                paper, the maximum load is 141700 MW, the installed capacity
+                                                S                                                      of coal-fired units is 67500 MW, the installed capacity of gas-
+                                           t 2
+                                                 pump ,t  S pump ,t 1                                fired units is 25100 MW, PHS has an installed capacity of 8680
+                                                                                                         MW, wind power has an installed capacity of 6118 MW, and
+
+
+
+
+                                                                                                   559
+           Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+photovoltaic has an installed capacity of 1213 MW (thus the                                                                           B. Results Analysis
+total installed capacity of RES is 7331 MW). The wind
+penetration is 4.32%, the photovoltaic penetration is less than                                                                                                                             TABLE I.           CASES
+1%, and the PHS ratio is 6.14% (these ratios are calculated by
+                                                                                                                                                          PHS
+dividing installed capacity by the maximum load).                                                                                                                                        6.14%            12.28%        24.56%           36.84%
+                                                                                                                                              Wind
+    Wind power exhibits anti-peak characteristics and poses a
+greater threat to active power balance. Additionally, the installed                                                                                    4.32%                           Case1              Case2         Case3            Case4
+capacity of photovoltaic in the base data is less than one-fifth of                                                                                   12.95%                           Case5              Case6         Case7            Case8
+that of wind power. Considering these factors, only the wind                                                                                          21.59%                           Case9              Case10        Case11           Case12
+penetration is considered in the case study.                                                                                                          30.22%                           Case13             Case14        Case15           Case16
+                                                                                                                                                      43.18%                           Case17             Case18        Case19           Case20
+    Based on the above data, we designed eight different levels                                                                                       51.81%                           Case21             Case22        Case23           Case24
+of wind penetration(i.e. RES penetration) and four different                                                                                          64.76%                           Case25             Case26        Case27           Case28
+storage ratios. 32 cases can be obtained by combining of those                                                                                        73.40%                           Case29             Case30        Case31           Case32
+penetration rates and PHS ratio forms , as shown in TABLE Ⅰ. It
+can be observed that in the table, each row of cases has the same
+wind penetration but different PHS ratio, while each column of
+cases is the opposite.
+                       3.5×109              TUC       FCUC/TUC       PHS-FCUC/TUC
+                                                                                                               8                                     3.5×109                       TUC       FCUC/TUC        PHS-FCUC/TUC
+                                                                                                                                                                                                                                         8
+                       3.0×10   9                                                                              7                                     3.0×10   9                                                                          7
+
+                       2.5×10   9                                                                              6                                     2.5×10   9                                                                          6
+    Cost(CNY)
+
+
+
+
+                                                                                                                                         Cost(CNY)
+                                                                                                                   Proportion
+
+
+
+
+                                                                                                                                                                                                                                             Proportion
+                       2.0×109                                                                                 5                                     2.0×109                                                                             5
+                                9                                                                              4                                              9                                                                          4
+                       1.5×10                                                                                                                        1.5×10
+                                                                                                               3                                                                                                                         3
+                       1.0×109                                                                                                                       1.0×109
+                                                                                                               2                                                                                                                         2
+                       5.0×108                                                                                                                       5.0×108
+                                                                                                               1                                                                                                                         1
+                           0.0                                                                                                                           0.0
+                                      Case1 Case5 Case9 Case13 Case17 Case21 Case25 Case29                                                                                     Case2 Case6 Case10 Case14 Case18 Case22 Case26 Case30
+
+                                    Fig. 2. Cost of three models (PHS ratio=6.14%).                                                                                  Fig. 3. Cost of three models (PHS ratio=12.28%).
+
+                       3.5×109              TUC       FCUC/TUC       PHS_FCUC/TUC
+                                                                                                               8                                     3.5×109                       TUC       FCUC/TUC         PHS_FCUC/TUC
+                                                                                                                                                                                                                                         8
+                       3.0×10   9                                                                              7                                     3.0×10   9                                                                          7
+
+                       2.5×10   9                                                                              6                                     2.5×10   9                                                                          6
+    Cost(CNY)
+
+
+
+
+                                                                                                                                         Cost(CNY)
+                                                                                                                   Proportion
+
+
+
+
+                                                                                                                                                                                                                                             Proportion
+                       2.0×10   9                                                                              5                                     2.0×10   9                                                                          5
+                                9                                                                              4                                              9                                                                          4
+                       1.5×10                                                                                                                        1.5×10
+                                                                                                               3                                                                                                                         3
+                       1.0×109                                                                                                                       1.0×109
+                                                                                                               2                                                                                                                         2
+                       5.0×108                                                                                                                       5.0×108
+                                                                                                               1                                                                                                                         1
+                           0.0                                                                                                                           0.0
+                                      Case3 Case7 Case11 Case15 Case19 Case23 Case27 Case31                                                                                    Case4 Case8 Case12 Case16 Case20 Case24 Case28 Case32
+
+                                    Fig. 4. Cost of three models (PHS ratio=24.56%).                                                                               Fig. 5. Cost of three models (PHS ratio=36.84%).
+
+                                                  TUC                                                                    FCUC                                                                    PHS-FCUC
+                                                                                                                                                                                                                                       4.2×106
+                       73.40%                                                                73.40%                                                                           73.40%
+
+                                                                                                                                                                                                                                       3.5×106
+                                                                                                                                                                                                                                                          Wind curtailment(MW)
+
+
+                       64.76%                                                                64.76%                                                                           64.76%
+    Wind penetration
+
+
+
+
+                                                                          Wind penetration
+
+
+
+
+                                                                                                                                                           Wind penetration
+
+
+
+
+                       51.81%                                                                51.81%                                                                           51.81%
+                                                                                                                                                                                                                                       2.8×106
+                       43.18%                                                                43.18%                                                                           43.18%
+                                                                                                                                                                                                                                       2.1×106
+                       30.22%                                                                30.22%                                                                           30.22%
+
+                       21.59%                                                                21.59%                                                                           21.59%                                                   1.4×106
+
+                       12.95%                                                                12.95%                                                                           12.95%
+                                                                                                                                                                                                                                       7.0×105
+                        4.32%                                                                4.32%                                                                            4.32%
+                                                                                                                                                                                                                                       0.0
+                                    6.14%    12.28%    24.56%    36.84%                                6.14%   12.28%           24.56%       36.84%                                    6.14%     12.28%    24.56%   36.84%
+                                    Share of pumped hydro storage                                       Share of pumped hydro storage                                                    Share of pumped hydro storage
+
+                                                                                                      Fig. 6. Wind curtailment of three models.
+
+
+
+
+                                                                                                                                560
+                         Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+    Cost                                                                            and table, it can be observed that the adequacy of system inertia
+                                                                                     follows this order: PHS-FCUC > FCUC > TUC. Furthermore,
+    Fig. 2 to Fig. 5 respectively illustrate the relationship                        even with PHS participating in PFR, at high wind penetration,
+between cost and wind penetration for three models under four                        the system inertia is approaching a severely insufficient level.
+different scenarios of PHS ratios. In these figures, the bar chart
+represents the variation of cost with wind penetration for the                                                                  V. CONCLUSION
+TUC model, with the left y-axis as the coordinate axis. The line
+charts depict the cost of the FCUC and PHS-FCUC models.                                   This paper proposals a PHS-FCUC model and draws the
+Both models' cost have been normalized with respect to the TUC                       following conclusions through the design of multiple scenario
+model's cost at the same wind penetration, represented on the                        cases and the comparison of different models' solution results: 1)
+right y-axis as a proportion relative to the cost of the TUC model.                  It is crucial to consider dynamic frequency constraints in the UC
+                                                                                     problem, especially in scenarios with high wind penetration. 2)
+    From the perspective of increasing wind penetration, in the                      The participation of PHS in PFR has a positive impact on
+four figures, the cost of all three models decreases first and then                  improving economic and environmental benefits, as well as
+increases as the wind penetration increases. The cost decreases                      increasing wind energy utilization. Its significance becomes
+because with more wind power integrated into the grid, some                          more prominent as the wind penetration increases. 3) In power
+synchronous generators can be taken offline, reducing their                          systems dominated by RES, relying solely on synchronous
+generation cost. However, when the wind penetration reaches a                        generators is insufficient to support system inertia. It is
+certain level, due to the intermittent nature of wind power and                      necessary to consider the involvement of RES in frequency
+its peak generation during nighttime (the so-called anti-peak                        regulation and explore demand-side response measures.
+characteristics), there are timeslots when wind power cannot be
+fully absorbed. Additionally, due to operational constraints of                                                                      APPENDIX
+synchronous generators, they cannot be shut down abruptly,
+leading to curtailment of wind power, resulting in increased cost                        The expressions for 1 , 2 and m1-m5 are as follows:
+(by the punishment for wind curtailment). Compared to TUC,
+the occurrence of such a "turning point" in FCUC and PHS-                                                                             aKGTG
+FCUC corresponds to a lower wind penetration. This is because                                                                   1 
+                                                                                                                                      TG b  1
+                                                                                                                                                 2
+they schedule more synchronous generators due to frequency                                                                                                               (36)
+constraints, resulting in larger wind curtailment and                                                                           
+synchronous generator cost.                                                                                                        aKG
+    Wind curtailment
+                                                                                                                                 2
+                                                                                                                                       TGb  1 e
+    To study the wind curtailment in the PHS-FCUC for each                                              akG2 RT TR2 ( kG RT  1)(kG RT TR  TW )
+case, a heatmap is created as shown in Fig. 6, with the results of                          m =
+                                                                                         1 (k R T  T )(k R T  0.5T )(k R T b  1) 2
+TUC and FCUC used as references. From the figure, it can be                                       G T R        G     G T R          W     G T R
+
+observed that the wind curtailment in TUC for the same case is                                          akGTG (TG  TR )(TG  TW )
+much less than the other two models. This is due to the same                            m2 
+                                                                                                (TG  0.5TW )(TG b  1) 2 ( kG RT TR  TG )
+reasons explained earlier in the comparison of cost results.
+Additionally, it can be seen that FCUC has the lowest wind                                     3                     akGTW2 (TR  0.5TW )
+penetration when wind curtailment occurs. Furthermore,                                    3m      
+                                                                                                4 (TG  0.5TW )(0.5TW b  1) 2 (kG RT TR  0.5TW )
+investing more in PHS at the same wind penetration can reduce
+wind curtailment.                                                                                         akG (TR b  1)(TW b  1)
+                                                                                         m4 
+                                                                                                (T G
+                                                                                                      b  1)(0.5TW b  1)( kG RT TR b  1)e
+             TABLE II.        SYSTEM INERTIA OF THREE MODELS                                                                                                              (37)
+                                                                                                2akG
+     Model                 Hmax                Hmin              Haverage                m5              
+                                                                                                   e       (TG b  1) 2 (0.5TW b  1) 2 ( kG RT TR b  1) 2
+       TUC                4.24s               0.23s               2.10s
+      FCUC                4.24s               1.19s               2.62s                                       5
+
+    PHS_FCUC              4.24s               2.57s               3.12s                                       4
+                                                                                          System inertia(s)
+
+
+
+
+                                                                                                              3
+    System inertia
+    To study the system inertia in the PHS-FCUC model, the                                                    2
+system inertia is calculated based on the optimization results,
+with TUC and FCUC used as references. The distribution of                                                     1
+system inertia for each model in these 32 cases is shown in Fig.
+7, and the maximum, minimum, and average inertia values for                                                   0
+each model are presented in TABLE Ⅱ. It is usually considered                                                            TUC                  FCUC             PHS_FCUC
+that the system inertia is adequate when it is greater than 4s and
+severely insufficient when it is less than 2s. Based on the figure                                                Fig. 7. System inertial distribution of three models.
+
+
+
+
+                                                                               561
+            Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+                                                                                                   IOP Conf. Ser. Earth Environ. Sci., vol. 512, no. 1, p. 012108, Jun. 2020,
+        0.25b 4 kG RT TR2TGTW 2  0.5b 3 kG RT TR2TGTW  0.5b 2 kG RT TR2TG                     doi: 10.1088/1755-1315/512/1/012108.
+                                                                                            [5] Z. Zhang, E. Du, F. Teng, N. Zhang, and C. Kang, “Modeling Frequency
+        0.5b kG RT TRTGTW  0.25b kG RT TRTGTW  bkG RT TRTG 
+             3               2          2
+                                                                                                  Dynamics in Unit Commitment With a High Share of Renewable Energy,”
+       
+       0.75b kG RT TR TW  0.25b kG RT TRTW  0.5bkG RT TRTW 
+               2         2            2            2                            (38)              IEEE Trans. Power Syst., vol. 35, no. 6, pp. 4383–4395, Nov. 2020, doi:
+                                                                                                 10.1109/TPWRS.2020.2996821.
+        0.5kG RT TR  0.75b 2TGTRTW  0.25b 2TGTW2  0.5bTGTW                              [6] H. Chavez, R. Baldick, and S. Sharma, “Governor rate-constrained OPF
+                                                                                                 for primary frequency control adequacy,” IEEE Trans. Power Syst., vol.
+        0.5T  0.25b T T  bT T  0.5T  0.75T
+                          2    2                                               
+        G                  R W      R W           R        W                                     29, no. 3, pp. 1473–1480, 2014, doi: 10.1109/TPWRS.2014.2298838.
+                                                                                              [7] P. Kundur, Power System Stability and Control, New York, NY, USA:
+                                  REFERENCES                                                       McGraw-Hill, 1994.
+[1]   Y. Yuan, Y. Zhang, J. Wang, Z. Liu, and Z. Chen, “Enhanced Frequency-                   [8] M. L. Chan, R. D. Dunlop, and F. Schweppe, “Dynamic Equivalents for
+      Constrained Unit Commitment Considering Variable-Droop Frequency                             Average System Frequency Behavior Following Major Distribances,”
+      Control From Converter-Based Generator,” IEEE Trans. Power Syst., vol.                       IEEE Trans. Power Appar. Syst., vol. PAS-91, no. 4, pp. 1637–1642, Jul.
+      38,     no.      2,     pp.      1094–1110,      Mar.      2023,      doi:                   1972, doi: 10.1109/TPAS.1972.293340.
+      10.1109/TPWRS.2022.3170935.                                                             [9] Q. Shi, F. Li, and H. Cui, “Analytical Method to Aggregate Multi-
+[2]   F. Teng, V. Trovato, and G. Strbac, “Stochastic Scheduling with Inertia-                     Machine SFR Model With Applications in Power System Dynamic
+      Dependent Fast Frequency Response Requirements,” IEEE Trans. Power                           Studies,” IEEE Trans. Power Syst., vol. 33, no. 6, pp. 6355–6367, Nov.
+      Syst.,   vol.    31,    no.     2,    pp.    1557–1566,     2016,     doi:                   2018, doi: 10.1109/TPWRS.2018.2824823.
+      10.1109/TPWRS.2015.2434837.                                                             [10] N. R. Ullah, T. Thiringer, and D. Karlsson, “Temporary Primary
+[3]   H. Ahmadi and H. Ghasemi, “Security-Constrained Unit Commitment                              Frequency Control Support by Variable Speed Wind Turbines— Potential
+      With Linearized System Frequency Limit Constraints,” IEEE Trans.                             and Applications,” IEEE Trans. Power Syst., vol. 23, no. 2, pp. 601–612,
+      Power Syst., vol. 29, no. 4, pp. 1536–1545, Jul. 2014, doi:                                  May 2008, doi: 10.1109/TPWRS.2008.920076.
+      10.1109/TPWRS.2014.2297997.                                                             [11] P. Yi et al., “Calculation of the critical inertia of a power system
+[4]   L. Hengxian et al., “Optimization model of high-frequency second                             considering frequency security constraints,” Qinghua Daxue
+      defense line of generator tripping based on frequency safety constraints,”                   XuebaoJournal Tsinghua Univ., vol. 62, no. 10, pp. 1721–1729, 2022, doi:
+                                                                                                   10.16511/j.cnki.qhdxxb.2022.21.013.
+
+
+
+
+                                                                                        562
+            Authorized licensed use limited to: Tsinghua University. Downloaded on January 30,2026 at 10:04:03 UTC from IEEE Xplore. Restrictions apply.
+

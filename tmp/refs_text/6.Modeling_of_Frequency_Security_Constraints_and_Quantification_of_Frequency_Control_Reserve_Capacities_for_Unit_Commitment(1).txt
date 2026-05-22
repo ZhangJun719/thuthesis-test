@@ -1,0 +1,1009 @@
+2080                                                                                IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+
+       Modeling of Frequency Security Constraints and
+        Quantification of Frequency Control Reserve
+              Capacities for Unit Commitment
+                   Likai Liu , Zechun Hu , Senior Member, IEEE, Yilin Wen , Student Member, IEEE,
+                                        and Yuxin Ma, Student Member, IEEE
+
+
+   Abstract—The high penetration of converter-based renewable                   TG                   Traditional generator.
+energy sources has brought challenges to the power system fre-                  UC                   Unit commitment.
+quency control. It is essential to consider the frequency security
+constraints and frequency control reserve requirements in unit                  Indices & sets
+commitment (UC). First, a novel extreme learning machine-based                  n                    Index of buses.
+method is proposed to approximate the highly nonlinear frequency                t                    Index of dispatch periods.
+nadir constraint (FNC) by a set of linear constraints. Second,                  I, J                 Set of TGs and converter-based DSFRs.
+considering the variation of the frequency insecurity risk under
+the changing operational condition, we propose to optimize the pri-             W, S                 Set of wind and solar power plants.
+mary frequency control (PFC) droop gains and reserve capacities                                     Set of power transmission lines.
+in the UC model to provide diverse control efforts in different risk            Parameters
+levels adaptively. Third, a secondary frequency control (SFC) re-
+                                                                                B                    Susceptance of the transmission line.
+serve capacity quantification method is proposed by combining the
+Copula theory and distributionally robust optimization technique.               C SU                 Start-up cost of generator.
+The UC simulation is conducted on the IEEE 118-bus system to                    CiSpin ,CiSFC        Spinning and SFC reserve costs.
+test the proposed optimal PFC droop gain strategy and SFC re-                   D, H                 Normalized damping and inertia factors of the
+serve capacity quantification method. Simulation results show that                                   centralized frequency response model.
+the proposed optimal PFC droop gain strategy is better than the
+traditional fixed PFC droop gain setting on economic efficiency and             F Re                 High-pressure turbine fraction of the reheat
+operational flexibility. Besides, the SFC reserve capacity calculated                                steam turbine.
+                                                                                     Nadir/QSS
+by the proposed method is more appropriate than the actual SFC                  Δfmax                Nadir/quasi-steady-state frequency deviation
+reserve capacity in the historical operation.                                                        limit.
+   Index Terms—Unit commitment, frequency security constraints,                 L                    Power system load power.
+frequency control reserve requirement, primary frequency control.               M̄i , M i            Upper and lower limits of the PFC droop gain
+                                                                                                     of frequency regulation resource i.
+                           NOMENCLATURE                                         P max ,P min         Maximum and minimum power outputs of TG.
+                                                                                P Fore               Forecasted power output of a renewable gener-
+Abbreviation                                                                                         ation resource.
+FNC                Frequency nadir constraint.                                  Pb                   Base operational point of DSFR.
+DSFR               Demand-side flexible resource.                               ΔP, Δf               Power imbalance and frequency deviation.
+FNCPD              Frequency nadir constrained power distur-                     Op+/−
+                                                                                rReq                 Upward/downward operation reserve require-
+                   bance.                                                                            ment.
+PFC                Primary frequency control.                                    SFC
+                                                                                rStep                Step size of capacity when calculating SFC
+RoCoF              Rate of change of frequency.                                                      reserve requirement.
+ELM                Extreme learning machine.                                     SFC
+                                                                                rmin                 Minimum SFC reserve capacity in historical
+SFC                Secondary frequency control.                                                      data.
+                                                                                Rg ,Rb               Droop factors of TG and DSFR.
+   Manuscript received 27 September 2022; revised 19 January 2023; accepted     RoCoFmax             Rate of change of frequency maximum limit.
+26 February 2023. Date of publication 6 March 2023; date of current ver-
+sion 26 December 2023. This work was supported by the Key Research and          S g/b , S base       Capacity of TG/DSFR and power base value.
+Development Program of Inner Mongolia, China under Grant 2021ZD0039.            T Go ,T Tu           Governor and turbine time constant of TG.
+(Corresponding author: Zechun Hu.)                                              T ON ,T OFF          Minimum online and offline times of TG.
+   The authors are with the Department of Electrical Engineering, Tsinghua
+University, Beijing 100084, China (e-mail: llk17@mails.tsinghua.edu.cn;         T Re                 Reheater time constant of TG.
+zechhu@tsinghua.edu.cn; wen-yl20@mails.tsinghua.edu.cn).                        T Co                 Converter time constant of DSFR.
+   Color versions of one or more figures in this article are available at       V                    Ramp rate of a generation resource.
+https://doi.org/10.1109/TPWRS.2023.3252502.
+   Digital Object Identifier 10.1109/TPWRS.2023.3252502                         W                    Capacity of the transmission line.
+
+
+                        0885-8950 © 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                      See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+LIU et al.: MODELING OF FREQUENCY SECURITY CONSTRAINTS AND QUANTIFICATION OF FC RESERVE CAPACITIES FOR UC                                                  2081
+
+
+
+φgi,k , ϕgi,k           First-degree/constant term coefficient of the                power system security. Zhang et al. used the deep neural network
+                        piecewise-linear generation cost function of                 (DNN) to approximate the original FNC by a set of mixed integer
+                        generator i on the k th segment.                             linear constraints [16], [17]. By adding a margin to the obtained
+Decision variables                                                                   linear constraints, it is guaranteed that no unsafe operation plan
+Pg              Base operational point of TG.                                        will be identified as a safe one. However, the DNN-based FNC
+rOp+/−          Upward/downward operation reserve capacity.                          introduces a large number of additional integer variables (not
+rSpin+/−        Upward/downward spinning reserve capacity.                           the UC on/off variables), which increase the computational
+rPFC+ , rPFC− Upward and downward PFC reserve capacities.                            complexity of FNC approximation and the UC problem.
+rSFC+ , rSFC− Upward and downward SFC reserve capacities.                               Another critical issue is the variable risk of frequency in-
+xg              Binary variable representing the ON/OFF sta-                         security. The large-scale integration of renewable generations
+                tus of TG.                                                           increases the variation ranges of key parameters in the frequency
+xPFC            Binary variable indicating whether a regulation                      response model [18], [19], such as the inertial level, resulting
+                resource participates in PFC.                                        in the varying risk of frequency insecurity. The droop gain
+y, z            Binary variables representing the start-up and                       decides the power regulation from PFC, which has prominent
+                shutdown processes of TG.                                            influences on the frequency security. Nevertheless, the droop
+K g ,K b        Droop gains of TG and DSFR.                                          gains of PFC resources are typically fixed, which cannot accom-
+θ               Voltage angle of the bus.                                            modate the volatile risk of the frequency insecurity. Nowadays,
+                                                                                     most generators adopt digital electro-hydraulic governors, and
+                                                                                     they can change PFC droop gains according to the secure
+                               I. INTRODUCTION                                       operation requirement of the power system [20]. Thus, this
+        ARBON neutral has become a consensus of most countries                       paper proposes a novel strategy to change the droop gains of
+C       in the world. To achieve this ambitious goal, 33% and 25%
+of the total power generation should be provided by wind and
+                                                                                     PFC resources hourly and optimize them at the day-ahead UC
+                                                                                     stage.
+solar by 2050 [1]. The high penetration of renewable generations                        Apart from ensuring frequency security by PFC, power sys-
+will lower the system inertia level and intensify the power                          tems also need SFC to guarantee the frequency quality. SFC
+fluctuation, jeopardizing the frequency quality and increasing                       requires a certain reserve capacity to counteract the power fluctu-
+the risk of frequency instability [2], [3], [4]. Thus, it is essential               ation, while excessive reserve capacity increases the operational
+to consider the frequency control in power system scheduling.                        cost. Therefore, a proper setting of SFC reserve capacity is also
+   The results of unit commitment will determine the frequency                       essential to operate the power system safely and economically
+response model and the largest power loss under N-1 contin-                          [21], [22], [23], [24].
+gency [5]. They both have significant influences on the power                           Traditional methods of the SFC reserve capacity calculation
+system frequency security. Thus, considering frequency security                      are usually based on operational experience [25], [26], [27], [28].
+constraints in UC has been an active research direction recently                     The significant improvements in power system informatization
+[6].                                                                                 and fast developments in data science enable more scientific
+   The frequency security constraints require the RoCoF, quasi-                      approaches to determine the SFC reserve capacity.
+steady-state frequency deviation, and frequency nadir within                            Historical operation data contain the relationship among
+their limits [7], among which the FNC is highly nonlinear [8]. To                    power fluctuation, SFC reserve capacity, and frequency control
+preserve the linearity of the power system scheduling models,                        performance, which can be utilized to determine the SFC reserve
+several methods have been proposed to simplify the FNC. The                          capacity. Yang et al. proposed to evaluate the SFC reserve
+first kind of method assumes that the regulation resource changes                    capacity adequacy by calculating the conditional probability
+its output with a constant ramp rate during the primary frequency                    of reaching the control performance standard under the avail-
+control process [9], [10], which is not consistent with the droop                    able SFC reserve capacity [24]. The fluctuation intensities of
+control strategy adopted by the frequency regulation resources.                      loads and renewable generations are time-varying, making the
+The second type [11], [12], [13] utilizes the multistage approx-                     requirement of SFC reserve capacity also time-dependent. Nev-
+imation. In the first stage, the full-order frequency response                       ertheless, this method does not utilize the information of future
+model is simplified and reduced to a low-order model, and                            power fluctuations. Zhang et al. built a multiple linear regression
+the nonlinear frequency nadir formulation is derived from this                       model, which reflects the relationship among the power fluctua-
+model. The second stage is to fit the frequency nadir expression                     tion, SFC reserve capacity, and frequency control performance,
+through piecewise linearization. It has been proved in [14] that                     to calculate the SFC reserve requirement [23]. However, the
+the accuracy of the second method is better than that of the first.                  regression-based method cannot reflect and manage the risk of
+However, the fitting error may be superposed and amplified in                        frequency control limit violation, which is less flexible than the
+this multistage approximation method. The third type utilizes                        probability-based method. Moreover, the existing methods may
+the machine learning technique to linearize the FNC. Lagos                           face challenges when the historical data are insufficient or inac-
+et al. utilized the optimal decision tree to fit the original FNC                    curate, because the established relationship may be unfaithful.
+[15], but the decision-tree based method may identify the unsafe                     And this may result in errors when calculating the SFC
+operation plan as a safe one, which has a large influence on the                     reserve capacity requirement. This situation often happens
+
+
+                Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+2082                                                                               IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+while more and more wind power or solar power plants integrate                 system frequency security. Therefore, it is essential to consider
+to the grid.                                                                   frequency security constraints in UC optimization.
+   Most of the existing literature only considers the post-fault fre-
+quency security constraints or mainly focuses on the frequency                 B. Merit of Optimizing PFC Droop Gains in UC
+control reserve capacity in the UC problem, while both of these
+                                                                                  In addition to the large-scale integration of centralized re-
+two factors affect the UC optimization. Zhang et al. made a
+                                                                               newable power generations, electric vehicles and distributed
+preliminary study considering the two factors simultaneously
+                                                                               generations on the demand side are also proliferating. The
+[29], where the primary frequency response is simplified as a
+                                                                               increasing converter-interfaced resources have led to significant
+constant ramp function of time, and the SFC reserve capacity is
+                                                                               heterogeneities in power system generation and load resources.
+determined without properly considering the frequency control
+                                                                               Besides, their power injections/consumptions are strongly ran-
+performance.
+                                                                               dom and fluctuant, making the frequency response parameters
+   To compensate for the insufficiency of the existing research,
+                                                                               highly variational and significantly influencing the frequency
+this paper proposes a UC model considering the frequency se-
+                                                                               security constraints. For example, a higher risk of the FNC
+curity constraints and frequency control capacity requirements.
+                                                                               violation exists when the system inertia level is lower than its
+The major contributions are summarized as follows:
+                                                                               average value.
+   1) A novel extreme learning machine-based FNC lineariza-
+                                                                                  The droop gain decides the power adjustment quantity from
+       tion method is proposed in this paper, whose fitting accu-
+                                                                               PFC, which substantially affects the quasi-steady-state fre-
+       racy is higher than the existing methods.
+                                                                               quency and frequency nadir. Nevertheless, the static and fixed
+   2) The droop gains of frequency regulation resources are
+                                                                               droop gains may face challenges in dealing with the dynamic-
+       optimized in the UC model to provide the PFC service
+                                                                               changing frequency response parameters. This study proposes to
+       adaptively considering different risks of frequency inse-
+                                                                               combat the dynamic-changing control system with the dynamic-
+       curity.
+                                                                               changing PFC droop gain. Specifically, droop gains of PFC
+   3) A novel SFC reserve capacity calculation method is pro-
+                                                                               resources are set hourly and optimized in the day-ahead UC
+       posed based on the Copula theory and distributionally
+                                                                               stage.
+       robust optimization technique.
+                                                                                  The benefits of this strategy lie in two aspects: first, the
+   The remainder of the paper is organized as follows. Section II
+                                                                               variable droop gain allows a PFC resource to make different
+introduces the basic idea of this paper. The frequency security
+                                                                               control efforts in different operational risks, which helps to
+constraints are developed in Section III. Section IV introduces
+                                                                               improve the frequency security; second, the variable droop gain
+the data-driven SFC reserve capacity calculation method. The
+                                                                               can decrease the number of generators that are forced being
+proposed UC model is given in Section V. Section VI presents
+                                                                               started to guarantee the frequency security constraints, thereby
+the numerical experiments. Section VII concludes this paper.
+                                                                               saves the power system operational cost. The PFC droop gains
+                                                                               are coupled with the ON/OFF statuses of generators, so droop
+                   II. RESEARCH MOTIVATIONS                                    gains should be optimized in the UC stage.
+   The power balance in power systems is typically achieved by
+three coordinated processes: the day-ahead unit commitment,                    C. Necessity of Considering Frequency Control Capacity
+intra-day economic dispatch, and real-time frequency control.                  Requirements in Unit Commitment
+The power fluctuations in traditional power systems are mild                      Power systems need certain frequency control reserve capac-
+because they mainly come from the load demands, leading to a                   ities to counteract the power fluctuations. Online TGs provide
+relatively low difficulty for system frequency control. The high               the majority of frequency control reserve. The allocation of
+penetration of renewable generations has increased the difficulty              frequency control reserve capacities and the dispatch of power
+of power system frequency control. Thus, the frequency control                 generation resources are two closely coupled problems, which
+requirements should be more carefully considered during the                    should be jointly optimized in the UC stage to improve the
+power system scheduling process.                                               economic efficiency of power system operation.
+                                                                                  The calculation of PFC and SFC reserve requirements is es-
+                                                                               sential for operating the power system safely and economically.
+A. Necessity of Considering Frequency Security Constraints in
+                                                                               Based on the droop gain of a PFC resource and the maximum al-
+Unit Commitment
+                                                                               lowable frequency deviation of the system, the maximum power
+  UC determines the on-off statuses of TGs, and thus directly                  support that needs to be provided by this resource during PFC
+decides the system inertia and available PFC resources. More-                  can be calculated, and PFC reserve capacity can be determined.
+over, the most significant power disturbance in power system                   Nevertheless, SFC reserve requirement is mainly determined by
+operation is generally the dropping of the generator with the                  operational experience, which may be unsafe and uneconomical
+highest power output, which also depends on the UC results.                    under the largely variable operating conditions caused by the
+These three factors significantly impact the system frequency                  high proportion of renewable generations. Therefore, the deter-
+deviation after the equipment failure, so the operational plan                 mination of the SFC reserve requirement is also an important
+obtained from UC has prominent influences on the post-fault                    issue.
+
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+LIU et al.: MODELING OF FREQUENCY SECURITY CONSTRAINTS AND QUANTIFICATION OF FC RESERVE CAPACITIES FOR UC                                              2083
+
+
+
+
+Fig. 1.   Centralized frequency response model.
+
+
+
+    III. FREQUENCY SECURITY CONSTRAINTS AND PRIMARY
+                                                                                 Fig. 2.   Extreme learning machine-based prediction model of FNCPD.
+                   FREQUENCY CONTROL
+A. Frequency Security Constraints
+   Fig. 1 illustrates a centralized frequency response model com-                formulation very complex. To simplify the model, authors in
+prised of TGs and converter-interfaced DSFRs, such as battery                    [13], [30] omit the regulator deadband, the governor and turbine
+energy storage systems. It is assumed that the renewable gener-                  blocks of TG, and assume that T Re = T  T Co ≈ 0. Then,
+ation resource neither provides inertia response nor participates                the FNC after a stepwise disturbance ΔPe (s) = −ΔP/s is
+in frequency control in this paper. For a TG without a reheater,                 formulated as (4). The detailed derivations can be found in [13],
+F Re and T Re are set as 0.                                                      [30].
+   To guarantee frequency security, the power system operator                      nadir                     |ΔP |
+                                                                                  Δf     =                          
+requires some post-fault dynamic frequency metrics must stay                                                    g
+                                                                                                  S base · D + R + R
+                                                                                                                     b
+within their limitations. These frequency security metrics are
+                                                                                                     ⎛                            ⎞
+introduced as follows.                                                                                               
+                                                                                                             T Rg
+                                                                                                                    −F
+   1) RoCoF: In the first few seconds following the large power                                      ⎜                           ⎟
+disturbance, the frequency droop is only arrested by the inertia                                  ×⎜ ⎝1 +                e−ζωn tm ⎟
+                                                                                                                                  ⎠ ≤ Δfmax
+                                                                                                                                        Nadir
+                                                                                                                  2H
+response from the online synchronous units. To avoid triggering
+the RoCoF relay, the RoCoF in a measurement window should be
+                                                                                                                                                       (4)
+limited. The RoCoF constraint can be guaranteed by restricting
+the highest value of RoCoF, which happens at the very instant                       The above FNC is highly nonlinear because the parameters
+                                                                                   g
+of the outage.                                                                   R  , R
+                                                                                        b
+                                                                                          , F , H, ζ, ωn , and tm depend on the ON/OFF statuses
+                            |ΔP |
+                                                                                 of generators and the droop gains of the PFC resources, making
+                ˙ 
+                fmax  =              ≤ RoCoFmax              (1)               the power system scheduling model a nonlinear programming
+                           2H · S base                                           problem that is computationally intractable.
+   2) Quasi-Steady-State Frequency Deviation: A few seconds
+after the power disturbance, PFC will arrest the frequency                       B. Extreme Learning Machine-Based FNCPD Forecast Model
+decay and then recover it to the quasi-steady-state. The quasi-
+steady-state frequency deviation and its security constraint are                    As shown in (4), the frequency nadir is proportional to the
+expressed as follows                                                             power disturbance, implicating that the frequency deviation lim-
+                                                                                              Nadir
+                                                                                 itation Δfmax      corresponds to a maximum tolerable disturbance
+                                      |ΔP |                                      power ΔP of the power system. Furthermore, the FNC can
+          Δf QSS =                                  ≤ Δfmax
+                                                          QSS
+                                                              ,           (2)
+                      S base ·            g
+                                     D + R + R
+                                               b                                 be ensured by restricting the TGs’ power outputs below the
+                                                                                 FNCPD. However, FNCPD changes with the operational state
+       g                                                                         of the power system (decision variables of the UC problem).
+where R   and Rb
+                   are the integrated droop factors of TGs and
+DSFRs, as                                                                        In this paper, a new extreme learning machine-based model
+                                                                                is designed for the FNCPD forecast task, as shown in Fig. 2.
+  g      1      g K g                1              Kjb                      The proposed network constitutes a linear mapping from the
+ R = base ·       Si · gi , R  b
+                                   = base ·       Sjb · b .
+       S                Ri            S                 Rj                       decision variables to the FNCPD, so it can be used for FNC
+              i∈I                            j∈J
+                                                                                 linearization.
+                                                                          (3)
+                                                                                    In the first part of the network, the original parameters of each
+   3) Frequency Nadir: The frequency response model shown                        TG/RES are transformed by a linear function and input to the
+in Fig. 1 is a high order model, making the frequency nadir                      sigmoid activation function ϑ, and the output of the sigmoid
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+2084                                                                                      IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+                                                                                                  
+activation function is the new synthetic parameter, as                                                   ỹl,k =L − 1, ∀k,
+                               
+                                                                                                 1≤l≤L
+ Ψηi/j = ϑ ag/b
+              η   · Φi/j + bg/b
+                             η    , ∀i ∈ I, j ∈ J , 1 ≤ η ≤ N ,
+                                                                               (5)               ỹl,k ∈ {0, 1} , ∀k, l.                                         (9)
+                 Δ                                          Δ                          Here, k and NS are the index and the number of training
+where  Φi = TiRe , TiGo , TiTu , FiRe , Rig , Hig ,
+                                                        Φj =
+                                                                                      samples, ΔPk and ΔP  k are the actual and predicted frequency
+  TjCo , Rjb . Although the sigmoid activation function in                            security margins of the kth data sample, respectively. The first
+this part of network is nonlinear, the input variables of this                        constraint is added because a negative prediction error of the
+part do not contain the decision variables of the power system                        FNCPD will result in an insecure case being misidentified as
+scheduling model. Thus, this part of network will not make                            a secure case. The second to fourth constraints represent the
+the proposed forecast model become nonlinear to the decision                          proposed prediction model, which is transformed from (8) by
+variables.                                                                            utilizing the big-M method.M is the auxiliary constant in the
+   In the second part of the network, the new characteristic                          big-M method, whose values is set as 1 in this paper. ỹl,k is the
+parameters along with the original parameters are multiplied by                       auxiliary variable used in the big-M method.
+                                        g/b
+the mechanical/electrical power gain Ki/j and the normalized                             The whole fitting process of the proposed method is proceeded
+capacity of TG/RES, as                                                                by solving an optimization problem. Therefore, it can avoid the
+               Si                       Si                                            superposition and amplification of the fitting error compared
+  Ψi = Kig ·        · Ψi , Φi = Kig · base · Φi , ∀i ∈ I, (6-a)                     with the multistage approximation method.
+              S base                   S
+               Pj                        Pj
+  Ψj = Kjb · base · Ψj , Φj = Kjb · base · Φj , ∀j ∈ J (6-b)                        D. Primary Frequency Control Constraints
+              S                         S
+  The total system inertia is calculated in the second part of                          This study proposes to combat the dynamic-changing control
+network, as                                                                           system with the variable PFC droop gain. When optimizing
+                                                                                    droop gains of the PFC resources, the following constraints
+            1         g                  
+      H= base ·                      g
+                        (Hi · Si · xi ) +      (Se · He ) , (7)                       should be added to the UC model:
+          S                                                                                                g/b
+                                 i∈I      e∈ε                                         xPFC
+                                                                                       i   · M i ≤ Ki,t ≤ xPFC
+                                                                                                           i   · M i,                              ∀i ∈ {I, J } ,
+where e and ε are the index and the set of other machines
+providing inertia.
+   In the third part of the network, the piecewise linearization                                                                                               (10)
+technique is utilized to fitting the frequency security margin:                            ≤ xUC
+                                                                                      xPFC    i , ∀i ∈ I,                                                      (11)
+                                                                                     i
+
+             ΔP  = min cl · [Ψ , Φ , H] +hl ,              (8)                                                               Pi,t
+                                 1≤l≤L                                                c · Ψ {I,J }\i , Φ {I,J }\i , HI\i +h ≥ base , ∀i ∈ I, , t
+                                                                                                                                 St
+where l and L are the index and number of segments of the                                                                                         (12)
+piecewise linear function, respectively, cl /hl is the coefficient
+vector/scalar of the first-degree/constant item of the piecewise                                      Pi,t
+                                                                                                                        ≤ RoCoF max , ∀i ∈ I, t
+linear function, Ψ is a vector composed of every TG’s Ψ i and                                              i,t · Pi
+                                                                                       2 · Ht · St − Hi,t · xUC
+                                                                                                 base               max
+
+every RES’s Ψ j , Φ is similar to Ψ .                                                                                                     (13)
+   By assuming that the damping coefficient D is in direct
+                                                                                                           Pi,t
+proportion to the load power, and choosing the load power as                                                               ≤ Δfmax
+                                                                                                                                 QSS
+                                                                                                                                     ,                     ∀i ∈ I, t
+                                                                                                     g/b
+the power base value Stbase , the normalized damping coefficient                                    Kj,t · Pj
+                                                                                                            max   Rj +St · D
+                                                                                                                       base
+
+D is a constant and can be omitted from the model.                                     j∈{I,J }\i
+                                                                                                                                                               (14)
+C. Training of the FNCPD Forecast Model                                                                   g/b
+                                                                                        PFC+/−          Ki,t
+  Most machine learning models are trained by the gradient                            ri,t          ≥        · Pimax · Δfmax
+                                                                                                                         Nadir
+                                                                                                                               ,               ∀i ∈ {I, J } , ∀t
+                                                                                                         Ri
+descent and backpropagation algorithms, and only the local                                                                                                     (15)
+optimal solution of the network parameters can be guaranteed.
+The proposed FNCPD prediction model is trained by solving the                            Equation (10) restricts the droop gain ranges of PFC re-
+mixed-integer linear programming problem below, so the global                         sources. Eq. (11) indicates that a TG in OFF state cannot partic-
+optimal solution can be found.                                                        ipate in the PFC. FNC is guaranteed by (12), where {I, J }\i
+                                                                                      means that the generator i is out of service. Constraint (12)
+                                  
+                                  NS
+                                                                                    requires that after tripping any single generator, the FNCPD
+               min                       ΔPk − ΔP  k
+       ΔP    k ,cl ,hl ,ỹl,k
+                                                                                      of the power system composed of other online generators and
+                                  k=1
+                                                                                      DSFRs should be larger than the power output of the failed
+   s.t. ΔPk − ΔP  k ≥ 0, ∀k,                                                         generator constraint. (13) and (14) are the RoCoF and steady
+                                                                                    frequency deviation constraints, respectively, and they are de-
+   0 ≤ cl · [Ψ , Φ , H]k +hl − ΔP  k ≤ ỹl,k · M, ∀k, l,                           veloped based on (1) and (2). Eq. (15) guarantees that the PFC
+
+                Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+LIU et al.: MODELING OF FREQUENCY SECURITY CONSTRAINTS AND QUANTIFICATION OF FC RESERVE CAPACITIES FOR UC                                                   2085
+
+
+
+reserve capacity is sufficient even when the frequency deviation               reserve capacity, is larger than the preset confidence coefficient
+reaches its upper limit. In constraints (12)–(14), Stbase changes              α, as
+for every UC optimization time interval because the load is                                                                            
+                                                                                 P |A2 | ≤ A∗2 |d ≤ d ≤ d, r − Δr ≤ rSFC ≤ r + Δr ≥ α
+chosen as the base power.
+                                                                                                                                             (17)
+   Remark 1: According to the theorem in [31], the droop gain K
+> 0 guarantees that the control system can converge to a unique                where A∗2 is the threshold value specified in the control perfor-
+stable equilibrium. In other words, the PFC droop gains obtained               mance standard, d is the set composed of the load, wind, and
+from our research will not damage the small-signal stability of                solar power variations, Δr is used to form the range of SFC
+the system.                                                                    reserve capacity, rSFC is the historical SFC reserve capacity.
+
+        IV. SFC RESERVE CAPACITY DETERMINATION                                 C. Copula-Based Joint Distribution Model
+   Properly setting the SFC reserve capacity is also essential                    The high-dimensional probability in (17) cannot be accurately
+to operate the power system safely and economically. This                      calculated through statistics on historical data. To solve this
+section introduces the proposed SFC reserve capacity calcu-                    problem, the conditional probability model (17) is built through
+lation method, whose objective is to choose a minimum SFC                      the Copula theory. Because errors are inevitable when construct-
+reserve capacity enough for the AGC system to satisfy the power                ing the probability model, distributionally robust optimization
+balancing control performance standard.                                        techniques are used to calculate the SFC reserve requirement
+                                                                               based on the built probability model.
+A. Power Balancing Control Performance Standard                                   Considering that the upward SFC reserve requirement is not
+   The North American Electric Reliability Corporation (NERC)                  related to the downward SFC reserve capacity and vice versa,
+has published several standards to measure frequency control                   the joint distribution of A2 , d, rSFC+ and that of A2 , d, rSFC− are
+performance [32]. Considering that the historical data are taken               built separately. To avoid repetitiveness, we use rSFC to denote
+from an actual control area adopting A1 /A2 standard, A1 /A2 stan-             rSFC+ or rSFC− in the following descriptions.
+dard is used as the control performance standard in this paper.                   Copula theory is an effective tool to build multivariate distri-
+The proposed method also applies to control areas adopting the                 bution [34]. It transforms the construction of joint cumulative
+CPS standard. The definition of A1 is the times of the area control            distribution into modeling the marginal distributions and fitting
+error (ACE) crossing zero within a stipulated timespan, and A2                 the Copula function. By utilizing the Copula theory, the joint
+is the average ACE over this period, as                                        cumulative distribution function (CDF) of A2 , d, and rSec is
+                                                                               shown as
+                                1
+                                    Γ                                                                    
+                       A2 =            ACEτ ,                         (16)       FA2 ,d,rSFC A2 , d, rSFC
+                                Γ τ =1                                                                                                           
+                                                                                  = CA2 ,d,rSFC FA2 (A2 ) , . . . , FdS (dS ) , . . . , FrSFC rSFC
+where Γ is the timespan, ACEτ is the τ th ACE in this period. A1                                                                                   (18)
+only qualitatively reflects whether the ACE crosses zero, while
+                                                                               where F is the cumulative distribution function, C is the Copula
+A2 quantitively shows the control performance. Therefore, the
+                                                                               function, FA2 (A2 ), FdS (dS ), and FrSFC (rSFC ) are the marginal
+quantification of the SFC reserve requirement is based on A2 in
+                                                                               CDFs of A2 , dS , and rSFC , respectively. The joint probability
+this research.
+                                                                               density function (PDF) fA2 ,d,rSFC of A2 , d, and rSFC is the
+                                                                               derivative of the joint CDF FA2 ,d,rSFC on A2 , d, and rSFC , as
+B. Criteria for Adequacy of SFC Reserve Capacity
+   In power systems, the power variations from load power and                                                                                
+                                                                                                      SFC
+                                                                                                            ∂FA2 ,d,rSFC A2 , d, rSFC
+renewable generations mainly cause frequency fluctuations. In                    f A2,d,r SFCA2 , d, r       =
+this paper, the changes of load power and renewable generations                                                         ∂A2 ∂d∂rSFC
+                                                                                                                                                   
+from the start to the end of a time interval are used to describe                   = ςA2 ,d,rSFC FA2 (A2 ) , . . . , FdS (dS ) , . . . , FrSec rSFC
+their variations. The power variation intensity is time-varying,                                    
+so it should be forecasted before calculating the SFC reserve                         · fA2 (A2 ) ·     fd (d) · frSFC (rSFC ).                     (19)
+capacity requirement of a time interval. In this research, the                                       d∈d
+extreme learning machine-based interval prediction method [33]                    The conditional PDF of A2 under d and rSFC can be calculated
+is utilized to forecast the ranges of the power variations. The                through dividing the joint PDF fA2 ,d,rSFC (A2 , d, rSFC ) by the
+forecasted power fluctuation intervals are denoted as [d, d],                  joint PDF fd,rSFC (d, rSFC ), as
+where d is composed of the lower limits of load, wind, and
+solar power variations and d is composed of the corresponding                                                f            SFC (A2 ,d,r
+                                                                                                                                          SFC
+                                                                                                                                              )
+                                                                                  fA2 |d,rSFC A2 |d, rSFC = A2f,d,r Sec (d,rSFC )
+upper limits.                                                                                                            d,r
+                                                                                                                                                            (20)
+                                                                                              SFC (FA2 (A2 ),...,FdS (dS ),...,Fr Sec (r     ))·fA2 (A2 )
+                                                                                                                                         SFC
+                                                                                       ς
+   Given the forecasted power fluctuation intervals [d, d], the                    = A2 ,d,r        ςd,rSFC (FdL (dL ),...,FrSec (r SFC ))
+SFC reserve capacity r should be selected to guarantee that
+the conditional probability of compliance of frequency control                    The joint PDF fd,rSFC (d, rSFC ) can be built in a similar way
+standard, under the predicted power fluctuations and chosen SFC                as (18), (19).
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+2086                                                                                IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+   There are many different functions that can be used as the
+Copula function C to build the joint distribution. This study first
+chooses the most commonly used functions, including Gaussian
+Copula, Student-t Copula, Clayton Copula, Gumbel Copula, and
+Frank Copula, to build the joint distribution (18). Then, the
+Bayesian information criterion (BIC) [35] is utilized to assess
+the fitting performances of different models, as
+                               
+                 BIC = −2 ln ˜l + q ∗ ln(X ),                (21)
+where q is the number of parameters that need to be fitted in
+the Copula function, ˜l represents the value of the maximum
+likelihood function [36], and X indicates the number of data
+points used in building the model.
+
+D. Distributionally Robust Chance Constraint
+   The historical data may be insufficient or inaccurate when
+newly integrated renewables exist, based on which the estimated                 Fig. 3.   The flowchart of SFC reserve capacity calculation.
+probability model is unfaithful. Furthermore, this may lead the
+calculated SFC reserve capacity requirement to be inappropriate.
+To handle the possible errors in the probability model, chance                    Then, (25) can be reformulated to a set of constraints accord-
+constraint (17) is reformulated as a distributionally robust chance             ing to [37, Corollary 5.1], as
+constraint, which requires that the chance constraint is satisfied
+                                                                                     ⎧
+for all the PDFs within the ambiguity set constructed from the                       ⎪            
+                                                                                                  U
+                                                                                     ⎪
+                                                                                     ⎪ λε + U1       σμ ≤ 0,
+samples [37], as                                                                     ⎪
+                                                                                     ⎪
+                                                                                   ⎪
+                                                                                     ⎪           μ=1
+                                                                                     ⎪
+                                                                                     ⎪          ∗
+                                                                                       A2,µ −A2 +αδ 0
+  min PQ |A2 | ≤ A∗2 |d ≤ d ≤ d, r−Δr ≤ rSFC ≤ r+Δr ≥ α.                             ⎪
+                                                                                     ⎪                 + γμ1 · (H − B · A2,μ ) ≤ σμ , ∀μ,
+   
+ Q∈P                                                                                 ⎨       1−α
+                                                                                       −A2,µ −A∗2 +αδ 0
+                                                                       (22)                             + γμ2 · (H − B · A2,μ ) ≤ σμ , ∀μ,           (26)
+                                                                                     ⎪
+                                                                                     ⎪
+                                                                                              1−α
+                                                                                     ⎪
+                                                                                     ⎪ δ 0 + γμ3 · (H − B · A2,μ ) ≤ σμ , ∀μ,
+ In this research, the ambiguity set P is built based on the                        ⎪
+                                                                                     ⎪ *                                     *
+                                                                                     ⎪
+                                                                                     ⎪ *A γμ1 − 1 , A γμ2 + 1 , A γμ3 * ≤ λ, ∀μ,
+Wasserstein metric. The distance between distributions Q1 and                        ⎪
+                                                                                     ⎪
+                                                                                     ⎪
+                                                                                     ⎩ 1 2 3
+                                                                                                    1−α           1−α          ∞
+Q2 defined by the Wasserstein metric is formulated as:                                 γμ , γμ , γμ ≥ 0, ∀μ,
+                                                         !
+DW (Q1 , Q2 ) = sup        f (ξ)Q1 (dξ) −     f (ξ)Q2 (dξ) ,                    where λ, σμ , γμ1 , γμ2 , γμ3 are auxiliary variables, μ and U are the
+                     f ∈L      Ξ                      Ξ
+                                                                                index and the total number of the data samples, respectively. H
+                                                                       (23)                                                                  Δ
+                                                                                and B are used to restrict the value space of A2 , as Ξ = {A2 ∈
+where ξ is the stochastic variable belonging to the value space                 R : Bξ ≤ H}.
+  Δ
+Ξ = {ξ ∈ R : Bξ ≤ H}, L denotes the spaces of all Lipschitz                        Constraints in (26) can be used to check whether an SFC
+functions with |f (ξ) − f (ξ  )| ≤ |ξ − ξ  | for all ξ1 , ξ2 ∈ Ξ. The         reserve capacity r is sufficient to fulfill the frequency control
+ambiguity set is defined as a Wasserstein ball that and can be                  standard. The flowchart of the SFC reserve requirement calcu-
+expressed as                                                                    lation is shown in Fig. 3. The upward and downward SFC reserve
+                      "                          #                            capacity requirements should be calculated separately.
+                P=Δ
+                        Q : DW P,     Q ≤ε ,                       (24)
+
+where P   is the empirical distribution constructed from the data                           V. MODIFIED UNIT COMMITMENT MODEL
+set composed of historical data and sample data taken from (20)
+                                                                                   The UC optimization model considering the frequency se-
+conditioned on the forecasted power variation intervals and the
+                                                                                curity constraints and frequency control capacity requirements
+SFC reserve capacity range [r − Δr, r + Δr], and ε is the radius
+                                                                                is developed in this section. The frequency security constraints
+of the Wasserstein ball.
+                                                                                and the constraints on PFC droop gain have been introduced in
+    Conditional value at risk (CVaR) is a risk measure that quan-
+                                                                                Section III. The SFC reserve capacity are determined according
+tifies the expected loss over the part of distribution beyond the
+                                                                                to Section IV, as shown in Fig. 4.
+confidence level [38]. The distributionally robust chance con-
+straint (22) is transformed by utilizing the CVaR approximation
+[39], as                                                                        A. Objective Function
+             $                                           %
+                    A2 −A∗2 −δ 0 −A2 −A∗2 −δ 0                                     The objective function of the UC model is to minimize the
+   max EQ max                     ,                , 0 +δ 0 ≤ 0.
+   Q∈P                 1−α             1−α                                     total operational cost, including the generation and start-up costs
+                                                              (25)              of TGs, as well as reserve costs of all frequency regulation
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+LIU et al.: MODELING OF FREQUENCY SECURITY CONSTRAINTS AND QUANTIFICATION OF FC RESERVE CAPACITIES FOR UC                                                 2087
+
+
+
+
+                                                                                                 
+                                                                                                 t−1
+                                                                                                                    
+                                                                                                            1 − xgi,τ ≥ yi,t TiOFF ,      ∀i ∈ I, t      (34)
+                                                                                              τ =t−TiOFF
+
+                                                                                   Equations (31) and (32) are the start-up and shutdown logical
+                                                                                 constraints for TGs. Equations (33) and (34) are the minimum
+                                                                                 online and offline time constraints of TGs.
+                                                                                   3) Operational Range Constraints:
+                                                                                                g/b  Spin+
+                                                                                              Pi,t +ri,t   ≤ Pimax xgi,t ,        ∀i ∈ {I, J } , t       (35)
+                                                                                                g/b   Spin−
+                                                                                              Pi,t − ri,t   ≥ Pimin xgi,t ,       ∀i ∈ {I, J } , t       (36)
+                                                                                    Equations (35), (36) restrict that the base operational points of
+                                                                                 the TGs and DSFRs plus/minus the upward/downward spinning
+                                                                                 reserve capacities are within their ranges.
+                                                                                    4) Ramp Rate Constraints:
+Fig. 4.   Framework of the proposed UC model.                                              Pi,t − Pi,t−1 ≤ xi,t Vi + yi,t Pimin ,      ∀i ∈ I, t         (37)
+                                                                                           Pi,t−1 − Pi,t ≤ xi,t−1 Vi + zi,t Pimin , ∀i ∈ I, t            (38)
+resources.                                                                          Equations (37) and (38) are the ramp rate constraints between
+                  +                                                              the adjacent dispatch points of the TG, where the start-up and
+                                   
+            Min.                  Gen
+                     CiSU yi,t + Ci,t                                            shutdown states are considered. The ramp rate constraints for
+                    t∈T       i∈I                                                DSFR are not considered because their ramp rates are fast.
+                                                                  ⎫                 5) Reserve Capacity Constraints:
+                                                               ⎬
+                          +              CiSpin ri,t
+                                                 Spin+   Spin−
+                                                       +ri,t            (27)         Spin+/−
+                                                                                    ri,t         ≥ ri,t
+                                                                                                       PFC+/−
+                                                                                                                 +ri,t
+                                                                                                                      SFC+/−      Op+/−
+                                                                                                                               +ri,t      , ∀i ∈ {I, J } , t
+                                                                 ⎭
+                              i∈{I,J }
+                                                                                                                                                         (39)
+   The generation cost of TG i can be formulated as follows:                                   SFC+/−          SFC+/−
+                                                                                             ri,t        ≥ rReq,t        ,                ∀t           (40)
+          Gen
+         Ci,t                  g
+              = max φgi,k · Pi,t + ϕgi,k , ∀i ∈ I, t.     (28)                      i∈{I,J }
+                     k≤K
+                                                                                               Op+/−          Op+/−
+                                                                                               ri,t        ≥ rReq,t    ,                   ∀t            (41)
+B. Constraints                                                                      i∈{I,J }
+
+   The operational constraints in the UC model are presented as                     For each resource, the spinning reserve capacity should be
+follows:                                                                         larger than the sum of PFC, SFC, and operation reserve ca-
+   1) Power Flow Constraints:                                                    pacities, as (39). The sum of upward/downward SFC reserve
+  g                                                                           capacity provided by all resources should be larger than the
+     Pi,t +      b
+               Pi,t −Ln,t =            Bn,m (θn,t −θm,t ) ,∀n, t                 upward/downward SFC reserve capacity requirement calculated
+i∈In         i∈Jn                        m:(n,m)∈
+                                                                                 by utilizing the method proposed in Section IV. The system
+                                                                        (29)     operation reserve capacity requirement also needs be satisfied,
+Bn,m (θn,t − θm,t ) ≤ Wn,m ,                 ∀(n, m) ∈ , t             (30)     as (41). The system operation reserve requirement is taken as a
+                                                                                 certain percentage of the system total load power.
+   Equation (29) is the DC power flow constraint, where m :                         6) Primary Frequency Control Constraints: The PFC con-
+(n, m) ∈  denotes the buses connected with bus n, and  is the                  straints (10)–(15) should also be included in the UC optimization
+set of all branches. It is assumed that the base operational points              model.
+of DSFRs are known and cannot be scheduled. Equation (30) is                        Remark 2: The forecast errors of the renewable generations
+the line capacity constraint. The base power in the power flow                   are not considered in this UC model because it is not the focus
+constraints is fixed.                                                            of this study. In fact, there are tremendous methods to handle
+   2) Generator Start-Up and Shutdown Constraints:                               this issue, and they can be easily introduced into this UC model
+                                                                                 [40], [41], [42], [43].
+           yi,t ≥ xgi,t − xgi,t−1 ,               ∀i ∈ I, t             (31)
+                                                                                                                VI. CASE STUDY
+           zi,t ≥ xgi,t−1 − xgi,t ,            ∀i ∈ I, t                (32)
+                                                                                 A. Case Settings
+              
+              t−1
+                       xgi,τ ≥ zi,t TiON ,        ∀i ∈ I, t             (33)      The IEEE 118-bus system is used for the case study. We
+           τ =t−TiON                                                             modified it by connecting six wind farms to buses 1, 44, 68, 17,
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+2088                                                                               IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+                              TABLE I
+                        GENERATOR PARAMETERS
+
+
+
+
+                            TABLE II
+                    DSFR CONVERTER PARAMETERS                                  Fig. 5. Training time and fitting error under different numbers of segments of
+                                                                               the piecewise linear function.
+
+
+                                                                                                               TABLE III
+                                                                                                     TAGS OF CLASSIFICATION RESULTS
+
+
+
+
+76, 89 with installed capacities of 400 MW, 300 MW, 300 MW,
+330 MW, 400 MW, 300 MW, and four photovoltaic plants to
+buses 18, 24, 32, 38 with installed capabilities of 400 MW,
+400 MW, 330 MW, 300 MW, respectively. The generator param-                     frequency response model (shown in Fig. 1) is used to simulate
+eters in the frequency response model are taken from [44], and                 the system FNCPD for each data sample. The resolution of the
+other generator parameters are listed in Table I. The parameters               frequency data is 0.02 second. The simulation is carried out
+of DSFRs are shown in Table II. The PFC droop gain range of                    using Simulink in the MATLAB environment. This frequency
+each TG is from 0.5 to 1, and the droop gain range of each DSFR                response model contains the governor deadband, so the influence
+is from 0 to 2.                                                                of the governor deadband on the proposed method can be tested.
+   The proposed method needs historical data of AGC control                       Several advanced FNC linearization methods are compared
+performance, SFC reserve capacities, load power, and renewable                 in this subsection to show the superiority of the proposed FNC
+generations. In this paper, the data from a practical power system             linearization method. The values of the hyper-parameters in
+in North China are used. The time resolutions of load power                    different methods are given as below.
+and renewable generations are minutely, and the resolutions of                    Proposed method: The neuron number in the hidden layer
+historical SFC reserve capacity and AGC control performance                    of the extreme learning machine is 10 for each TG/RES. The
+A2 data are fifteen-minutely. All the historical data are scaled               number of segments for the piecewise linear function is 3, i.e.,
+down for the simulations. The historical data from 2016 to 2018                L = 3 in Fig. 2.
+with a total of 821 days are randomly split into training and                     Multistage approximation method [14]: The number of seg-
+test sets at a ratio of 6 to 4. The training set is used to train the          ments for the piecewise linear function is 40.
+extreme learning machine-based forecast model and build the                       Optimal decision tree-based method [15]: The depth of the
+Copula-based joint distribution model.                                         optimal decision tree is set as 2.
+                                                                                  Deep neural network-based method [16]: The number of the
+B. Frequency Nadir Constraint Approximation Accuracy                           hidden layer is set as 1, and the neuron number is 256. The values
+   The training of the FNC linearization method requires the                   of these hyper-parameters are taken from the original.
+ON/OFF status of the generators, the droop gains of the PFC                       Remark 3: The hyperparameter L is determined through sen-
+resources, and the corresponding FNCPD. To obtain the training                 sitivity analysis. The proposed method is trained and tested
+data, we perform UC simulations over a whole year on the test                  under different values of L. The training time and fitting error are
+system by utilizing the model proposed in Section IV-B-3 of                    plotted in Fig. 5. The fitting error reduces rapidly before L = 3,
+[11]. The above-mentioned historical data of load power and                    and the training time increases significantly after L = 3. The
+renewable generations are scaled down to fit the test system and               classifier performance evaluation indices are defined as follows:
+then used as the input for the UC simulation. Considering that                    An FNC can be viewed as a classifier judging whether the
+the droop gain K b is tunable when DSFRs participating in the                  frequency nadir caused by a large power disturbance will exceed
+primary frequency control, K b is generated from the uniform                   the limitation. Thus, we use classifier performance indices to
+distribution U(02) for each hour. To make a rigorous statistical               compare different FNC linearization methods. Since each test
+evaluation of the performance of the proposed method, some                     sample can be tagged according to its real and predicted states,
+noises are added to the data set obtained from the UC simulation               as shown in Table III, the classifier performance indices are
+to generate extra ten data sets.                                               defined as follows:
+   After obtaining the data of ON/OFF status of the generators                                       NTP + NTN               NTP
+and the droop gains of the PFC resources, the detailed system                        Accuracy =                , Recall =           ,
+                                                                                                       NTOT               NTP + NFN
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+LIU et al.: MODELING OF FREQUENCY SECURITY CONSTRAINTS AND QUANTIFICATION OF FC RESERVE CAPACITIES FOR UC                                               2089
+
+
+
+                           TABLE IV
+  CLASSIFIER PERFORMANCE INDICES OF DIFFERENT FNC LINEARIZATION
+                            METHOD
+
+
+
+
+                      NTP           2 · Precision · Recall
+     Precision =             , F1 =                        ,
+                   NTP + NFP        Precision + Recall
+where NTP , NFP , NFN , NTN denote the numbers of samples with
+TP, FP, FN, and TN tags, respectively. NTOT is the total number of             Fig. 6.   Frequency curves after the failure of the largest generator.
+the test samples. The classifier performance indices of different
+FNC linearization methods are given Table IV, which is based                                                TABLE V
+on the test results on eleven different test sets.                              COMPARISONS OF THE OPERATIONAL COSTS AND INFEASIBLE CASE RATIO OF
+                                                                                            THE PROPOSED AND TRADITIONAL UC MODELS
+    From Table IV, it can be found that all indices of proposed
+method are the highest compared with other methods. The recall
+rate of the proposed method is 100%, proving that the FNCs
+obtained by the proposed method is a safe approximation of the
+original FNC. In other words, no insecure case will be iden-
+tified as the secure case by utilizing the proposed approxima-
+tion method. The proposed method, multistage approximation
+method, and the optimal decision tree-based method train the
+FNC approximation model by solving linear problems, which
+can guarantee that the calculated model parameters are optimal.
+The DNN based method train the network through gradient                        the traditional model does not consider the frequency security
+descent and backpropagation, which is hard to obtain the optimal               constraints. Nevertheless, the PFC reserve cost of the traditional
+parameters. This explains why the performance of the DNN                       model is larger than that of the proposed model because the pro-
+based FNC approximation method is poorer than other three                      posed model adopts the variable PFC droop gain that helps lower
+methods.                                                                       the PFC reserve cost. The comparison on the SFC reserve costs
+                                                                               illustrates that the proposed SFC reserve capacity quantification
+C. Comparison With the Traditional UC Model                                    method can lower the SFC reserve cost.
+                                                                                  After the UC results of different models are obtained, we
+   The proposed UC model is first compared with the traditional                simulated the PFC after the failure of the largest generator in
+UC Model. The algorithm is executed on a 24-hour horizon,                      each hour of the test days by utilizing the Simulink in MATLAB
+and the optimization time interval is 15 minutes. Each test day                environment. Due to the traditional UC model does not consider
+is simulated independently. In the traditional UC model, the                   the frequency security constraint, at least one frequency security
+PFC droop gain is fixed, the frequency security constraints are                constraint is violated for a probability of 15.37% in the test hours.
+not considered, and the SFC reserve capacity is the same as                    The violation ratio of the frequency security constraint for the
+the historical data. After the UC results of different models are              proposed model is 0, revealing the safety of the proposed mod-
+obtained, we simulated the PFC after the failure of the largest                eling method for the frequency security constraint. Fig. 6 plots
+generator in each hour of the test days by utilizing the Simulink              the frequency curves after the failure of the largest generator in
+in MATLAB environment. Due to the traditional UC model does                    the same test hour for the proposed UC model and the traditional
+not consider the frequency security constraint, at least one fre-              one. The frequency security constraints are violated under the
+quency security constraint is violated for a probability of 15.37%             traditional UC model.
+in the test hours. The violation ratio of the frequency security
+constraint for the proposed model is 0, revealing the safety of the
+                                                                               D. Comparison of Other UC Models
+proposed modeling method for the frequency security constraint.
+Fig. 6 plots the frequency curves after the failure of the largest                The proposed UC model is compared with the other six UC
+generator in the same test hour for the proposed UC model                      models to demonstrate its superiority. The model settings are
+and the traditional one. The frequency security constraints are                given in Table VI.
+violated under the traditional UC model.                                          1) Comparison of Operational Cost: The comparison results
+   Table V gives the comparison results of the proposed and the                of different models are shown in Table VII. It can be found from
+traditional UC models. The generation cost of the traditional                  Table VII that the operational cost of model A is the smallest.
+model is smaller than that of the proposed model because                       Fig. 7 plots the ratios of other models’ operational costs to model
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+2090                                                                                 IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+                                 TABLE VI
+                      STRATEGIES OF DIFFERENT MODELS
+
+
+
+
+                            TABLE VII
+ COMPARISON OF THE OPERATIONAL COSTS AND INFEASIBLE CASE RATIO OF
+                        DIFFERENT MODELS
+
+
+
+
+                                                                                 Fig. 8.    Comparison on primary frequency control reserve costs of six models.
+
+
+                                                                                                               TABLE VIII
+                                                                                           COMPARISON OF OPERATIONAL COSTS OF DIFFERENT MODELS
+
+
+
+
+Fig. 7.   Operational costs of different methods in the test set.
+
+
+A’s operational cost on each test days, it also illustrates that the
+operational cost of model A is smaller than those of the other two               Fig. 9.    Comparison on probability of |A2 | exceeding the specified value.
+models on all test days. These results prove that the proposed
+UC model is more economically efficient. The operational cost
+of model B is the highest, which proves that the fixed PFC droop                 B, proving that the strategy of optimal PFC droop gain helps
+gain has the largest influence on the operational cost.                          save the reserve cost.
+   2) Analysis of the Infeasible Case Ratio: Some test cases are                    The PFC reserve cost of model A is also lower than those of
+infeasible due to no operation plan satisfying all constraints. It               model D to model F, revealing that the FNC linearization method
+can be found from Table VII that the ratio of the infeasible case                proposed in this paper is better than the method proposed in
+of model A is smaller than that of model B. The variable PFC                     references [13], [15], [16].
+droop gain strategy increases the safe operational region of the                    4) SFC Reserve Requirement: As shown in Table VIII, in the
+power system operation, and some infeasible cases due to the                     whole test set, the average SFC reserve capacity requirements
+violation of frequency security constraints become feasible after                calculated by the proposed method are smaller than the average
+adopting the proposed strategy.                                                  SFC capacities in the actual historical data.
+   The infeasible case ratio of model A is smaller than those of                    Furthermore, we select the historical time intervals whose
+model D to model F, which illustrates that the FNC linearization                 actual SFC reserve capacities are close to their calculated SFC
+by the proposed method is less conservative than those built by                  reserve capacities to reflect the frequency control performance
+the methods proposed in references [13], [15], [16].                             of the proposed method. The probability of |A2 | exceeding
+   3) Comparison of Primary Frequency Control Reserve Cost:                      the specified value (40 MW) is calculated on the selected data
+PFC reserve costs of these six models are compared in Fig. 8.                    set and all historical data in the test set, as shown in Fig. 9.
+The PFC reserve cost of model A is smaller than that of model                    The probabilities under the proposed method are no larger than
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+LIU et al.: MODELING OF FREQUENCY SECURITY CONSTRAINTS AND QUANTIFICATION OF FC RESERVE CAPACITIES FOR UC                                                  2091
+
+
+
+                           TABLE IX                                                                               REFERENCES
+        COMPARISON OF THE COMPUTATION TIME OF SIX MODELS
+                                                                                [1] IRENA, “Global renewables outlook: Energy transformation 2050,”
+                                                                                    Apr. 2020. [Online]. Available: https://www.irena.org/publications/2020/
+                                                                                    Apr/Global-Renewables-Outlook-2020
+                                                                                [2] F. Milano, F. Dörfler, G. Hug, D. J. Hill, and G. Verbič, “Foundations and
+                                                                                    challenges of low-inertia systems (invited paper),” in Proc. Power Syst.
+                                                                                    Comput. Conf., 2018, pp. 1–25.
+                                                                                [3] L. Hao, J. Ji, D. Xie, H. Wang, W. Li, and P. Asaah, “Scenario-
+                                                                                    based unit commitment optimization for power system with large-
+                                                                                    scale wind power participating in primary frequency regulation,” J.
+the specified limitation (10%) in all hours. In comparison, the                     Modern Power Syst. Clean Energy, vol. 8, no. 6, pp. 1259–1267,
+probabilities of historical data are higher than the limitation                     Nov. 2020.
+in many hours, which illustrates that the proposed method can                   [4] Z. Chu, U. Markovic, G. Hug, and F. Teng, “Towards optimal system
+                                                                                    scheduling with synthetic inertia provision from wind turbines,” IEEE
+improve the frequency control performance.                                          Trans. Power Syst., vol. 35, no. 5, pp. 4056–4066, Sep. 2020.
+   These results show that the SFC reserve requirement calcu-                   [5] X. Zhu, Z. Yu, and X. Liu, “Security constrained unit commitment with
+lated by the proposed method is more appropriate than the actual                    extreme wind scenarios,” J. Modern Power Syst. Clean Energy, vol. 8,
+                                                                                    no. 3, pp. 464–472, May 2020.
+SFC reserve capacity in the historical operation.                               [6] Y. Wen, W. Li, G. Huang, and X. Liu, “Frequency dynamics constrained
+                                                                                    unit commitment with battery energy storage,” IEEE Trans. Power Syst.,
+                                                                                    vol. 31, no. 6, pp. 5115–5125, Nov. 2016.
+E. Computation Efficiency                                                       [7] National Grid, “Future requirements for balancing services,” 2016.
+                                                                                    [Online]. Available: https://www.nationalgrideso.com/document/88586/
+   This subsection tests the computation efficiencies of different                  download
+                                                                                [8] Q. Shi, F. Li, and H. Cui, “Analytical method to aggregate multi-machine
+methods. The experiments are conducted on a PC with an Intel                        SFR model with applications in power system dynamic studies,” IEEE
+i7-7700 CPU 3.6 GHz and 16 GB of memory. The GUROBI                                 Trans. Power Syst., vol. 33, no. 6, pp. 6355–6367, Nov. 2018.
+solver [45] is utilized to solve the MILP problem. The average                  [9] I. Egido, F. Fernandez-Bernal, P. Centeno, and L. Rouco, “Maximum
+                                                                                    frequency deviation calculation in small isolated power systems,” IEEE
+computation times of the six models on all test days are calcu-                     Trans. Power Syst., vol. 24, no. 4, pp. 1731–1738, Nov. 2009.
+lated and shown in Table IX. It can be found that the computation              [10] F. Teng, V. Trovato, and G. Strbac, “Stochastic scheduling with inertia-
+time of model A is the smallest. The computation time of model                      dependent fast frequency response requirements,” IEEE Trans. Power
+                                                                                    Syst., vol. 31, no. 2, pp. 1557–1566, Mar. 2016.
+F is the longest because it introduces a large number of integer               [11] H. Ahmadi and H. Ghasemi, “Security-constrained unit commitment with
+variables in FNC linearization.                                                     linearized system frequency limit constraints,” IEEE Trans. Power Syst.,
+                                                                                    vol. 29, no. 4, pp. 1536–1545, Jul. 2014.
+                                                                               [12] M. Paturet, U. Markovic, S. Delikaraoglou, E. Vrettos, P. Aristidou, and
+                                                                                    G. Hug, “Stochastic unit commitment in low-inertia grids,” IEEE Trans.
+                         VII. CONCLUSION                                            Power Syst., vol. 35, no. 5, pp. 3448–3458, Sep. 2020.
+                                                                               [13] Z. Zhang, E. Du, F. Teng, N. Zhang, and C. Kang, “Modeling fre-
+   This paper builds a UC model considering the frequency secu-                     quency dynamics in unit commitment with a high share of renew-
+rity constraints and frequency control reserve requirements. On                     able energy,” IEEE Trans. Power Syst., vol. 35, no. 6, pp. 4383–4395,
+the frequency security constraint, an extreme learning machine-                     Nov. 2020.
+                                                                               [14] Z. Zhang et al., “Modeling frequency response dynamics in power system
+based linearization method for frequency nadir constraint is                        scheduling,” Electric Power Syst. Res., vol. 189, 2020, Art. no. 106549.
+presented. Then, a novel SFC reserve requirements calculation                  [15] D. T. Lagos and N. D. Hatziargyriou, “Data-driven frequency dynamic unit
+method is proposed by combining the Copula theory and distri-                       commitment for island systems with high RES penetration,” IEEE Trans.
+                                                                                    Power Syst., vol. 36, no. 5, pp. 4699–4711, Sep. 2021.
+butionally robust optimization technique. Moreover, the variable               [16] Y. Zhang et al., “Encoding frequency constraints in preventive unit commit-
+PFC droop gain strategy is put forward to adopt for the volatile                    ment using deep learning with region-of-interest active sampling,” IEEE
+risks of frequency constraint violation. The simulation results                     Trans. Power Syst., vol. 37, no. 3, pp. 1942–1955, May 2022.
+                                                                               [17] Y. Zhang, C. Chen, G. Liu, T. Hong, and F. Qiu, “Approximating trajectory
+conducted on the IEEE 118-bus system show that:                                     constraints with machine learning–microgrid islanding with frequency
+   1) The proposed FNC linearization method provides a closer                       constraints,” IEEE Trans. Power Syst., vol. 36, no. 2, pp. 1239–1249,
+       approximation to the original FNC, which helps to im-                        Mar. 2021.
+                                                                               [18] H. Huang and F. Li, “Sensitivity analysis of load-damping characteristic
+       prove the system frequency security and lower the PFC                        in power system frequency regulation,” IEEE Trans. Power Syst., vol. 28,
+       reserve cost.                                                                no. 2, pp. 1324–1335, May 2013.
+   2) The optimal PFC droop gain strategy can reduce the re-                   [19] A. Ulbig, T. S. Borsche, and G. Andersson, “Impact of low rotational
+                                                                                    inertia on power system stability and operation,” IFAC Proc. Volumes,
+       serve cost and increase the feasible region of the security-                 vol. 47, no. 3, pp. 7290–7297, 2014.
+       constrained UC problem compared with the fixed PFC                      [20] A. Dixon, Modern Aspects of Power System Frequency Stability and
+       droop gain setting adopted for the current operation.                        Control. New York, NY, USA: Academic, 2019.
+                                                                               [21] F. Zhang, Z. Hu, X. Xie, J. Zhang, and Y. Song, “Assessment of the
+   3) The SFC reserve requirement calculated by the proposed                        effectiveness of energy storage resources in the frequency regulation of
+       method is more appropriate than the actual SFC reserve                       a single-area power system,” IEEE Trans. Power Syst., vol. 32, no. 5,
+       capacity in the historical operation, which helps to achieve                 pp. 3373–3380, Sep. 2017.
+                                                                               [22] S. Pulendran and J. E. Tate, “Capacity scheduling of energy storage and
+       better frequency control performance and to save the SFC                     conventional generation for frequency regulation based on CPS1,” IEEE
+       reserve capacity.                                                            Trans. Power Syst., vol. 35, no. 1, pp. 405–414, Jan. 2020, doi: 10.1109/tp-
+   In this research, the modeling of the DSFR is comparatively                      wrs.2019.2924019.
+                                                                               [23] G. Zhang and J. D. McCalley, “Estimation of regulation reserve require-
+rough. In future works, specific models of diverse DSFRs will                       ment based on control performance standard,” IEEE Trans. Power Syst.,
+be utilized in the proposed UC model.                                               vol. 33, no. 2, pp. 1173–1183, Mar. 2018.
+
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+2092                                                                                   IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 1, JANUARY 2024
+
+
+
+[24] Y.-R. Yang, C.-C. Shen, C.-C. Wu, and C.-N. Lu, “Control performance           [44] “KIOS center for intellegent systems & networks, University of Cyprus,”
+     based dynamic regulation reserve allocation for renewable integrations,”            IEEE 118-bus modified test system, Nov. 2018. [Online]. Avail-
+     IEEE Trans. Sustain. Energy, vol. 10, no. 3, pp. 1271–1279, Jul. 2019.              able: http://www.kios.ucy.ac.cy/testsystems/index.php/dynamicieee-test-
+[25] PJM Interconnection, LLC, “PJM manual 12: Balancing opera-                          systems/ieee--bus-modified-test-system118AD
+     tions,” Oct. 2019. [Online]. Available: https://www.pjm.com/∼/media/           [45] L. Gurobi Optimization, “Gurobi optimizer reference manual,” 2021.
+     documents/manuals/m12.ashx                                                          [Online]. Available: http://www.gurobi.com
+[26] New York, NY, USA ISO, Inc, “NYISO ancillary services man-
+     ual,” Oct. 2019. [Online]. Available: https://www.nyiso.com/documents/
+     20142/2923301/ancserv.pdf
+[27] ISO New England, Inc, “ISO new england manual for the regulation
+     market,” Oct. 2019. [Online]. Available: https://www.iso-ne.com/static-                                  Likai Liu received the Ph.D. degree in electrical en-
+     assets/documents/2014/09/m_11_market_operations_revision_47_10_
+                                                                                                              gineering, from Tsinghua University, Beijing, China,
+     06_13.doc
+                                                                                                              in 2022.
+[28] California ISO Corporation, “Business practice manual for market
+                                                                                                                 He is currently with JD.com as an Algorithm
+     operations,” 2020. [Online]. Available: https://bpmcm.caiso.com/BPM%                                     Engineer.
+     20Document%20Library/Market%20Operations/BPM_for_Market%
+     20Operations_V54_redline.pdf
+[29] G. Zhang, E. Ela, and Q. Wang, “Market scheduling and pricing for primary
+     and secondary frequency reserve,” IEEE Trans. Power Syst., vol. 34, no. 4,
+     pp. 2914–2924, Jul. 2019.
+[30] U. Markovic, Z. Chu, P. Aristidou, and G. Hug, “LQR-based adaptive
+     virtual synchronous machine for power systems with high inverter pen-
+     etration,” IEEE Trans. Sustain. Energy, vol. 10, no. 3, pp. 1501–1512,
+     Jul. 2019.
+[31] W. Cui, Y. Jiang, and B. Zhang, “Reinforcement learning for optimal                                      Zechun Hu (Senior Member, IEEE) received the
+     primary frequency control: A lyapunov approach,” IEEE Trans. Power                                       B.S. and Ph.D. degrees in electrical engineering from
+     Syst., vol. 38, no. 2, pp. 1676–1688, Mar. 2023.                                                         Xi’an Jiao Tong University, Xi’an, China, in 2000 and
+[32] North American Electric Reliability Corporation, “BAL-001-2–Real                                         2006, respectively.
+     power balancing control performance standard background document,”                                          He was with Shanghai Jiao Tong University,
+     2013. [Online]. Available: https://www.nerc.com/pa/Stand/Project%                                        Shanghai, China, and also with the University of Bath,
+     202010141%20%20Phase%201%20of%20Balancing%20Authority%20                                                 Bath, U.K., as a Research Officer from 2009 to 2010.
+     Re/BAL-001-2_Background_Document_Clean-20130301.pdf                                                      In 2010, he joined the Department of Electrical Engi-
+[33] C. Wan, J. Wang, J. Lin, Y. Song, and Z. Y. Dong, “Nonparametric                                         neering, Tsinghua University, Beijing, China, where
+     prediction intervals of wind power via linear programming,” IEEE Trans.                                  he is currently an Associate Professor. His research
+     Power Syst., vol. 33, no. 1, pp. 1074–1076, Jan. 2018.                                                   interests include optimal planning and operation of
+[34] E. Bouyé et al., “Copulas for finance-A reading guide and some applica-        power systems, electric vehicles, and energy storage systems.
+     tions,” Financial Econometrics Research Centre, City University Business
+     School, London, Available SSRN 1032533, 2000.
+[35] D. Posada and T. R. Buckley, “Model selection and model averaging in
+     phylogenetics: Advantages of akaike information criterion and bayesian
+     approaches over likelihood ratio tests,” Systematic Biol., vol. 53, no. 5,                               Yilin Wen (Student Member, IEEE) received the
+     pp. 793–808, 2004.                                                                                       B.S. degree in electrical engineering in 2020 from
+[36] R. J. Rossi, Mathematical Statistics: An Introduction to Likelihood Based                                Tsinghua University, Beijing, China, where he is cur-
+     Inference. Hoboken, NJ, USA: Wiley, 2018.                                                                rently working toward the Ph.D. degree in electrical
+[37] P. Mohajerin Esfahani and D. Kuhn, “Data-driven distributionally robust                                  engineering.
+     optimization using the wasserstein metric: Performance guarantees and                                       His research interests include demand response,
+     tractable reformulations,” Math. Prog., vol. 171, no. 1–2, pp. 115–166,                                  integrated transmission and distribution systems, and
+     2017.                                                                                                    control and optimization in power systems.
+[38] J. Kisiala, Conditional Value-at-Risk: Theory and Applications. Edin-
+     burgh, U.K.: Univ. Edinburgh, 2015.
+[39] A. R. Hota, A. Cherukuri, and J. Lygeros, “Data-driven chance constrained
+     optimization under wasserstein ambiguity sets,” in Proc. Amer. Control
+     Conf., 2019, pp. 1501–1506.
+[40] H. Quan, D. Srinivasan, and A. Khosravi, “Incorporating wind power fore-
+     cast uncertainties into stochastic unit commitment using neural network-                                 Yuxin Ma (Student Member, IEEE) received the
+     based prediction intervals,” IEEE Trans. Neural Netw. Learn. Syst., vol. 26,                             B.S. degree in electrical engineering in 2021 from
+     no. 9, pp. 2123–2135, Sep. 2015.                                                                         Tsinghua University, Beijing, China, where she is cur-
+[41] H. Pandžić, Y. Dvorkin, T. Qiu, Y. Wang, and D. S. Kirschen, “Toward cost-                              rently working toward the Ph.D. degree in electrical
+     efficient and reliable unit commitment under uncertainty,” IEEE Trans.                                   engineering.
+     Power Syst., vol. 31, no. 2, pp. 970–982, Mar. 2016.                                                       Her research interests include optimal operation
+[42] P. Xiong, P. Jirutitijaroen, and C. Singh, “A distributionally robust opti-                              and control of energy storage systems and power
+     mization model for unit commitment considering uncertain wind power                                      systems.
+     generation,” IEEE Trans. Power Syst., vol. 32, no. 1, pp. 39–49, Jan. 2017.
+[43] Y. Teng, Q. Hui, Y. Li, O. Leng, and Z. Chen, “Availability estimation
+     of wind power forecasting and optimization of day-ahead unit commit-
+     ment,” J. Modern Power Syst. Clean Energy, vol. 7, no. 6, pp. 1675–1683,
+     Nov. 2019.
+
+
+
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on May 30,2024 at 14:53:19 UTC from IEEE Xplore. Restrictions apply.
+

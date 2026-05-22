@@ -1,0 +1,739 @@
+                                                            Electrical Power and Energy Systems 137 (2022) 107643
+
+
+                                                                    Contents lists available at ScienceDirect
+
+
+                          International Journal of Electrical Power and Energy Systems
+                                                           journal homepage: www.elsevier.com/locate/ijepes
+
+
+
+
+Online purely data-driven estimation of inertia and center-of-inertia
+frequency for power systems with VSC-interfaced energy sources
+Jinpeng Guo, Xiaozhe Wang *, Boon-Teck Ooi
+Department of Electrical and Computer Engineering, McGill University, 3480 University Street, Montreal, Canada
+
+
+
+
+A R T I C L E I N F O                                      A B S T R A C T
+
+Keywords:                                                  The paper proposes a novel online purely data-driven method to estimate the power system inertia and the
+Center-of-inertia frequency                                center-of-inertia (COI) frequency by considering integration of VSC-interfaced energy sources. Without inter­
+Inertia estimation                                         rupting the normal operation of the grid, the proposed algorithm utilizes ambient phasor measurement unit
+Online
+                                                           (PMU) data to provide accurate estimation for the inertia constants of all generators/equivalent areas and the
+Data-driven estimation
+Power mismatch
+                                                           COI frequency simultaneously and efficiently. The estimated system inertia and the COI frequency can be further
+Synchrophasor measurements                                 used to monitor the generation-demand power mismatch early in the disturbance events, providing crucial in­
+                                                           formation to the design of online frequency control measures. The accuracy and efficiency of the method as well
+                                                           as its application in monitoring the power mismatch have been demonstrated in comprehensive numerical
+                                                           studies in the IEEE 68-bus system.
+
+
+
+
+1. Introduction                                                                                 probing. Ambient data is used in [12] to estimate the equivalent inertia
+                                                                                                of different subareas simultaneously based on the autoregressive–mov­
+    The power system inertia carries significant information of system                          ing-average model. Nevertheless, the method can only be applied to the
+dynamic response to power imbalance, which further provide important                            areas oscillating against each other, which is unable to obtain the inertia
+guidance for system operators to determine the frequency response                               of arbitrary areas. More recently, a frequency domain method was
+reserve [1]. In conventional power systems, the system inertia can be                           introduced in [13] to estimate the inertia constant of each individual
+tracked by checking the on/off status of synchronous generators. Uti­                           generator based on estimated modes and mode shapes. Nevertheless,
+lizing measured frequency, the center of inertia frequency (COI) can be                         prior knowledge of modal information (modes and mode shapes) is
+identified and the power mismatch in case of system contingency can                             needed. In short, the aforementioned approaches either inevitably bring
+also be estimated [2,3]. However, the variability of the VSC-interfaced                         disturbance to system or have a spatial limitation on inertia estimation
+renewable generation may affect the commitment and dispatch of con­                             (i.e., cannot estimate inertia constants of different areas simulta­
+ventional generations more frequently. Thus, the system inertia and the                         neously). To our best knowledge, there are no existing methods that can
+COI frequency becomes more volatile. An accurate and efficient online                           estimate the inertia constants of all individual units/equivalent areas,
+estimation of system inertia becomes crucial and imperative.                                    thus the overall system inertia, and the COI frequency simultaneously
+    Based on the wide-area measurement system (WAMS), a variety of                              without prior modal knowledge and without interrupting the normal
+methods were developed to estimate the inertia of single units or areas                         operation of the grid.
+aggregated into equivalent generators. The majority of previous works                               To address the aforementioned challenges, this paper proposes a
+are dependent on measurements of ringdown signals that are generated                            novel online data-driven estimation of the system inertia and the center-
+by generator tripping [4–6], load step change [7,8] and three-phase to                          of-inertia (COI) frequency using phasor measurement unit (PMU) data in
+ground fault [9,10]. Besides, a probing signal is designed in [11] to                           ambient conditions. Particularly, we leverage on the regression theorem
+estimate the inertia of an equivalently defined synchronous generator                           of multivariable Ornstein-Uhlenbeck (OU) process to estimate the sys­
+using measurements of active power deviation and frequency deviation.                           tem state matrix of a power grid in ambient condition, and exploit the
+    However, disturbance to the system operation such as generator                              least-squares estimation (LSE) method to extract the inertia constants
+tripping is inevitable to collect ringdown signals or signals under                             from the system state matrix. Since the proposed method can
+
+
+
+ * Corresponding author.
+   E-mail address: xiaozhe.wang2@mcgill.ca (X. Wang).
+
+https://doi.org/10.1016/j.ijepes.2021.107643
+Received 14 May 2021; Received in revised form 8 August 2021; Accepted 18 September 2021
+Available online 27 December 2021
+0142-0615/© 2021 Elsevier Ltd. All rights reserved.
+J. Guo et al.                                                                               International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+
+simultaneously estimate the inerti constants of all generators or equiv­               The COI frequency is crucial in determining power mismatch during
+alent areas, the COI frequency ωc can be readily computed from the                 system disturbances, which is the basis to design the frequency control
+estimated inertia constants. The rate of frequency change dωc/dt early in          strategy such as fast frequency containment control [15] and under-
+disturbance events can also be estimated, which provides crucial infor­            frequency load shedding online [16]. Thus, it is critical for power sys­
+mation to power system operators to adopt appropriate frequency con­               tem operators to constantly monitor the system inertia and COI fre­
+trol measures online. In sum, the contributions of the paper are as                quency online to achieve reliable and secure operation.
+follows:                                                                               When the system works around the ambient conditions, the sto­
+                                                                                   chastic load variations, which are commonly assumed to follow
+ • Utilizing the PMU data in ambient conditions, the proposed method               Gaussian distributions [17–19], are further taken into consideration. In
+   can estimate the inertia constants of all individual units/equivalent           specific, the stochastic perturbations are reflected by the the diagonal
+   areas, thus the overall system inertia, and the COI frequency simul­            elements of the reduced admittance matrix Y (i, i) = Yii (1 + σ iξi) ∠φii,
+   taneously, accurately and efficiently, without interrupting the normal          where i is the generator number, σ i2 describes the intensity of the fluc­
+   operation of the grid.                                                          tuations and ξi is a standard Gaussian variable. Substituting the admit­
+ • The proposed data-driven estimation method, requiring no physical               tance matrix into the swing equations, the dynamic system model
+   information of the system (e.g., modal information needed in [13]),             considering load variations can be described by
+   can online estimate and track the change of inertia constants and the
+   COI frequency, when the power injections of energy sources or the                          δ̇ = ω0 (ω − 1)
+                                                                                                                                                                      (3)
+                                                                                   2H ω̇ = Pm − Pe − D(ω − 1) − E2 GΣξ
+   system’s operation conditions vary.
+ • Based on the estimated inertia and COI frequency, the power                                    ([            ])
+                                                                                   where E = diag E1 , E2 ⋯, ENg is the matrix of constant voltage behind
+   mismatch between generation and load can be further estimated                                                              ([                  ])
+   early in the disturbance events, providing significant information to           generators’ transient reactance, G = diag G11 , G22 ⋯, GNg Ng is the
+   the design of online frequency control measures.                                equivalent conductance in the diagonal entries of the reduced admit­
+                                                                                                 ∑        ([             ])        [            ]
+                                                                                   tance matrix,   = diag σ1 , σ2 ⋯, σ Ng and ξ = ξ1 , ξ2 ⋯, ξNg T .
+    The remainder of the paper is organized as follows. Section 2 in­                  When the system works around the ambient conditions without big
+troduces the dynamic system model for a power system with VSC-                     disturbance, Pm can be assumed to be constant. The small-signal stability
+interfaced energy sources. Section 3 elaborates the detailed algorithm             model of (3), i.e., the linearized model, can be written as
+for online identification of inertia constants and COI frequency using the
+regression theorem of OU process and the LSE method. Section 4 pre­                         Δδ̇ = ω0 Δω
+                                                                                                                                                                      (4)
+sents comprehensive numerical case studies in the IEEE 68-bus system to            2HΔω̇ = − ΔPe − DΔω − E2 GΣξ
+validate the accuracy of proposed algorithm and demonstrate the
+                                                                                       In the classical swing equations, ΔPe in (4) is a function of Δδ since
+application of the estimated COI frequency in monitoring power
+                                                                                   the system model is reduced with only generator buses. Nevertheless,
+mismatch in disturbance events. Conclusions and perspectives are
+                                                                                   with more integration of VSC-interfaced energy sources and loads such
+summarized in Section 5.
+                                                                                   as wind power, solar power, electrical vehicles and etc. [14], the impact
+                                                                                   of the power injections from VSC buses on ΔPe and the generator rotor
+2. The dynamic power system model
+                                                                                   dynamics needs to be accounted for. As such, in this paper, we consider
+                                                                                   the reduced model of a power system with Ng generators and Nv VSCs as
+    The inertia constant describes the frequency response of a generator
+                                                                                   presented in Fig. 1. Particularly, the power injections of buses where
+to any power mismatch between generation and load, which is generally
+                                                                                   generators and VSCs are connected can be expressed by
+governed by the swing equation. In a bulk power system including
+multiple generators, the impact of inertia constants on system dynamics
+can be described by the following differential equations in per unit
+
+       δ̇ = ω0 (ω − 1)
+                                                                        (1)
+2H ω̇ = Pm − Pe − D(ω − 1)
+            [           ]
+where δ = δ1 , δ2 ⋯, δNg T is the vector of generator rotor angles, ω = [ω1,
+ω2, …, ωNg]T is the vector of generator rotor speeds and ω0 is the base
+value, 1 is a Ng-dimensional column vector with an element of 1, H =
+    ([              ])                                           ([
+diag H1 , H2 ⋯, HNg is the inertia constant matrix, D = diag D1 , D2 ⋯,
+    ])                                            [                 ]
+DNg is the damping coefficient matrix, Pm = Pm1 , Pm2 ⋯, PmNg T is the
+                                                          [               ]
+vector of generators’ mechanical power input, Pe = Pe1 , Pe2 ⋯, PeNg T
+represents the active power injection of buses where generators are
+connected, Ng is the number of generators.
+    The model applies to both individual generators and aggregated or
+equivalent generators describing the dynamics of a certain area [11].
+For each area, the inertia constant is likely to experience changes due to
+load demand variations [5], penetration of VSC-interfaced energy
+sources [14], etc. As a result, the COI frequency ωc also varies as it de­
+pends on the inertia constants by
+       Ng
+       ∑               Ng
+                       ∑
+ωc =         Hi ωi /         Hi                                         (2)          Fig. 1. The reduced model of a power system with generators and VSCs.
+       i=1             i=1
+
+
+
+
+                                                                               2
+J. Guo et al.                                                                                  International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+         Ng
+         ∑                                                                               ∑
+Pei =           Ei Em (GGGim cos(δi − δm ) + BGGim sin(δi − δm ) )              ΔPv =     ξP                                                                             (8)
+         m=1                                                                               P
+
+        ∑
+        Nv                                                                                    [             ]
+    +         Ei Vn (GGVin cos(δi − θn ) + BGVin sin(δi − θn ) )                where ξP = ξP1 , ξP2 ⋯, ξPNv T ,are independent standard Gaussian
+                                                                                                  ∑
+        n=1                                                                     random variables; P = diag([σP1 , σP2 ⋯, σ PNv ] )represent the standard
+                          Pvj = Pref
+                                 vj + ΔPvj                                      deviations of active power perturbations. Similarly, ΔQv can be
+      Ng
+      ∑                                                                         expressed as
+                 (         (       )           (        ))
+  =         Vj Em GGVjm cos θj − δm + BGVjm sin θj − δm                                ∑
+                                                                                ΔQv =     ξQ                                                         (9)
+                                                                      (5)
+      m=1
+                                                                                           Q
+       ∑
+       Nv
+                   (         (       )           (        ))
+   +          Vj Vn GVVjn cos θj − θn + BVVjn sin θj − θn                                        [               ]
+        n=1                                                                     where ξQ = ξQ1 , ξQ2 ⋯, ξQNv T ,. are independent standard Gaussian
+                                                                                                      ∑
+                         Qvj = Qref                                             random variables; Q = diag([σQ1 , σQ2 ⋯, σQNv ] )represent the standard
+                                vj + ΔQvj
+      Ng
+                                                                                deviations of reactive power perturbations.
+      ∑          (         (       )           (        ))
+  =         Vj Em GGVjm sin θj − δm − BGVjm cos θj − δm                             In this paper, the estimation of inertia constants is based on moni­
+      m=1                                                                       toring of state variables dominating system’s electromechanical dy­
+       ∑
+       Nv
+                   (         (       )           (        ))                    namics [9]. Therefore, in the system modeling part, the detailed
+   +          Vj Vn GVVjn sin θj − θn − BVVjn cos θj − θn                       dynamics of VSC-interfaced energy sources, whose time scale (tens of ms
+                                                                                [23]) is much smaller than that of electromechanical response (few
+        n=1
+
+
+where Pei represents the real-time active power injection from the bus          seconds [24]), are neglected indicating a fast power tracking capability.
+where the ith generator is connected; Ei and δi are the internal voltage        Yet, an equivalent first-order inertia loop of VSC dynamics [25,26] is
+magnitude and the rotor angle of the ith generator. Pvj and Qvj represent       used throughout the case studies in Section 4.
+the real-time active and reactive power injection from the bus where the            Substituting ΔPv of (8), ΔQv of (9) and ΔPe of (7) into (4) gives
+jth VSC is connected; Pref and ΔPvj denote the active power reference and        [
+                                                                                   Δδ̇
+                                                                                       ] [
+                                                                                                   0          ω0 INg
+                                                                                                                       ][
+                                                                                                                          Δδ
+                                                                                                                               ]
+the small perturbation around the reference value due to, for example,                    =
+the uncertainty of RES at the jth VSC. Reactive powers Qref and ΔQvj are           Δω̇        − (2H)− 1 A1 − (2H)− 1 D    Δω
+defined in a similar way. Vj and θj are the corresponding voltage                                                       ⎡ ⎤
+                                                                                           ⎡                           ⎤ ξP                          (10)
+magnitude and voltage angle. GGG and BGG are the matrices of equiva­                            0        0         0    ⎢ ⎥
+                                                                                        − 1⎢                           ⎥⎢ ⎥
+lent conductance and susceptance between generator buses; GV V and BV            − (2H) ⎣       ∑        ∑          ∑  ⎦⎢ ξ Q ⎥
+                                                                                             A2       A3      E2 G      ⎣ ⎦
+V are the matrices of equivalent conductance and susceptance between                                 P           Q
+VSC buses; GGV and BGV are the matrices of equivalent conductance and                                                                        ξ
+susceptance between generator buses and VSC buses.
+                                                                                which can be represented in the compact form
+    In normal operating conditions, (5) can be linearized as below
+                                                                                ẋ = Ax + SW                                                                           (11)
+          ∂Pe      ∂Pe      ∂Pe
+ΔPe =         Δδ +     Δθ +     ΔV                                   (6a)                                     [                                               ]T
+          ∂δ       ∂θ       ∂V
+                                                                                where x= [Δδ       Δω]T , W = ξP      ξQ                                  ξ ,
+                                                                                            ⎡                   ⎤
+      ∂ Pv      ∂Pv      ∂Pv                                                                    0∑ 0∑       0∑
+ΔPv =      Δδ +     Δθ +     ΔV                                      (6b)       S=− (2H)− 1 ⎣ A2                ⎦ and
+       ∂δ        ∂θ      ∂V                                                                       A3     E2 G
+                                                                                                         P       Q
+     ∂Q     ∂Q     ∂Q                                                                [                                     ]       [                      ]
+ΔQv = v Δδ + v Δθ + v ΔV                                             (6c)                     0                ω0 INg                   0        ω0 INg
+      ∂δ     ∂θ    ∂V                                                           A=                                             =                                       (12)
+                                                                                         − (2H)− 1 A1        − (2H)− 1 D               ALL        ALR
+   According to (6a), ΔPe can be expressed as a function of Δδ, Δθ, and
+ΔV, while based on (6b) and (6c), Δθ and ΔV can be represented by Δδ,               The vector of state variables x described by (11) is a multivariate OU
+ΔPv and ΔQv through some algebraic manipulation, respectively, under            process that is Markovian and Gaussian. According to the regression
+the assumptions that the Jacobian matrix is well-conditioned in normal          theorem of multivariate OU process, an online PMU-based method has
+operation conditions. Therefore, ΔPe can be expressed by Δδ, ΔPv and            been proposed in [27] to estimate the system state matrix A using PMU
+ΔQv                                                                             measurements. We will briefly review the method in Section 3.1.
+                                                                                However, our goal in this paper is to estimate the inertia constants of all
+ΔPe = A1 Δδ + A2 ΔPv + A3 ΔQv                                         (7)       generators, from which the COI frequency can be readily calculated by
+                                                                                (2). It can be seen from (12) that the inertia constants H are embedded in
+where A1, A2 and A3 represent the sensitivity matrices of ΔPe with              the system state matrix A. Extracting H from A requires additional ef­
+respect to Δδ, ΔPv and ΔQv, respectively. It should be noted that the           forts. In the next section, we will review the methodology of estimating
+detailed expressions of A1, A2 and A3 are not the focus, yet interested         A and develop a novel method to estimate A1 and extract H
+readers can find more details in Appendix A.                                    subsequently.
+   In addition, because the active power outputs of wind and solar
+power plants with energy storage systems [20,21] as well as the power
+demand of electric vehicles in a residential community [22] can be
+assumed to be Gaussian distributions in the time scale of minutes, ΔPv
+can be expressed by
+
+
+
+
+                                                                            3
+J. Guo et al.                                                                                   International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+
+3. Online identification of inertia and Center-of-Inertia
+                                                                                                Ng
+frequency                                                                                       ∑                      ∑                      ∑
+                                                                                                                       Nv                     Nv
+                                                                                   ΔPei [k] =          Δδj [k]A1ij +         ΔPvj [k]A2ij +         ΔQvj [k]A3ij              (17)
+                                                                                                 j=1                   j=1                    j=1
+   The proposed online identification strategy mainly consists of three
+steps:                                                                             where         ΔPei [k] =        Pei (kΔt) − Pei ,Δδj [k] =              δj (kΔt) − δj ,ΔPvj [k] =
+   1) Estimating the system state matrix A based on the regression                 Pvj (kΔt) − Pvj andΔQvj [k] = Qvj (kΔt) − Qvj .
+theorem of OU process; 2) Estimating the sensitivity matrix A1 based on
+the LSE; 3) Extracting H from the estimated A and A1 and estimating the                For ease of notation, let yi ∈ RK be the K measurements of ΔPei , Z =
+COI frequency.                                                                     [Δδ      ΔP     vΔQ ] ∈ ℝK×(Ng +2Nv ) be a matrix containing the K mea­
+                                                                                                              v
+                                                                                   surements of
+3.1. Estimation of the system state matrix a using the regression theorem          Δδ, ΔPv and ΔQv ,ψ i = [A1i             A2i    A3i ]T ∈ ℝ(Ng +2Nv )×1 where
+of OU process                                                                             [             ]       [               ]           [             ]
+                                                                                   A1i = A1i1 , ⋯, A1iNg , A2i = A2i1 , ⋯, A2iNg and A3i = A3i1 , ⋯, A3iNg are
+                                                                                   the vectors to be estimated.
+   Considering (11), the regression theorem of a multivariate OU pro­                  As such, (17) can be simplified into
+cess [28] describes that the following relation holds if the system state
+matrix A is stable                                                                 yi = Z ψ i                                                                                 (18)
+
+d                                                                                     Obviously, the system described by (18) is overdetermined with
+   [R(τ) ] = AR(τ)                                                     (13)
+dτ                                                                                 enough measurements (more equations than unknown variables, i.e., K
+                                                                                   > Ng + 2Nv). In such case, the LSE method can be used to estimate ψ i by
+where R (τ) =Δ [x (t + τ) − x], [x (t) − x]T is the τ -lag time correlation        minimizing the sum of the squared residuals
+matrix of x and x is the mean value of x. In turn, if the system is in
+normal operating conditions such that the system state matrix A is sta­            min‖yi − Z ψ i ‖2                                                                          (19)
+                                                                                    ψi
+ble, A can be calculated by
+                                                                                     If Z has full column rank, the solution to (19) is
+   1 [           ]
+A = log R(τ)C− 1                                                       (14)             [ *                  ]T (      )
+      τ                                                                            ψ *
+                                                                                     i = A1i      A*2i   A*3i = Z T Z − 1 Z T yi                                              (20)
+
+where C =Δ [x (t) − x], [x (t) − x]T = R(0) is the stationary covariance           which gives the estimated value of ψ i [29].
+matrix of x. Equation (14) indicates that the system state matrix A can be              In a similar way, the entries in the sensitivity matrices corresponding
+estimated from the statistical properties R (τ) and C that can be                  to other generators (i.e., i) can be estimated, based on which the sensi­
+approximated from PMU data. The regression theorem serves as a bridge              tivity matrices can be obtained by
+between measurements and physical model, making the extraction of                         [                      ]
+physical information from measurements possible.                                    A*1 = A*11 ; A*12 ; ⋯; A*1Ng
+    In practice, R(τ) and C can be approximated by the sample correla­                    [                      ]
+                                                                                    A*2 = A*21 ; A*22 ; ⋯; A*2Ng                                           (21)
+tion matrix R(τ) and the sample covariance matrix C. Particularly, each                   [                      ]
+entry of R(τ) and C can be estimated by                                             A*3 = A*31 ; A*32 ; ⋯; A*3Ng
+                    τ/Δt
+                  N−∑
+                                                (            )
+̂ xi xj (τ) = 1
+R                          (xi [k + τ/Δt] − xi ) xj [k] − xj                           In addition to estimating A*1 , the LSE method can also give the esti­
+              N    k=1                                                             mated A*2 , which describes the sensitivity of Pe to Pv, indicating the
+                                                                       (15)
+                      ∑N
+                                        (            )                             electrical distance between VSCs and generators. Although the utiliza­
+      ̂ xi xj (τ) = 1
+      C
+                    N k=1
+                          (xi [k] − xi ) xj [k] − xj                               tion of A*2 will not be explored in this paper, future effort can be made to,
+                                                                                   for example, design frequency support scheme from the VSCs to the
+where Δt is the sampling time; τ is a selected lagging time, which is              electrically close generators to avoid undesirable load shedding when a
+typically a multiple of Δt. xi is the mean value of xi (which could be δi or       large disturbance occurs.
+ωi) and N is the sample size.
+    As a result, the system state matrix A can be estimated from
+    1 [̂ ̂ − 1 ]
+A* = log R(τ) C                                                        (16)
+       τ
+    The required sample size is discussed in Section 3.3.
+
+3.2. Estimation of sensitivity matrices using LSE
+
+    Despite of the estimated system state matrix, H is still unknown.
+From (12), it can be seen that the lower-left sub-matrix of A is composed
+of the inertia coefficient matrix H and the sensitivity matrix A1. To
+extract H, we seek to estimate A1.
+    To this end, the linear relationship between ΔPe and [Δδ ΔPv ΔQv]
+described in (7) is explored. Specifically, we measure ΔPe[k] and Δδ[k]
+at the generator sides as well as ΔPv[k] and ΔQv[k] at the VSC side for k
+= 1, 2, …K. Then, the LSE method is exploited to estimate the sensitivity
+matrix A1 provided that enough measurements are acquired.
+    Taking the ith generator as an example, we will show that how the
+corresponding entries in the sensitivity matrices A1, A2 and A3 are
+estimated.
+    According to (7), we have the following relationship for k = 1, 2, …K                              Fig. 2. Control scheme of the estimation strategy.
+
+                                                                               4
+J. Guo et al.                                                                              International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+
+3.3. The proposed algorithm for online identification of inertia and COI          than the possible time delay. Therefore, the estimation accuracy can be
+frequency                                                                         guaranteed as long as the measurements are collected from PMU syn­
+                                                                                  chronously with the help of the Global positioning system (GPS), which
+    The control scheme of the identification strategy is illustrated in           has been illustrated in previous researches [34,35]. In addition, the
+Fig. 2. The implementation procedures are summarized as follows:                  estimation of inertia constants can be carried out every 15 min, which
+    Step 1: Collect measurements of voltage phasor and current phasor             coincides with the time interval used for unit commitment and power
+at generator terminal bus, calculate Pe and estimate the state variables x        dispatch [36].
+= [Δδ, Δω]T [30,31]. Meanwhile, calculate Pv and Qv based on
+measured voltage phasor and current phasor at VSC connection bus                  4. Case studies
+[32].
+    Step 2: Calculate the sample covariance matrix and τ -lag correlation             In this section, simulation studies are conducted in the IEEE 68-bus
+matrix of x by (15) and estimate the system state matrix A٨ using the             system as shown in Fig. 3, which consists of five areas, including the
+regression theorem by (16)                                                        New England system (NETS), the New York power system (NYPS), and
+      [           ]                                                               the three neighbouring areas approximated by equivalent generators.
+         0 ω0 INg
+A* =                                                                 (22)         The system parameters are taken from [37]. Particularly, a power rating
+        A*LL A*LR                                                                 of 100 MW is used. In this paper, three VSCs at bus 26, bus 20 and bus 42
+                                                                                  (denoted by VSC1, VSC2 and VSC3 respectively) are selected for the
+   Step 3: Estimate the sensitivity matrices A*1 , A*2 and A*3 by (20)-(21)
+                                                                                  following validations. In the steady state, a constant active power of 5p.
+using the LSE method.
+                                                                                  u. and reactive power of 3p.u. is injected into the power system by each
+   Step 4: Estimate the inertia constants by
+                                                                                  VSC. Note that other active and reactive power references can also be
+            1 * *− 1                                                              used as long as they are within the converter’s power capacities. The
+H* = −       AA                                                       (23)
+            2 1 LL                                                                higher order generator model (e.g., 3rd order) is utilized to validate the
+   Step 5: After getting the estimated inertia constants, the COI fre­            effectiveness of the estimation strategy in practical applications.
+quency can be readily obtained from PMU measurements ωi(t) by                         In specific, G1-G12 are controlled by automatic voltage regulators
+                                                                                  (AVRs). The noise intensity of load variations σ 2 is set to 0.25 (see (3)).
+            Ng
+            ∑                   Ng
+                                ∑                                                 The standard deviation of VSCs’ active and reactive power randomness
+ω*c (t) =         Hi* ωi (t)/         Hi*                             (24)        is set to be 1% of the steady state value (see (8) and (9)). All the simu­
+            i=1                 i=1
+                                                                                  lations are carried out in the Power System Analysis Toolbox (PSAT)
+Remarks: In this paper, a good estimation accuracy is achieved from a             [38]. The system state variables are collected directly from the time-
+window size of 300 s in Step 1. Though the window size seems relatively           domain simulation results in PSAT. We then add independent
+large, the estimation strategy does not need big disturbance and requires         Gaussian random noise with zero means and standard deviations equal
+no information about the network model that may be subject to frequent            to 10% of the largest state changes [31,39]to the state variables to get
+change. Hence, the proposed algorithm can be implemented online to                emulated PMU data.
+track the change of inertia constants as illustrated in the numerical
+study.
+                                                                                  4.1. Estimating the inertia constants
+    Although the simplified VSC model is used in the modeling part, the
+dynamics of VSC-interfaced energy sources are considered in the
+                                                                                      In Step 1, a window size of 300 s and a sampling rate of 50 Hz are
+following case studies by using a first-order inertia loop [25,26], which
+                                                                                  used to collect δ and ω. The stochastic behavior described by (3) can be
+validates the efficacy of the proposed estimation strategy.
+                                                                                  reflected by the trajectory of G1′ s rotor speed (see Fig. 4). Then in Step
+    If the network model is perfectly known, the sensitivity matrix A1 can
+                                                                                  2, the sample correlation matrix and the sample covariance matrix are
+be directly calculated according to Appendix A. Step 3 can be omitted.
+                                                                                  calculated from the collected PMU data, based on which the system state
+    In practical implementations, there might be communication time
+                                                                                  matrix A is estimated by (16). The estimated values of the lower left sub-
+delays when collecting system-wide measurements, which are of the
+                                                                                  matrix of A are compared to the actual values as shown in Fig. 5. In
+order of 10 ms [33]. However, the estimation strategy is based on the
+                                                                                  particular, the negative values of the sub-matrix are presented for a
+ambient measurements over a window size of 300s that is much larger
+                                                                                  better illustration. The comparison demonstrates that the proposed
+                                                                                  method can accurately estimate the lower left sub-matrix of A, which
+                                                                                  carries significant information about inertia constants.
+                                                                                      Following Step 3, K = 2000 measurements (e.g., from 260 s to 300 s)
+                                                                                  are selected from the ambient data collected in Step 1. With measured
+
+
+
+
+Fig. 3. The network topology of the IEEE 68-bus system with grid con­
+nected VSCs.                                                                                        Fig. 4. The trajectory of G1′ s rotor speed.
+
+                                                                              5
+J. Guo et al.                                                                                        International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+
+                                                                                        generators and substituting the definition of COI frequency in (2), we
+                                                                                        obtain
+                                                                                               Ng
+                                                                                               ∑                       Ng
+                                                                                                                  dωc ∑
+                                                                                        ΔP =         Si ΔPi = 2           Si Hi                                               (26)
+                                                                                               i=1
+                                                                                                                   dt i=1
+
+                                                                                        where ΔP is the total power mismatch of the system due to this partic­
+                                                                                        ular event; Si is the power rating; dωc/dt is the rate of change of fre­
+                                                                                        quency (RoCoF). Particularly, RoCoF can be estimated by using two
+
+
+                                                                                        Table 1
+                                                                                        A comparison between H and H*.
+Fig. 5. Comparisons of the actual values (in blue) and the estimated values (in
+                                                                                         Generators                     Inertia constant
+red) of the lower left sub-matrix of A. (For interpretation of the references to
+colour in this figure legend, the reader is referred to the web version of                                              H (s)                 H* (s)                   Error(%)
+this article.)                                                                           1                              42                     40.939                  2.53
+                                                                                         2                              30.2                   28.577                  5.37
+                                                                                         3                              35.8                   32.823                  8.32
+samples of ΔPe, Δδ, ΔPv and ΔQv, the sensitivity matrices A1, A2 and A3
+                                                                                         4                              28.6                   27.156                  5.05
+are estimated by (20) and (21). Fig. 6 compares the estimation results                   5                              26                     26.259                  1.00
+and the true values, showing that the majority of entries in the sensi­                  6                              34.8                   33.285                  4.35
+tivity matrices can be estimated with relatively good accuracy.                          7                              26.4                   25.099                  4.93
+    Finally, we can get the estimated values of inertia constants ac­                    8                              24.3                   24.435                  0.56
+                                                                                         9                              34.5                   33.061                  4.17
+cording to Step 4. Table 1 presents the comparisons between the esti­                    10                             31                     31.338                  1.09
+mation results (H*) and the true values (H) as well as the corresponding                 11                             28.2                   27.792                  1.45
+absolute percentage errors. It can be observed that most inertia con­                    12                             92.3                   89.869                  2.63
+stants can be accurately estimated with errors smaller than 5%.                          13                             496                   484.570                  2.30
+                                                                                         14                             300                   294.878                  1.71
+    Regarding the computational time, the estimation procedures from
+                                                                                         15                             300                   295.022                  1.66
+Step 1 to Step 4 are carried out in a regular laptop (Core i7-7500U @                    16                             450                   485.473                  7.88
+2.70 GHz, 16 GB RAM) and can be finished within 0.1 s. In other words,
+once sufficient data (300 s in this paper) is collected, it takes negligible
+time to estimate the system inertia, implying a good feasibility and
+potential for online implementation.
+
+
+4.2. Estimating the COI frequency and the power mismatch
+
+    When the inertia constants are estimated, the COI frequency can be
+calculated according to Step 5. The estimated COI frequency constants
+carries significant information, which can be used to design frequency
+control [16]. In particular, the power mismatch between generation and
+load, i.e., the magnitude of disturbance, can be derived from the COI
+frequency as follows.
+    The general equation relating the frequency, inertia and power
+imbalance can be obtained from the simplified swing equation of the ith
+generator
+      d ωi
+2Hi        = Pmi − Pei = ΔPi                                                (25)        Fig. 7. The trajectory of COI frequency during Event 1. The blue denotes the
+       dt                                                                               true COI frequency while the red denotes the estimated COI frequency. (For
+                                                                                        interpretation of the references to colour in this figure legend, the reader is
+by considering that the damping effect is small during early onset of the
+                                                                                        referred to the web version of this article.)
+event [40]. By summing up the swing equations of all individual
+
+
+
+
+Fig. 6. Comparisons of the actual values (in blue) and the estimated values (in red) of the sensitivity matrices. (For interpretation of the references to colour in this
+figure legend, the reader is referred to the web version of this article.)
+
+                                                                                    6
+J. Guo et al.                                                                                   International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+
+frequency samples over a short period after the disturbance according to              Table 3
+(ωc(t2) ωc(t1))/(t2 t1). Advanced methods like the Newton-type algo­                  A comparison between H and H* when inertia constants of G14 and G15 change.
+rithm applied in [16] can also be implemented to improve the estima­
+tion accuracy of RoCoF. Once all inertia constants, COI frequency and
+the RoCoF are estimated, the power mismatch can be obtained by (26).
+    The effectiveness of the proposed scheme is tested in three events, in
+which the load demand at bus 18, bus 41 and bus 42 are increased by
+half in Event 1, 2, 3, respectively, while a constant power factor is
+maintained. The stochastic load variations are also included. According
+                                                 ∑Ng
+to Table 1, the estimated total system inertia i=1     Hi is 198057 MW⋅s. To
+estimate the power mismatch in Event 1, the remaining tasks are to
+estimate the COI frequency and the RoCoF. Fig. 7 shows the time-
+domain trajectory of COI frequency when Event 1 is triggered at 40 s.
+An accurate estimation of COI frequency is achieved in light of the
+overlap between the actual value in blue and the estimated value in red.
+Note that the secondary frequency control is not considered in the
+simulation as it is beyond the scope of the paper, which leads to a slight
+frequency deviation after the event. Given the COI frequency curve, the
+RoCoF early in the event can be estimated. Particularly, the simplest
+approach of estimating RoCoF by (ωc(40.1) ωc(40))/0.1 (see the
+enlarged part shown in Fig. 7) is adopted in this paper, which never­
+theless shows sufficient accuracy as the curve is nearly linear. Lastly, the
+power mismatch between generation and load can be estimated by (26).
+The estimated value is compared with the actual magnitude of power
+                                                                                      Table 4
+disturbance in Table 2, demonstrating a good estimation accuracy with
+                                                                                      A comparison between the actual and estimated values of power mismatch when
+an error of 1.70%. Relative good estimation accuracy can also be ach­                 inertia constants of G14 and G15 change.
+ieved for the other two events as seen in Table 2. These results show that
+                                                                                       Events    Actual          Without online estimation      With online estimation
+the estimated system inertia and COI frequency can be used to accu­
+                                                                                                 values
+rately predict the power mismatch in the early stage of the event. Such                                          Estimated         Error        Estimated          Error
+                                                                                                                 values            (%)          values             (%)
+information can be exploited for online frequency control, which de­
+serves future investigation.                                                           1         − 12.35         − 14.06           13.85        − 12.52            1.38
+    The impact of the turbine governors on the performance of the                      2           − 5.00          − 8.55          71.00          − 4.81           3.80
+                                                                                       3           − 5.75          − 9.41          63.65          − 5.68           1.22
+estimation strategy is further investigated. In particular, the turbine
+governor Type I in [41] is applied for G1-G16. We take Event 2 as an
+example. Likewise, we first estimate the COI frequency and the RoCoF,                     As discussed above, the proposed online estimation strategy is
+and then calculate the power mismatch. The power mismatch in Event 2                  important to accurately calculate the power mismatches of disturbances.
+is estimated to be -4.68 p.u., that is very close to the true value -5.00 p.u.,       Without updating the inertia constants, the total system inertia will
+and the estimated value -4.70 p.u. without turbine governors (see Table               remain the same as that in Section 4.2, i.e., 198057 MW⋅s. In contrast,
+2). The main reason is that the turbine governors with large time con­                the implementation of the proposed online estimation strategy will up­
+stants may not significantly affect the dynamics of the system in tran­               date the total system inertia to 169250 MW⋅s. As a result, the estimated
+sient conditions (of order 100 ms).                                                   power mismatch for the same event may yield great discrepancies
+                                                                                      without and with updating the inertia constants. Indeed, Table 4 com­
+4.3. Online identification when the inertia constants change                          pares the estimated power mismatches without and with the updated
+                                                                                      inertia constants, when the same events presented in Section 4.2 are
+    A salient feature of the proposed strategy is that it can track the               applied. The estimation error of power mismatch of Event 1 is reduced
+changes of inertia constants and the corresponding COI frequency on­                  from 13.85% to 1.38% with updated inertia constants. Likewise, in
+line. In this section, we assume that the equivalent inertia constants of             Event 2 and Event 3, the estimated power mismatches with updated
+area 3 (Gen 14) and area 4 (Gen 15) in Fig. 3 are both reduced from 300 s             inertia constants are much more accurate than those without online
+to 150 s due to different unit commitment decisions accounting for                    estimation. Compared to Event 1, Event 2 and Event 3 are closer to the
+variable power injections of VSC- interfaced energy sources or imple­                 areas experiencing inertia changes (G14 and G15), so non-updated
+mentation of advanced control strategies (e.g., virtual inertia control               inertia constants of G14 and G15 result in larger estimation errors as
+[42]). The online estimation of the equivalent inertia constants is                   seen in the fourth column of Table 4. All these results evidently
+needed to track the COI frequency and ensure the stability of a power                 demonstrate the significance of tracking the inertia constants and the
+grid. By applying the proposed online identification algorithm, new                   COI frequency online.
+estimated inertia constants are computed and presented in Table 3,
+which shows that the changes of inertia constants (highlighted in gray)               5. Conclusion
+can be captured accurately while the other inertia constants can still be
+well estimated.                                                                           This paper has proposed a novel online purely data-driven method to
+                                                                                      estimate the inertia constants of all individual generator/equivalent
+Table 2                                                                               area and the COI frequency simultaneously. By using PMU measure­
+A comparison between the actual and estimated values of power mismatch.               ments in ambient conditions, the proposed algorithm does not interrupt
+  Events           Actual values          Estimated values          Error (%)
+                                                                                      the normal operation of the grid while providing accurate estimation for
+                                                                                      the system inertia and the COI frequency accurately and efficiently. In
+  1                − 12.35                − 12.56                   1.70
+                                                                                      addition, the estimated COI frequency can be used to monitor the
+  2                  − 5.00                 − 4.70                  6.00
+  3                  − 5.75                 − 5.50                  4.35              generation-demand power mismatch early in disturbance events,
+
+
+                                                                                  7
+J. Guo et al.                                                                                           International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+
+providing valuable and crucial information to the design of online fre­                      interests or personal relationships that could have appeared to influence
+quency control strategies. Future effort will be devoted to designing                        the work reported in this paper. The authors gratefully acknowledge the
+frequency control strategies using the proposed online estimation                            insightful discussions with Dr. Luo Yang on this work. This work was
+method of the system’s inertia and the COI frequency. Besides, we will                       supported by the Natural Sciences and Engineering Research Council
+explore the extension of the proposed estimation method when                                 (NSERC) under Discovery Grants RGPIN-2016-69152 and the Fonds de
+advanced control strategies (e.g., virtual inertia control) of power                         Recherche du Quebec-Nature et technologies under Grant FRQ-NT PR-
+electronic converters are considered.                                                        298827.
+
+Declaration of Competing Interest
+
+    The authors declare that they have no known competing financial
+
+
+
+Appendix A
+
+    According to (6b) and (6c), Δθ and ΔV can be expressed as functionsof Δδ, ΔPv and ΔQv, which are as follows
+Δθ = F1 J −231 (ΔPv − J21 Δδ) − F1 J −331 (ΔQv − J31 Δδ)
+                                                                                                                                                                               (A.1)
+ΔV = F2 J −221 (ΔPv − J21 Δδ) − F2 J −321 (ΔQv − J31 Δδ)
+
+
+where
+               ( −1        − 1
+                                  )
+           F1 = J23 J22 − J33  J32 − 1
+               ( −1        − 1
+                                  )
+           F2 = J22 J23 − J32  J33 − 1
+                       ⎡                    ⎤
+                         ∂P e    ∂ P e ∂P e
+⎡                 ⎤ ⎢  ⎢ ∂δ
+                                            ⎥
+  J11     J12 J13      ⎢          ∂θ   ∂V ⎥ ⎥
+⎢                      ⎢
+                  ⎥ ⎢ ∂Pv ∂Pv ∂Pv ⎥         ⎥
+⎢ J21     J22 J23 ⎥ =  ⎢                    ⎥
+⎣                 ⎦ ⎢ ∂δ          ∂θ   ∂ V  ⎥
+                       ⎢                    ⎥
+  J31     J32 J33      ⎢ ∂Q ∂Q         ∂Qv ⎥
+                       ⎣ v           v      ⎦
+                          ∂δ      ∂θ   ∂V
+
+    Then we substitute (A.1) into (6a) and get
+ΔPe = A1 Δδ + A2 ΔPv + A3 ΔQv                                                                                                                                                  (A.2)
+
+
+where
+                 (       − 1          − 1
+                                              )
+A1 = J11 + J12 F1 − J23      J21 + J33    J31
+           (      − 1          − 1
+                                       )
+    +J13 F2 − J22     J21 + J32    J31
+                      − 1           − 1
+         A2 = J12 F1 J23  + J13 F2 J22
+                       − 1           − 1
+        A3 = − J12 F1 J33  − J13 F2 J32
+
+
+
+
+References                                                                                    [9] Cai G, Wang Bo, Yang D, Sun Z, Wang L. Inertia estimation based on observed
+                                                                                                  electromechanical oscillation response for power systems. IEEE Trans Power Syst
+                                                                                                  2019;34(6):4291–9.
+ [1] Du P, Matevosyan J. Forecast system inertia condition and its impact to integrate
+                                                                                             [10] Yang D, Wang Bo, Cai G, Chen Z, Ma J, Sun Z, et al. Data- driven estimation of
+     more renewables. IEEE Trans Smart Grid 2018;9(2):1531–3.
+                                                                                                  inertia for multi-area interconnected power systems using dynamic mode
+ [2] You S, Li H, Liu S, Sun K, Wang W, Qiu W, et al. Calculate Center-of-Inertia
+                                                                                                  decomposition. IEEE Trans Ind Informat 2021;17(4):2686–95.
+     Frequency and System RoCoF Using PMU Data, arXiv preprint arXiv:2010.12381;
+                                                                                             [11] Zhang J, Xu H. Online identification of power system equivalent inertia constant.
+     2020.
+                                                                                                  IEEE Trans Ind Electron 2017;64(10):8098–107.
+ [3] Azizi S, Sun M, Liu G, Terzija V. Local frequency-based estimation of the rate of
+                                                                                             [12] Tuttelberg K, Kilter J, Wilson D, Uhlen K. Estimation of power system inertia from
+     change of frequency of the center of inertia. IEEE Trans Power Syst 2020;35(6):
+                                                                                                  ambient wide area measurements. IEEE Trans Power Syst 2018;33(6):7249–57.
+     4948–51.
+                                                                                             [13] Gorbunov A, Dymarsky A, Bialek J. Estimation of parameters of a dynamic
+ [4] Ashton PM, Saunders CS, Taylor GA, Carter AM, Bradley ME. Inertia estimation of
+                                                                                                  generator model from modal PMU measurements. IEEE Trans Power Syst 2020;35
+     the GB power system using synchrophasor measurements. IEEE Trans Power Syst
+                                                                                                  (1):53–62.
+     2014;30(2):701–9.
+                                                                                             [14] Abu-Rub H, Malinowski M, Al-Haddad K. Power electronics for renewable energy
+ [5] Bian Y, Wyman-Pain H, Li F, Bhakar R, Mishra S, Padhy NP. Demand side
+                                                                                                  systems, transportation and industrial applications. John Wiley & Sons; 2014.
+     contributions for system inertia in the GB power system. IEEE Trans Power Syst
+                                                                                             [15] Rezkalla M, Zecchino A, Martinenas S, Prostejovsky AM, Marinelli M. Comparison
+     2018;33(4):3521–30.
+                                                                                                  between synthetic inertia and fast frequency containment control based on single
+ [6] Sun M, Feng Y, Wall P, Azizi S, Yu J, Terzija V. On-line power system inertia
+                                                                                                  phase EVs in a microgrid. Appl Energy 2018;210(2018):764–75.
+     calculation using wide area measurements. Int J Electr Power Energy Syst 2019;
+                                                                                             [16] Terzija VV. Adaptive underfrequency load shedding based on the magnitude of the
+     109(2019):325–31.
+                                                                                                  disturbance estimation. IEEE Trans Power Syst 2006;21(3):1260–6.
+ [7] Phurailatpam C, Rather ZH, Bahrani B, Doolla S. Measurementbased estimation of
+                                                                                             [17] Odun-Ayo T, Crow ML. An analysis of power system transient stability using
+     inertia in AC microgrids. IEEE Trans Sustain Energy 2020;11(3):1975–84.
+                                                                                                  stochastic energy functions. Int Trans Elect Energy Syst 2013;23(2):151–65.
+ [8] Liu M, Chen J, Milano F. On-line inertia estimation for synchronous and non-
+                                                                                             [18] Odun-Ayo T, Crow M. L.. An analysis of power system transient sta- bility using
+     synchronous devices. IEEE Trans Power Syst 2021;36(3):2693–701.
+                                                                                                  stochastic energy functions. Int. Trans. Elect. Energy Syst. 2013;23(2):151–65.
+
+
+
+
+                                                                                         8
+J. Guo et al.                                                                                               International Journal of Electrical Power and Energy Systems 137 (2022) 107643
+
+[19] Chen YC, Wang J, Dominguez-Garcia AD, Sauer PW. Measurement-based                           [31] Zhou N, Meng Da, Huang Z, Welch G. Dynamic state estimation of a synchronous
+     estimation of the power ow Jacobian matrix. IEEE Trans. Smart Grid 2015;7(5):                    machine using PMU data: a comparative study. IEEE Trans Smart Grid 2015;6(1):
+     2507–15.                                                                                         450–60.
+[20] He M, Murugesan S, Zhang J. Multiple timescale dispatch and scheduling for                  [32] Chen YC, Dominguez-Garcia AD, Sauer PW. Measurement-based estimation of
+     stochastic reliability in smart grids with wind generation integration. In: 2011                 linear sensitivity distribution factors and applications. IEEE Trans Power Syst 2014;
+     Proceedings IEEE INFOCOM. IEEE; 2011. p. 461–5.                                                  29(3):1372–82.
+[21] Kabir M, Mishra Y, Bansal R. Probabilistic load flow for distribution systems with          [33] Paul A, Kamwa I, Joos G. Centralized dynamic state estimation using a federation
+     uncertain PV generation. Appl Energy 2016;163(2016):343–51.                                      of extended Kalman filters with intermittent PMU data from generator terminals.
+[22] Li G, Zhang X-P. Modeling of plug-in hybrid electric vehicle charging demand in                  IEEE Trans. Power Syst. 2018;33(6):6109–19.
+     probabilistic power flow calculations. IEEE Trans Smart Grid 2012;3(1):492–9.               [34] Martin KE, Benmouyal G, Adamiak M, et al. IEEE standard for synchrophasors for
+[23] Yuan H, Yuan X, Hu J. Modeling of grid-connected VSCs for power system small-                    power systems. IEEE Trans. Power Del. 1998;13(1):73–7.
+     signal stability analysis in DC-link voltage control timescale. IEEE Trans Power Syst       [35] Taylor CW, Erickson DC, Martin KE, et al. WACS-wide-area stability and voltage
+     2017;32(5):3981–91.                                                                              control system: R&D and online demonstration. Proc. IEEE 2005;93(5):892–906.
+[24] Kundur P, Balu NJ, Lauby MG. Power system stability and control, Vol. 7. McGraw-            [36] Ummels BC, Gibescu M, Pelgrum E, Kling WL, Brand AJ. Impacts of wind power on
+     hill New York; 1994.                                                                             thermal generation unit commitment and dispatch. IEEE Trans Energy Convers
+[25] Liao K, He Z, Xu Y, Chen G, Dong ZY, Wong KP. A sliding mode based damping                       2007;22(1):44–51.
+     control of DFIG for interarea power oscillations. IEEE Trans Sustain Energy 2017;8          [37] Pal B, Chaudhuri B. Robust control in power systems. Springer Science & Business
+     (1):258–67.                                                                                      Media; 2006.
+[26] Liao K, Xu Y, He Z, Dong ZY. Second-order sliding mode based PQ coordinated                 [38] Milano F. An open source power system analysis toolbox. IEEE Trans Power Syst
+     modulation of DFIGs against interarea oscillations. IEEE Trans Power Syst 2017;32                2005;20(3):1199–206.
+     (6):4978–80.                                                                                [39] Anagnostou G, Pal BC. Derivative-free kalman filtering based approaches to
+[27] Sheng H, Wang X. Online measurement-based estimation of dynamic system state                     dynamic state estimation for power systems with unknown inputs. IEEE Trans
+     matrix in ambient conditions. IEEE Trans Smart Grid 2020;11(1):95–105.                           Power Syst 2018;33(1):116–30.
+[28] Gardiner C. Stochastic methods: A Handbook for the Natural and Social Sciences,             [40] Chassin DP, Huang Z, Donnelly MK, Hassler C, Ramirez E, Ray C. Estimation of
+     Vol. 4. Berlin: Springer; 2009.                                                                  WECC system inertia using observed frequency transients. IEEE Trans Power Syst
+[29] Seber GA, Lee AJ. Linear regression analysis. John Wiley & Sons; 2003.                           2005;20(2):1190–2.
+[30] Ghahremani E, Kamwa I. Online state estimation of a synchronous generator using             [41] Milano F. Power system modelling and scripting. Springer Science & Business
+     unscented kalman filter from phasor measurements units. IEEE Trans Energy                        Media; 2010.
+     Convers 2011;26(4):1099–108.                                                                [42] Tamrakar U, Shrestha D, Maharjan M, Bhattarai BP, Hansen TM, Tonkoski R.
+                                                                                                      Virtual inertia: current trends and future directions. Appl Sci 2017;7(7):654.
+
+
+
+
+                                                                                             9
+

@@ -1,0 +1,770 @@
+IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 40, NO. 3, MAY 2025                                                                                             2557
+
+
+
+
+   Novel Frequency-Domain Inertia Mapping and
+Estimation in Power Systems Using Wavelet Analysis
+     Mohamed Abouyehia , Agustí Egea-Àlvarez , Member, IEEE, Sumeet S. Aphale , Senior Member, IEEE,
+                              and Khaled H. Ahmed , Senior Member, IEEE
+
+
+   Abstract—In recent power systems, accurately estimating system                   lack this natural stabilising characteristic [1]. Therefore, this
+inertia is crucial for stability, especially with the increased inte-               shift from SGs to CIGs presents significant challenges for grid
+gration of renewable energy sources. This paper proposes a novel                    stability and resilience [2]. Consequently, inertia estimation in
+wavelet-based method for estimating the inertia of synchronous
+machines and the dynamic inertia of converter-interfaced genera-                    power systems, especially those dominated by CIGs, has become
+tors (CIG). The proposed method estimates the inertia constant in                   important for several reasons [3]. For instance, inertia estimation
+the frequency domain, contrasting traditional time domain meth-                     enables precise assessment of the grid capacity to withstand fre-
+ods. The proposed method capitalises on the unique capability of                    quency fluctuations. Furthermore, it supports optimal resource
+wavelet transform coefficients to analyse rapid changes in active                   allocation and operational planning in mixed generator envi-
+power and frequency signals. The magnitude of these coefficients
+is then utilised to measure the strength of the transit periods on                  ronments. Finally, it informs the design and implementation of
+those signals, which serves as an indicator of the power system’s                   advanced control schemes for virtual inertia provision by CIGs.
+inertia constant. This paper also derives a novel mathematical                         Over recent decades, inertia estimation has evolved signif-
+relationship between frequency-domain inertia estimates and their                   icantly, including a wide range of methods [4], [5]. These
+time-domain equivalents. The proposed method is scalable, demon-                    methods can be broadly categorised into three main groups:
+strating efficiency across both small and large power systems. Con-
+trol hardware-in-the-loop (CHiL) simulations are employed using                     traditional swing equation-based methods [6], data-driven meth-
+a real-time, high-speed piecewise linear electrical circuit simulator               ods [4], and frequency domain-based estimation methods. Each
+(PLECS) alongside a digital signal processor (DSP) to validate the                  category offers unique advantages and faces distinct challenges
+proposed method. The results reveal that the proposed method                        in addressing the complexities of power systems.
+offers superior stability and demonstrates resilience against system                   Traditional swing equation-based methods form the founda-
+noise, as well as potential numerical issues common in traditional
+methods.                                                                            tion of inertia estimation. These methods rely on the fundamental
+                                                                                    relationship between active power and frequency changes during
+  Index Terms—Inertia estimation, regional system inertia,                          system disturbances. The swing equation links these parameters
+wavelet transform, equivalent inertia, frequency stability.
+                                                                                    through the inertia constant, providing a direct means of estima-
+                                                                                    tion. Within this category, three primary methods have emerged:
+                            I. INTRODUCTION                                         1) The rate of change of frequency (RoCoF) method, which
+      HE rapid integration of CIGs in modern power systems,                         calculates the inertia by dividing power imbalance by frequency
+T     driven by the increasing adoption of renewable energy
+sources, has fundamentally altered the dynamics of system
+                                                                                    change rate. RoCoF offers quick insights for inertia constant
+                                                                                    but struggles with numerical issues at low-rate changes [6], [7].
+inertia. In contrast to the traditional synchronous generators                      2) The polynomial fitting method, which addresses the RoCoF
+(SGs) that inherently provide rotational inertia, CIGs typically                    limitations by fitting polynomials to frequency response for of-
+                                                                                    ten more accurate, numerically stable results. However, it poses
+                                                                                    computational challenges and delays [8]. 3) The sliding window
+   Received 12 March 2024; revised 4 August 2024; accepted 21 September
+2024. Date of publication 30 September 2024; date of current version 21 April       method involves real-time estimation by averaging sequential
+2025. This work was supported in part by the Energy Technology Partnership          data rather than relying on a single measurement. Although, it
+(ETP) and in part by Scottish Power. Paper no. TPWRS-00432-2024. (Corre-            enhances real-time tracking and accuracy, the method precision
+sponding author: Mohamed Abouyehia.)
+   Mohamed Abouyehia is with the Department of Electronic and Electrical En-        depends on the window size, system dynamics, and data quality
+gineering, University of Strathclyde, G1 1XQ Glasgow, U.K., and also with the       [9]. Overall, the traditional swing equation-based methods are
+Department of Engineering Mathematics and Physics, Faculty of Engineering,          simple and offer direct physical interpretation, however, they
+Alexandria University, Alexandria 21544, Egypt (e-mail: mohamed.aboyehia@
+strath.ac.uk).                                                                      often struggle with numerical stability and sensitivity to mea-
+   Agustí Egea-Àlvarez and Khaled H. Ahmed are with the Department of Elec-         surement noise. Moreover, these methods also require significant
+tronic and Electrical Engineering, University of Strathclyde, G1 1XQ Glasgow,       disturbances in frequency and active power signals for inertia
+U.K. (e-mail: agusti.egea@strath.ac.uk; khaled.ahmed@strath.ac.uk).
+   Sumeet S. Aphale is with the Artificial Intelligence, Robotics and Mechatronic   assessment [4].
+Systems (ARMS) Group, School of Engineering, University of Aberdeen, AB24              In response to the limitations of swing equation-based meth-
+3UE Aberdeen, U.K. (e-mail: s.aphale@abdn.ac.uk).                                   ods, researchers have developed various data-driven methods.
+   Color versions of one or more figures in this article are available at
+https://doi.org/10.1109/TPWRS.2024.3469633.                                         These data-driven estimation methods use advanced compu-
+   Digital Object Identifier 10.1109/TPWRS.2024.3469633                             tational algorithms to extract inertia estimates from system
+
+                          0885-8950 © 2024 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                        See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+2558                                                                                     IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 40, NO. 3, MAY 2025
+
+
+
+measurements. Within this category, four primary methods have                   superior computational efficiency by eliminating the need for
+emerged: 1) Artificial intelligence (AI) methods, such as ar-                   training processes or regression techniques common in data-
+tificial neural networks (ANN), which utilize historical data to                driven methods. Lastly, the inherent noise-resistant properties
+provide real-time inertia estimates [10]. However, these methods                of wavelet transforms enhance the method’s robustness against
+require large datasets, risk overfitting, and are seen as “black                signal disturbances.
+boxes”. 2) The sparse identification of nonlinear dynamics                         The structure of the paper is organised as follows. Section II
+(SINDy) method, which is commonly used for complex grid                         reviews the basic concepts of the WT. Section III outlines
+inertia estimation. This method uses linear regression to match                 the proposed inertia estimation method and its mathematical
+parameters with observed data [11]. It needs accurate data but                  derivation. Section IV presents the controller hardware-in-the-
+is flexible and efficient [12], [13]. 3) Auto regressive, moving                loop results using PLECS and includes a comparative analysis
+average, and exogenous (ARMAX) method, which is another                         with other estimation methods. Section V presents a sensitivity
+system identification method. It creates accurate models from                   analysis to validate the capabilities of the proposed method.
+input-output data. Its success depends on the data quality and
+model tuning. Moreover, it needs advanced computation and                                              II. WAVELET TRANSFORM
+extensive data [14]. 4) Kalman filter-based methods [15] are
+designed to deduce the state of dynamic systems in the presence                    The wavelet transform is a mathematical method which can
+of noise. Kalman methods depend on inherent assumptions                         be used for detecting the transient events [17]. In contrast to
+and limitations. Therefore, any deviations in the system ac-                    traditional Fourier methods, which provide only a frequency
+tual behaviour from the assumed model can result in inaccu-                     spectrum (time information is ignored), the WT captures in-
+racies. Overall, the data-driven based method offer improved                    formation in both time and frequency domains. This dual rep-
+performance in complex, non-linear systems, however, they                       resentation is particularly useful for analysing non-stationary
+often require extensive datasets and significant computational                  signals, where frequency components evolve over time as in
+resources.                                                                      transient events [18]. The WT mainly localise and categorise
+    The third category of inertia estimation methods operates in                the transient periods using elementary functions called wavelets.
+the frequency domain, contrasting with the time-domain focus                    The process involves convolving the electrical signal with that
+of traditional and most data-driven methods. In the frequency                   wavelet function, sliding it over the signal to compare their
+domain-based estimation methods, Fourier transform is used to                   similarity at different points in time. When the wavelet aligns
+transform the swing equation from time domain to frequency do-                  closely with a transient event, it produces a high convolution
+main. By doing so, these methods can capture the bandwidth of                   value, identifying the event exact location. The wavelet func-
+electromechanical oscillations more effectively. Overall, these                 tion provides two key adjustable parameters: translation and
+methods enhances precision, numerical stability, and making                     scale. The translation enables the wavelet to slide across the
+estimation more efficient. However, they require extensive com-                 signal during convolutions, while adjusting the scale allows the
+putational time and faces limitation such as signal noise and                   wavelet function to be stretched or compressed. Using wavelets
+complexity in large power systems [7], [16].                                    of different scales, one can zoom in for a detailed look or zoom
+    Despite the advancements in each of these categories, signif-               out to capture wider transient features.
+icant challenges remain in inertia estimation. This gap under-                     The WT is represented mathematically as:
+scores the need for a reliable, resilient, efficient, and robust esti-                                              ∞                        
+mation method. Therefore, this paper proposes a novel wavelet                                                                            t−b
+                                                                                              W Tf (t) (a, b) =          f (t) ψ c                 dt   (1)
+transform (WT)-based inertia estimation method. The proposed                                                                              a
+                                                                                                                   −∞
+method utilises the frequency measurements in conjunction with
+the measured active power, and then analysing their wavelet                     where, f (t) denotes the target signal being analysed. ψ(t) is the
+coefficients to detect and evaluate transients. Furthermore, a                  selected wavelet function. The superscript symbol (c) typically
+new frequency inertia index is derived from these wavelet co-                   represents the complex conjugate operation. The use of the
+efficients, which provides an indicative measure of the power                   complex conjugate is fundamental for conserving signal energy
+system inertia in the frequency domain. Finally, the relation                   and accurately representing the frequency characteristics. The
+between the inertia derived in frequency domain and the actual                  scale (a) adjusts the wavelet size. A scale above one stretches
+inertia in the time domain is derived. The key contributions of                 the wavelet, highlighting the signal low-frequency components,
+this paper include the conceptualization of a novel WT-based                    while a scale between zero and one compresses it, highlighting
+approach for inertia estimation and the mathematical derivation                 the high-frequency components. Meanwhile, the translation (b)
+of the relationship between inertia index in the frequency do-                  moves the wavelet through the signal, ensuring comprehensive
+main and the actual time domain inertia. The proposed wavelet                   coverage. W Tf (t) (a, b) represents the wavelet coefficient of
+transform-based method offers several advantages over existing                  f (t) at scale a and position b. The magnitude of these coefficients
+inertia estimation methods. For example, it ensures numerical                   is subsequently employed to localise and identify transients.
+stability by avoiding derivative calculations and potential zero                   There are different types of wavelet functions ψ(t), which can
+divisions. The method efficiency scales favourably with net-                    be classified into either complex or real functions, as depicted
+work expansion due to its reliance on only two measurement                      in Fig. 1. Real wavelets, such as Mexican Hat, Morlet, and
+signals: frequency and active power. Moreover, it demonstrates                  Double Gaussian, provide only amplitude information. Thus,
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+ABOUYEHIA et al.: NOVEL FREQUENCY-DOMAIN INERTIA MAPPING AND ESTIMATION IN POWER SYSTEMS USING WAVELET ANALYSIS                                          2559
+
+
+
+
+                                                                                  Fig. 3.   Transfer function loop for the inertia constant.
+
+
+
+                                                                                  the wavelet ability in localising transient events in time. Further-
+                                                                                  more, the magnitudes of these peaks are directly proportional to
+                                                                                  the transient strengths in the time domain with the coefficient at
+Fig. 1.   Different types of wavelet functions ψ(t).                              0.6 s (0.334) being twice as intense as its counterpart at 0.3 s
+                                                                                  (0.167). This denotes the efficiency of wavelet coefficients not
+                                                                                  only in detecting but also in quantifying transient strength. The
+                                                                                  WT key advantage is avoiding reliance on derivative terms to
+                                                                                  determine the strength of the transients. Instead, it emphasises
+                                                                                  frequency representation, proving to be both clear and stable
+                                                                                  even with noise. This aspect will be explored further in the
+                                                                                  following sections.
+
+                                                                                       III. PROPOSED WAVELET TRANSFORM BASED INERTIA
+                                                                                                     ESTIMATION METHOD
+                                                                                     This section introduces a novel inertia constant (H) estimation
+                                                                                  method using the coefficients of WT. The inertia constant plays
+                                                                                  a crucial role in determining the acceleration or deceleration of
+                                                                                  the rotor angle in response to sudden changes in active power of
+                                                                                  machines. Its importance is highlighted in the transfer function
+                                                                                  described as follows [19]:
+Fig. 2. Demonstrating the wavelet transform efficiency in transient detection.
+(a) General step function highlighting transient events and (b) wavelet coeffi-                                2HZ d2 δ
+cients magnitude reflecting transient strengths.                                                                        = ΔP                             (2)
+                                                                                                                ω0 dt2
+                                                                                             2
+                                                                                  where, ddt2δ stands for the acceleration of rotor angle δ over time,
+the real wavelets are more straight forward and often preferred                   which effectively demonstrates the speed at which the angle
+for tasks like edge detection or singularities identification. On                 changes due to disturbances. ΔP signifies the change in the
+the other hand, complex wavelets such as the Gabor, offer both                    output active power. Z is the volt-ampere (V A) base and ω0 is
+amplitude and phase information. Therefore, complex wavelets                      the rated (base) angular speed of the rotor. Additionally, the
+are suitable for applications, where oscillatory patterns are of                  relationship between the rotor angle and the angular speed of
+interest. In this context, when focusing on transient detection,                  the rotor can be represented as:
+complex wavelets are typically preferred. Their capability to                                                   d2 δ      dΔωr
+capture phase information facilitates accurate timing and a richer                                                 2
+                                                                                                                     = ω0                                (3)
+                                                                                                                dt         dt
+representation of transient events.
+   Fig. 2 shows the capabilities of the WT in transient detection                 where, ωr denotes the angular speed of the rotor. By substituting
+as an example. This example utilises a general unit step function                 (3) into (2), the following equation is derived:
+u(t) to represent the transient events. As shown in Fig. 2(a),
+                                                                                                                    dΔωr
+u(t) has an initial magnitude of 4. Then it faces two major                                                    2H        = ΔP                            (4)
+transient events: firstly, at 0.3 s, where it decreases from 4 to 3,                                                 dt
+marking a transient strength of 1; subsequently, at 0.6 s, it faces                  It is worth mentioning that (4) is written in per unit values
+a further reduction from 3 to 1, signifying a transient strength of               with respect to Z and ω0 , as shown in Fig. 3, where the bar
+2 double the intensity of the initial transient. Subsequently, this               notation indicates that the quantity is in per unit value. One key
+signal u(t) is analysed using WT in (1) and the complex Gabor                     observation is that the inertia constant is determined during the
+wavelet function. The absolute values of the resulting wavelet                    transient periods; therefore, (4) can be reformulated as follows:
+coefficients |W Tu(t) (a, b)| is shown in Fig. 2(b). There are two                                              t1 +Δt
+notable peaks in the wavelet domain, corresponding precisely                                                            Δp dt
+                                                                                                        Ht = t1                                   (5)
+to the times 0.3 s and 0.6 s in Fig. 2(b). Thereby highlighting                                                     2Δωr
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+2560                                                                                              IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 40, NO. 3, MAY 2025
+
+
+
+where, t1 is the instance when the transient occurs, while Δt                                                         TABLE I
+                                                                                            COMPARISON ANALYSIS BETWEEN Ht AND THE NEW FREQUENCY INERTIA
+specifies the transient period.                                                                                      INDEX Hf
+   The formulation of inertia constant in (5) is straightforward.
+However, the process of directly integrating in the time domain
+poses challenges, notably in the precise identification of the
+transient duration (Δt) and the accurate determination of the
+transient strength concerning both active power and angular
+velocity. Consequently, these parameters are evaluated within
+the frequency domain by utilising the coefficients of WT in (1).
+The following subsections depend on (1) and (5) to propose a
+novel frequency inertia index and its equivalent mapping in the
+                                                                                            where, the subscript ‘f ’ in H is introduced to specify that this
+time domain.
+                                                                                           value is derived from the frequency domain analysis. One key
+                                                                                           observation is that Hf does not exactly equate the actual inertia
+A. New Simplified Frequency Inertia Index
+                                                                                           H due to the omission of the integral action and the factor 0.5
+   This section presents a new simple frequency inertia index.                             in (5). However, it can be claimed that Hf precisely maps the
+For simplicity, (5) is refined by excluding the integration term                           behavior of Ht . To validate this claim, the transfer function,
+and the factor 0.5. As a result, the inertia constant can be                               depicted in Fig. 3, is simulated in MATLAB for different values
+simply represented in the time domain using the following ratio                            of Ht . The process starts with introducing a step change in ΔP,
+(assuming a very small transient period Δt and utilising only                              which is achieved by adjusting the value of P̄e from 1 pu to
+the power change ΔP instead of its integral):                                              0.5 pu (it is noteworthy that any specific step change value can
+                                                                                           be used). The consequential effect on the angular speed ωr is
+                                        Δp
+                                Ht =                                                 (6)   measured. Subsequently, both signal p̄e and ωr (t) are processed
+                                        Δωr                                                through the WT, as outlined in (7) and (8). Then, the peak wavelet
+   The subscript ‘t’ in H is introduced to specify that this                               coefficients for the input active power (max |Wp(t) (a, b)|) and
+                                                                                                                                      a,b
+value is derived from the time domain analysis. As described in
+                                                                                           output angular frequency (max |Wω(t) (a, b)|) are determined
+Section II, the transient variations in active power Δp and                                                              a,b
+angular frequency Δωr can be precisely identified through the                              from the frequency spectrum. Finally, the Hf is calculated using
+maximal coefficients of the WT in (1). Therefore, the measure-                             these maximum values as in (9). The simulation results for
+ment of p̄(t) and ω̄r (t) are collected. Subsequently, WT in (1)                           different values of Ht are presented in Table I.
+is applied separately for p̄(t) and ω̄r (t) as follows:                                       Table I provides insightful remarks on the relation between
+                       ∞                                  2
+                                                                                           Ht and Hf , which are summarised as follows; 1) Ht and Hf
+                                                        a )
+                                                    −( t−b
+                          2                                                                have a consistent proportional relationship. If Ht changes by a
+                                 p̄ (t) eiω0 ( a ) e 2 dt
+                                              t−b
+    WTp(t) (a, b) =                                           (7)                          certain factor, Hf will be changed also by the same factor. 2) The
+                          π
+                                −∞                                                         integral action and the factor (0.5) in the time domain translates
+                                ∞                                         2              to a scalar multiplication in the frequency domain by a specific
+                            2                     iω0 ( t−b
+                                                                      a )
+                                                                   ( t−b
+                                                                   −
+
+   WTω(t) (a, b) =                    ω̄r (t) e          a )   e       2        dt   (8)   value (≈6.17e-05). The following subsection will prove that this
+                                                                                                                    2
+                            π
+                                −∞                                                         value is equal to 2(Δt)
+                                                                                                                 π    , where Δt is the transient period that
+                                                                                           is determined by WT in the frequency domain. Notably, this
+   As previously highlighted, the complex Gabor function is the
+                                                                                           relation represents one of the pivotal contributions of this paper.
+optimal wavelet function for transient detection. Consequently,
+                                                                                           3) The estimated value of Hf remains constant regardless the
+the waveletfunction ψ(t) in (1) isreplaced with the Gabor
+                              −( t−b
+                                       2                                                   magnitude of step changes introduced to the input signal P̄e .
+                2 −iω0 ( t−b       a )
+expression        e       a )e     2     . Where, ω0 is the non-                           This behaviour mirrors that of the actual value of Ht , which
+                π
+                                                                                           should not be dependent on transient strength. Therefore, it can
+dimensional frequency and is considered to be 6 to satisfy the
+                                                                                           be claimed that the newly developed frequency inertia index
+admissibility condition [20]. Upon examination of the coeffi-
+                                                                                           (Hf ) effectively reflects the exact inertia in the time (Ht ).
+cients from the WT presented in (7) and (8), detailed frequency
+spectrums for both active power and angular speed are derived.
+The strength of the transients in the signals, represented as ΔP                           B. Mathematical Relationship Between Frequency Inertia
+and Δωr , is determined by the maximum absolute value of the                               Index and Time Domain Inertia Value
+coefficients from (7) and (8), respectively. These maximum coef-                              In the previous analysis, the WT of Δp was considered instead
+                                                                                                               t +Δt
+ficients are denoted as max |Wp(t) (a, b)| and max |Wω(t) (a, b)|.                         of its integration t11      Δp dt. The results produced the for-
+                          a,b                              a,b
+Based on these findings, the inertia index can be estimated in                             mula of the frequency inertia index in (9). Now, the focus shifts
+                                                                                                                     t +Δt
+the frequency domain using the following ratio:                                            to the full formulation: t11      Δp dt instead of Δp. Define the
+                                                                                         integral over the transient period as:
+                        max Wp(t) (a, b)
+                          a,b                                                                                              t1 +Δt
+                 Hf =                                    (9)
+                        max Wω(t) (a, b)                                                                      y (t) =            Δp dt                (10)
+                                a,b                                                                                       t1
+
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+ABOUYEHIA et al.: NOVEL FREQUENCY-DOMAIN INERTIA MAPPING AND ESTIMATION IN POWER SYSTEMS USING WAVELET ANALYSIS                                             2561
+
+
+
+  Therefore, the WT of y(t) using Gabor wavelet with standard                                                                                          t2
+                                                                                Fourier transform, modulated by a damping factor (e− 2 ) that
+a and b, is defined as:                                                         occurs across various time intervals and scales. Therefore, it
+                             ⎛              ⎞
+                                                                                is crucial to examine the impact of this damping term on the
+                      ∞ ⎜ t +Δt          ⎟ t2
+                        2    ⎜ 1            ⎟                                   rectangular function presented in (15). Using the same previous
+  WT p(t)(a,b) =            ⎜         Δp dt⎟e− 2 eiω0 t dt                     concept in (12), the damping term in the integration formula of
+                        π −∞ ⎝ t1           ⎠
+                                                                              the WT can be interpreted as a convolution process. By analysing
+                                            y(t)                                this damping term in the frequency domain, it translates to:
+                                                              (11)
+                                                                                                                                     (2πf − ω0 )2
+   For simplicity, the integral term in y(t) can be expressed in                                 F (DampW T (t)) = 2e−                    2                 (16)
+terms of a convolution operation. The integral essentially com-
+putes the area under the curve Δp(t) from t1 to t1 + Δt, and the                where, DampW T (t) is the damping of the WT. When scaling
+convolution of two functions is a measure of the overlap between                this damping by Δt to align with the rectangular function, the
+the two functions as one function slide over the other. Therefore,              transformation produces:
+if a convolution operation is performed between Δp(t) and a                                         
+                                                                                                       t                 (2πΔt f −ω0 )2
+rectangular pulse of width Δt (specially rectΔt (t)), the result                      F DampW T              = 2Δt e−          2         (17)
+                                                                                                      Δt
+would be equivalent to integrating Δp(t) over a moving window
+of width (Δt)). Therefore, y(t) can be further represented as                     Therefore, the frequency spectrum of the rectangular function,
+follows:                                                                        when modulated by the damping term, can be computed by
+                   t1 +Δt                                                      multiplying the results from (15) and (17) as follows:
+         y (t) =           Δp dt ≡ Δp (t) ∗rectΔt (t)         (12)                                                               
+                                                                                                             t
+                    t1
+                                                                                         F DampW T                ∗rectΔt (t − t1 )
+where, “ࢩ” denotes the convolution operation and rectΔt (t) is                                              Δt
+a rectangular pulse function of width size Δt. This rectangular                                           (2πΔt f −ω0 )2   sin (πfΔt ) j2πf t1
+pulse is mathematically defined as follows:                                                  = 2Δt e−           2                     e
+                                                                                                                                πf
+                          
+                            1     |t| ≤ 0.5 Δt                                                2Δt                (2πf Δt−ω0 )2
+            rectΔt (t) =                                   (13)                              =     sin (πfΔt) e−       2       ej2πf t1   (18)
+                            0 OT HERW ISE                                                      πf
+   It is worth mentioning that the formula in (12) is valid if                    The frequency component offering the most significant contri-
+rectΔt (t) aligns with the transient of Δp(t) at time t1 during                 bution in the rectangular pulse using WT, max |Wrect(t) (a, b)|,
+                                                                                                                                        a,b
+the convolution. The proposed WT-based inertia estimation                       is equivalent to the maximum frequency contribution from (18).
+method depends on identifying the maximum frequency com-                        As shown in (18) the maximum is given by 2Δt/πf. This peak
+ponent within the frequency domain at the transient instance.                   occurs at f = 1/2Δt where the sine wave is equals one. Con-
+This necessitates concentrating on the frequency components                     sequently, the max |Wrect(t) (a, b)| will equal to (4(Δt)2 )/π.
+of rectΔt (t) precisely at time t1 . For simplicity, the frequency                                 a,b
+
+components of the standard rectangular function with a unit                        The final relation between Hf and Ht is described as follows:
+width and unit height (rect(t)) are determined using the Fourier                             t1 +Δt                                    2
+
+                                                                                                     Δp  dt   max Wp(t) (a, b) × 4(Δt)
+                                                                                                                                       π
+transform. Then based on these findings, the frequency compo-                                                  a,b
+                                                                                    H t = t1                =                          
+nents of the scaled and shifted pulse rectangular (rectΔt (t))                                   2Δωr            2 × max Wω(t) (a, b)
+                                                                                                                               a,b
+can be derived for WT as follows:
+                                                                                                               2
+                     F (rect (t)) = sinc (πf)                          (14)                       2(Δt)
+                                                                                           = Hf ×                                       (19)
+                                                                                                     π
+where, sinc(πf) is the Sine Cardinal function and is defined
+                                                                                   The value of Δt is precisely determined from the WT.
+as the ratio sin(πf)
+                πf . To exactly match the transient period, it is
+essential to scale this function by Δt and introduce a shift by
+t1 . This modification can be mathematically articulated based                  C. Proposed Inertia Estimation Method
+on the scale and time-shift properties of the Fourier transform:                   This section presents the proposed inertia estimation method
+                                    sin (πfΔt ) j2πf t1                         using the wavelet transform, grounded on the previous math-
+          F (rectΔt (t − t1 )) =                e          (15)                 ematical derivation in (19). The proposed inertia estimation
+                                         πf
+                                                                                method can be employed to estimate the inertia of a single
+  The formula in (15) describes the frequency components                        machine within a standalone network or multiple machines
+of the scaled and shifted pulse rectangular, (rectΔt (t − t1 )).                within interconnected, multi-area power systems.
+However, the proposed method concentrates on the term                              1) Proposed Inertia Estimation Method for Standalone
+max |Wrect(t) (a, b)|, which identifies the frequency component                 Single-Machine Network: This part outlines the proposed in-
+ a,b
+offering the most significant contribution in the rectangular pulse             ertia estimation method for a single machine in a standalone
+using WT. Consequently, the expression in (15) necessitates                     network. The steps of the proposed estimation method are shown
+modification to align with the estimation derived from the WT.                  in Fig. 4, and can be summarised as follows: i) The algorithm
+Generally speaking, the WT can be considered as a variant of the                begins with the construction of the wavelet function, ψ(t) with
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+2562                                                                                      IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 40, NO. 3, MAY 2025
+
+
+
+                                                                                 function ψ(t), at various sizes (scales), is slid over f (t), and at
+                                                                                 each position, a multiplication and convolution are performed.
+                                                                                 This convolution results in wavelet coefficients that capture the
+                                                                                 signal time and frequency domain characteristics at that scale
+                                                                                 and position. Each scale of the wavelet function ψ(t) matches a
+                                                                                 specific frequency, allowing the WT coefficients to show those
+                                                                                 frequencies presence at different times within the input signal.
+                                                                                 iv) By evaluating the WT coefficients magnitude and locating
+                                                                                 peaks or areas of high magnitude, transients in p̄(t) and ω̄(t) are
+                                                                                 accurately detected and localised. The magnitude representation
+                                                                                 of the coefficients during a transient appears as a bell-shaped
+                                                                                 curve, as shown in Fig. 4.
+                                                                                    The strength of the transient event is directly proportional to
+                                                                                 the maximum of the wavelet coefficients in the transient period.
+                                                                                 Larger coefficients suggest a stronger transient event. To achieve
+                                                                                 greater accuracy, the proposed method considers not just the
+                                                                                 peak value to identify the transient strength but also an average
+                                                                                 including several points around the peak. For simplicity, this
+                                                                                 typically involves 4 samples (2 before and 2 after the peak).
+                                                                                 Consequently, an accurate measurement of the transient event
+                                                                                 strength, denoted as S, is calculated. This is done by averaging
+                                                                                 the absolute values of the selected
+                                                                                                                
+                                                                                                                     points in the transient region,
+                                                                                                                         t=i+2
+                                                                                                                                 |W T   |(t)
+                                                                                 leading to the formula S = t=i−2 5 f (t)          , where i is the
+                                                                                 peak index of the bell curve. This value of S provides a measure
+                                                                                 of the transient event overall energy or strength for any signal
+                                                                                 f (t). v) At the standalone machine bus associated with either
+                                                                                 the synchronous generator or CIGs, the strength coefficient (S)
+                                                                                 is calculated twice. The first calculation refers to the active
+                                                                                 power measurement, denoted as Sp , and the second refers to
+                                                                                 the angular frequency signal, denoted as Sω . The frequency
+                                                                                 inertia index, Hf is then calculated by the ratio Sp /Sω . This
+                                                                                 ratio offers valuable insight into the inertia characteristics of
+                                                                                 the synchronous machine or the CIGs. vi) The duration of
+                                                                                 the transient period (Δt) is simply identified in the frequency
+                                                                                 domain by measuring the width of the bell-shaped curve depicted
+                                                                                 in Fig. 4. Finally, the frequency domain inertia index Hf is
+                                                                                 correlated to its corresponding value in the time domain Ht
+                                                                                 using (19).
+                                                                                    2) Proposed Inertia Estimation Method for Interconnected
+                                                                                 Multi-Area Networks: This part outlines the proposed inertia
+                                                                                 estimation method for serval machines in interconnected multi-
+                                                                                 area networks. A key feature of the proposed inertia estimation
+                                                                                 method is its enhanced efficiency as the network grows. This
+                                                                                 efficiency stems from its reliance on only two measurement
+Fig. 4. Transient detection and strength measurement by wavelet coefficient      signals: angular frequency and active power. Fig. 5 provides a
+analysis.                                                                        general representation of the proposed inertia estimation method
+                                                                                 in a multi-area power system, aimed at identifying the inertia
+                                                                                 constants across different areas of the network. Initially, as
+various scales a. Various wavelet functions can be utilised. How-                shown in Fig. 5, the phasor measurement unit (PMU), which is
+ever, the Gabor wavelet is highly efficient for analysing transient              strategically placed at each area bus, gathers the data relating to
+periods. ii) Active power (p̄(t)) and angular frequency (ω̄(t)) are              angular frequency and active power. These data from different
+then measured at the machine bus. iii) These measurements are                    areas within the power system are collected. Post-collection,
+analysed using the wavelet transform, as specified in (7) and                    the proposed inertia estimation method is employed to identify
+(8). This analysis involves convolving the measured signals,                     transients within both the active power and frequency signals
+angular frequency and active power with the selected wavelet                     using (7) and (8). With the WT coefficients as an analytical tool,
+function ψ(t) across different scales (a). This means the wavelet                the proposed inertia estimation method identifies the transient
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+ABOUYEHIA et al.: NOVEL FREQUENCY-DOMAIN INERTIA MAPPING AND ESTIMATION IN POWER SYSTEMS USING WAVELET ANALYSIS                                          2563
+
+
+
+
+                                                                                 Fig. 6.   IEEE 9 bus system.
+
+
+                                                                                                                   TABLE II
+                                                                                                              SYSTEM PARAMETERS
+
+
+
+
+Fig. 5. Proposed inertia estimation method for a multi-area power system
+using wavelet transform.
+
+
+
+strength in the active power and frequency signals for every
+individual area. Furthermore, the method yields a notable ratio
+Spk    2(Δt)2
+Sωk ×     π   , which serves as a representative of the equivalent
+inertia in the time domain, where k indicates the area number in
+the power system.
+
+      IV. CONTROL HARDWARE IN THE LOOP VALIDATION
+   To validate the proposed inertia estimation method, the inertia
+of the standard IEEE 9 bus system is estimated for two case
+studies. The IEEE 9 bus system is depicted in Fig. 6, with
+its parameters are detailed in Table II. The standard IEEE 9
+bus system consists of three interconnected areas with three
+synchronous generators; however, the generator at area 3 is
+replaced with a CIG, as shown in Fig. 6. With this network,
+a comprehensive assessment of the proposed method compat-
+ibility with both traditional synchronous generators and non-
+synchronous converters is carried out. The system-level com-
+ponents, including transformers, generators, transmission lines,
+loads, and buses, are implemented within the PLECS platform
+for real-time simulation, as depicted in Fig. 7. The proposed iner-
+tia estimation method is executed on a 150 MHz DSP labelled as
+(TMS320F28335ZJZA). The real-time platform operates on 4
+cores based on ARM Cortex-A53 processor at 1.5 GHz. This
+simulation provides the active power and angular frequency                       Fig. 7. Control hardware-in-the-loop validation. 1) PLECS RT simulator, 2)
+measurements at the terminals of three areas: bus 1, bus 2, and                  Box breakout board (for input/output interface), 3) DSP, and 4) Oscilloscope.
+
+
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+2564                                                                                       IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 40, NO. 3, MAY 2025
+
+
+
+                                                                                                              TABLE III
+                                                                                      TRANSIENT STRENGTH FOR ACTIVE POWER AND FREQUENCY WITH
+                                                                                   CORRESPONDING EQUIVALENT INERTIA DERIVED FROM FREQUENCY DOMAIN
+                                                                                                          FOR CASE STUDY 1
+
+
+
+
+                                                                                  magnitude at 0.1 s indicates a transient event. The transient
+                                                                                  strength is determined by averaging five points around the peak
+                                                                                  value including the peak itself as described in the method in
+                                                                                  Section III. Table III presents the estimated inertia from the
+                                                                                  frequency domain across three areas in case study 1. Moreover,
+                                                                                  it shows the results of the proposed method in allocating the
+                                                                                  transient strengths for active power (Sp1 , Sp2 , Sp3 ) and angular
+                                                                                  frequency (Sω1 , Sω2 ,Sω3 ). The estimated
+                                                                                                                             inertia is determined
+                                                                                                              Sk            2
+                                                                                  using the formula Spk × 2(Δt)   π     , where Δt represents the
+                                                                                                           ω
+                                                                                  transient the period, which has a value of 0.01. This transient
+                                                                                  period can be identified from any corresponding wavelet curve
+                                                                                  in Fig. 8(c) or Fig 8(d). Moreover, the table shows the actual
+Fig. 8. Wavelet analysis for case study 1 consists of three areas with uniform    inertia values for each area (Ht1 , Ht2 , Ht3 ) and provides the
+inertia values: (a) Angular frequency responses, (b) active power responses,      relative error between the estimated value and the actual value.
+(c) fine scale wavelet coefficients for angular frequency signals, and (d) fine   Generally, the errors are relatively small, demonstrating the
+scale wavelet coefficients for active powers.
+                                                                                  accuracy of the estimation process. Notably, Area 2 exhibits
+                                                                                  a more significant relative error of 5.11%. This can be attributed
+                                                                                  to the fact that the transient load occurs at a location distant
+bus 3. These signals are then transmitted to the inertia estimation               from Area 2, resulting in a minimal impact on the area transient
+method on the DSP. The inertia estimation method analyses                         characteristics, which in turn affects the accuracy of the inertia
+the active power and frequency signals from the three areas,                      estimation in that area.
+measures transients, and subsequently identifies the inertia of
+each area, as in section III. Finally, the output results derived                 B. Case Study 2
+from the proposed method will be compared against the actual
+inertia of these three areas.                                                        This case study assumes that the three areas have different
+                                                                                  inertia values: 10 s for G1 and 3.7 s for both CIG and G2.
+                                                                                  The study aims to validate whether the proposed method can
+A. Case Study 1
+                                                                                  recognise these variances or not. Furthermore, the measured
+   This case study assumes that the three areas have identical                    signals from PMUs are exposed to Gaussian white noise with a
+inertia of value 3.7 s. To assess the inertia response, a 40 MW                   signal-to-noise ratio of 60 dB. This ratio is commonly observed
+load is applied to bus 9 at 0.1 s by closing the switch (S1)                      in synchro-phasor measurements taken from transmission and
+in Fig. 6. Comparing the step 40 MW load value to the load                        distribution levels. The objective is to confirm the efficiency of
+values in Table II, this step is smaller, highlighting the method                 the proposed method in the presence of such noise. Again, the
+effectiveness with small transients. Fig. 8(a) shows the angular                  transient event is triggered by applying a 40 MW load to bus 9 at
+frequency data measured from the three primary buses, namely                      0.1s. Fig. 9 describes the results for case study 2. Fig 9(a) shows
+bus 1, 2 and 3. As expected, the angular frequency reduces                        the angular frequency data from the main buses of each area,
+as the load increases, and the rate of this decrease is affected                  namely bus 1, 2 and 3. Since area 1 has the highest inertia, its
+by the inertia of the areas. Fig. 8(b) depicts the active power                   angular frequency decreases at a slower rate. Fig. 9(b) illustrates
+measurements measured from the same buses.                                        how each of the three generators handles the extra power from
+   Subsequently, these signals are analysed using the proposed                    the added load. Furthermore, the Gaussian white noise influence
+method by means of WT in Section III. Fig. 8 parts (c) and                        on the measured signals can be observed in Fig. 9 parts (a) and
+(d) present the fine-scale wavelet coefficients associated with                   (b) in form of high frequency notches. The measured signals
+the angular frequency and active power across the three areas,                    are then analysed using the proposed method in Section III.
+respectively. The significant spike in the wavelet coefficient                    Fig. 9 parts (c) and (d) describe the fine-scale wavelet coefficients
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+ABOUYEHIA et al.: NOVEL FREQUENCY-DOMAIN INERTIA MAPPING AND ESTIMATION IN POWER SYSTEMS USING WAVELET ANALYSIS                                          2565
+
+
+
+
+                                                                                     Fig. 10. Comparative analysis of inertia estimation methods: FREM and
+                                                                                     ESEM vs. proposed method in noisy power system networks.
+
+
+
+                                                                                                                TABLE V
+                                                                                            COMPARATIVE ANALYSIS OF INERTIA ESTIMATION METHODS
+
+
+
+
+Fig. 9. Wavelet analysis for case study 2 consists of three areas with different
+inertia values. (a) Angular frequency responses, (b) active power responses, (c)
+fine scale wavelet coefficients for angular frequency signals., and (d) fine scale
+wavelet coefficients for active powers.
+                                                                                     which demonstrates the accuracy of the proposed method even
+                                                                                     with the noise from the PMUs.
+                           TABLE IV
+   TRANSIENTS’ STRENGTH FOR ACTIVE POWER AND FREQUENCY WITH
+CORRESPONDING EQUIVALENT INERTIA DERIVED FROM FREQUENCY DOMAIN                       C. Comparative Analysis
+                       FOR CASE STUDY 2
+                                                                                        A comparison of the proposed inertia estimation method with
+                                                                                     two other methods highlighted in recent research is conducted,
+                                                                                     using the same conditions from case study 2. This comparison
+                                                                                     aims to evaluate how accurately and consistently each method
+                                                                                     can estimate the inertia of G1 against the common noise issues in
+                                                                                     power system operations. Fig. 10 shows the estimated inertia for
+                                                                                     G1 using the three different methods: the fast response estima-
+                                                                                     tion method (FREM), the enhanced stability estimation method
+                                                                                     (ESEM) [6], and the proposed method. The FREM (estimates
+                                                                                     the inertia using (4)), noted for its quick response within 40
+associated with the angular frequency and active power across                        ms, shows significant deviations from the actual inertia value,
+the three areas, respectively. Again, the noticeable change in                       highlighting its low numerical stability and noise resistance, with
+the wavelet data at 0.1 s suggests a transient event at that                         an unbounded steady-state error percentage.
+point. The increased inertia of area 1 in case study 2 is notably                       The ESEM, though slower with a response time within 200
+reflected in the frequency wavelet response. This is evidenced                       ms, exhibits high numerical stability as indicated by the bounded
+by the reduced strength of Sf1 in case study 2 compared to its                       steady-state error of ±10%. However, its noise resistance is low
+counterpart in case study 1. Table IV presents the estimated                         as it deviates from the actual value, particularly in the presence of
+inertia in the frequency domain across the three areas of case                       noise. In contrast, the proposed method demonstrates a very fast
+study 2. The transient strengths for active power (Sp1 , Sp2 , Sp3 )                 response time of within 20 ms, coupled with high numerical
+and angular frequency (Sω1 , Sω2 , Sω3 ) are determined using the                    stability and noise resistance. The proposed method closely
+proposed method. Moreover, the inertia constant is determined.                       follows the actual value, with minimal deviations. Its bounded
+Furthermore, the estimated inertia values are compared with the                      steady-state error percentage is 1.88%, the lowest among the
+actual values and the relative errors are presented in Table IV.                     methods, indicating its superior performance in accurately es-
+The relative errors are 1.88%, 6.05%, and 2.18% for area 1, area                     timating inertia in noisy conditions. Table V summarizes the
+2, and area 3, respectively. These errors are relatively small,                      comparison results.
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+2566                                                                                     IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 40, NO. 3, MAY 2025
+
+
+
+                    V. SENSITIVITY ANALYSIS                                                                  VI. CONCLUSION
+   As articulated in (2) and (5), the damping effect is not in-                    This paper proposed an efficient, and reliable method to accu-
+cluded. This assumption is predicated on the rapid responsive-                  rately estimate system inertia within the frequency domain for
+ness of the proposed estimation method, which operates within                   future power systems. The proposed method utilised the wavelet
+a critical 20 ms timeframe post-disturbance. During this period,                transform superior capability to identify and measure transients
+the system response is predominantly governed by inertia, with                  in measured power signals. The proposed method has unique
+damping effects considered to be minimal. This assumption                       advantages including its adaptability for real-time applications,
+holds under the typical values of the damping coefficient as                    computational efficiency, simplicity, and its ability to handle
+mentioned in [21]. This subsection undertakes a sensitivity anal-               noisy signals. Moreover, this paper provided the mathematical
+ysis on the damping coefficients This analysis is instrumental                  derivation to find the relation between the inertia index estimated
+in defining the minimal effect condition for the damping coeffi-                in the frequency domain and the actual inertia constant in
+cient, which delineates the operational boundaries within, which                the time domain. The proposed method is adaptable for both
+the proposed method maintains its efficacy and superiority.                     synchronous and non- synchronous power electronics-based
+   The transient response of the system, as modelled by the swing               converters. The proposed method was validated using control
+equation in the time domain, is given by:                                       hardware-in-the-loop results in the PLECS for IEEE 9-bus sys-
+                                                                                tem. The results demonstrated the superiority of this method in
+                                  ΔP  − D t                                   estimating inertia. In non-noisy signal conditions, the proposed
+                     ωr (t) =         e 2H                             (20)
+                                  2H                                            inertia estimation method exhibits high precision in estimating
+where, D is the damping coefficient. For notably small values                   inertia, with a maximum relative error of 5.1%. Conversely, in
+of t during the initial transient response phase, the small-angle               noisy signal conditions, it maintains effectiveness, evidenced by
+approximation for the exponential function can be employed                      a highest inertia estimation error of 6%. These outcomes confirm
+(e−x ≈ 1 − x). This approximation underscores that for small t                  the method robustness and accuracy in inertia estimation even
+(20 ms), the response is predominantly influenced by inertia H                  in noisy conditions.
+with minimal contribution from damping as described below:
+                                                                                                                   REFERENCES
+                                          ΔP
+                          ωr (t)t→0 ≈                                  (21)      [1] M. Dreidy, H. Mokhlis, and S. Mekhilef, “Inertia response and frequency
+                                          2H                                         control techniques for renewable energy sources: A review,” Renewable
+   To quantitatively ascertain the minimal effect condition for                      Sustain. Energy Rev., vol. 69, pp. 144–155, 2017.
+                                                                                 [2] F. Milano, F. Dörfler, G. Hug, D. J. Hill, and G. Verbič, “Foundations and
+damping, it is imperative that within the crucial 20 ms oper-                        challenges of low-inertia systems,” in Proc. 2018 Power Syst. Computation
+ational timeframe, the damping term should not significantly                         Conf., 2018, pp. 1–25.
+influence the system response. Employing a small-angle approx-                   [3] P. Hu, Y. Li, Y. Yu, and F. Blaabjerg, “Inertia estimation of renewable-
+                                                                                     energy-dominated power system,” Renewable Sustain. Energy Rev.,
+imation for the exponential function provides:                                       vol. 183, 2023, Art. no. 113481.
+                                                                                 [4] K. Prabhakar, S. K. Jain, and P. K. Padhy, “Inertia estimation in mod-
+                      D                    D                                         ern power system: A comprehensive review,” Electric Power Syst. Res.,
+                  e− 2H ×0.02 ≈ 1 −          × 0.02                    (22)          vol. 211, 2022, Art. no. 108222.
+                                          2H                                     [5] B. Tan, J. Zhao, M. Netto, V. Krishnan, V. Terzija, and Y. Zhang, “Power
+                                                                                     system inertia estimation: Review of methods and the impacts of converter-
+                                           D
+  In this formula the contribution of the 2H × 0.02 term should                      interfaced generations,” Int. J. Elect. Power Energy Syst., vol. 134, 2022,
+be much less than 1 for the damping be neglectable, then this                        Art. no. 107362.
+simplifies to:                                                                   [6] M. Liu, J. Chen, and F. Milano, “On-line inertia estimation for synchronous
+                                                                                     and non-synchronous devices,” IEEE Trans. Power Syst., vol. 36, no. 3,
+                                                                                     pp. 2693–2701, May 2021.
+                             D  100H                                  (23)      [7] H. Yin et al., “Precise ROCOF estimation algorithm for low inertia power
+                                                                                     grids,” Electric Power Syst. Res., vol. 209, 2022, Art. no. 107968.
+    Therefore, it is crucial that D remains much lower than 100H                 [8] Y.-K. Wu, K. Le, T.-A. Nguyen, and O.-D. Phan, “Estimation of power
+                                                                                     system inertia using traditional swing equation, polynomial approximation
+to minimize the impact of damping on the estimation method.                          and rv methods,” in Proc. 2020 IEEE Int. Symp. Comput., Consum.
+This configuration ensures accurate detection of inertia within                      Control, 2020, pp. 347–350.
+the initial 20 ms without substantial interference from damping.                 [9] P. Wall and V. Terzija, “Simultaneous estimation of the time of disturbance
+                                                                                     and inertia in power systems,” IEEE Trans. Power Del., vol. 29, no. 4,
+It is worth highlighting that this constraint aligns with the typical                pp. 2018–2031, Aug. 2014.
+values for conventional synchronous machines and CIG designs,                   [10] E. R. Paidi, H. Marzooghi, J. Yu, and V. Terzija, “Development and
+making the proposed estimation method reliable and compatible                        validation of artificial neural network-based tools for forecasting of power
+                                                                                     system inertia with wind farms penetration,” IEEE Syst. J., vol. 14, no. 4,
+with the practical applications. Finally, for optimal results in                     pp. 4978–4989, Dec. 2020.
+complex interconnected systems, measurements should be con-                     [11] S. L. Brunton, J. L. Proctor, and J. N. Kutz, “Discovering governing equa-
+ducted as proximally as possible to the area of interest, whether                    tions from data by sparse identification of nonlinear dynamical systems,”
+                                                                                     Proc. Nat. Acad. Sci., vol. 113, no. 15, pp. 3932–3937, 2016.
+near synchronous machines or CIGs. This strategic positioning                   [12] S. Lakshminarayana, S. Sthapit, and C. Maple, “A comparison of
+minimises the impact of noise and complex interactions. For                          data-driven techniques for power grid parameter estimation,” 2021,
+example, in the IEEE 9-bus system, which comprises three areas,                      arXiv:2107.03762.
+                                                                                [13] A. Hamid, D. Rafiq, S. A. Nahvi, and M. A. Bazaz, “Power grid parameter
+measurements are strategically taken from the buses directly                         estimation using sparse identification of nonlinear dynamics,” in Proc.
+connected to the area, such as bus 1, bus 2, and bus 3, as                           IEEE 2022 Int. Conf. Intell. Controller Comput. Smart Power, 2022,
+illustrated in Fig. 6.                                                               pp. 1–6.
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+ABOUYEHIA et al.: NOVEL FREQUENCY-DOMAIN INERTIA MAPPING AND ESTIMATION IN POWER SYSTEMS USING WAVELET ANALYSIS                                                 2567
+
+
+
+[14] L. Lugnani, D. Dotta, C. Lackner, and J. Chow, “ARMAX-based method                                       Sumeet S. Aphale (Senior Member, IEEE) was a Pro-
+     for inertial constant estimation of generation units using synchrophasors,”                              fessor and the Director of the Artificial Intelligence,
+     Electric Power Syst. Res., vol. 180, 2020, Art. no. 106097.                                              Robotics, and Mechatronic Systems Group, School
+[15] L. Fan and Y. Wehbe, “Extended Kalman filtering based real-time dynamic                                  of Engineering, University of Aberdeen, Aberdeen,
+     state and parameter estimation using PMU data,” Electric Power Syst. Res.,                               U.K. His research work has authored in more than
+     vol. 103, pp. 168–177, 2013.                                                                             110 peer-reviewed journal and conference publica-
+[16] A. K. Singh and B. C. Pal, “Rate of change of frequency estimation for                                   tions, showcasing the depth and breadth of his work.
+     power systems using interpolated DFT and Kalman filter,” IEEE Trans.                                     With career spanning nearly two decades, his research
+     Power Syst., vol. 34, no. 4, pp. 2509–2517, Jul. 2019.                                                   interests include the system-level design, analysis,
+[17] A. Rafinia and J. Moshtagh, “A new approach to fault location in three-                                  instrumentation, control, and experimental validation
+     phase underground distribution system using combination of wavelet                                       of robotic and mechatronic systems, subsea actuators,
+     analysis with ANN and FLS,” Int. J. Elect. Power Energy Syst., vol. 55,        biomedical devices, renewable energy solutions, as well as sensing, and precision
+     pp. 261–274, 2014.                                                             actuation technologies.
+[18] A. Bruce, D. Donoho, and H.-Y. Gao, “Wavelet analysis [for signal                 Prof. Aphale was the recipient of the best paper awards and nominations
+     processing],” IEEE Spectr., vol. 33, no. 10, pp. 26–35, Oct. 1996.             at several prestigious conferences for his research works. In recognition of
+[19] P. Kundur, “Power system stability,” Power Syst. Stability Control, vol. 10,   his standing in the academic community, he has been an Associate Editor for
+     pp. 7–1, 2007.                                                                 IEEE CONTROL SYSTEMS LETTERS and Frontiers of Mechanical Engineering
+[20] M. Farge, “Wavelet transforms and their applications to turbulence,” Annu.     (Mechatronics).
+     Rev. Fluid Mechan., vol. 24, no. 1, pp. 395–458, 1992.
+[21] P. S. Kundur and O. P. Malik, Power System Stability and Control. New
+     York, NY, USA: McGraw-Hill Educ., 2022.
+
+
+
+
+                          Mohamed Abouyehia received the B.Sc. degree in                                      Khaled H. Ahmed (Senior Member, IEEE) received
+                                                                                                              the B.Sc. (first class hons.) and M.Sc. degrees in
+                          electrical engineering from Alexandria University,
+                                                                                                              electrical engineering from Alexandria University,
+                          Alexandria, Egypt, in 2016, and the M.Sc. degree
+                                                                                                              Alexandria, Egypt, in 2002 and 2004, respectively,
+                          in applied mathematics from the Mathematics and
+                          Applied Physics Department, Alexandria University,                                  and the Ph.D. degree in power electronics applica-
+                                                                                                              tions from the University of Strathclyde, Glasgow,
+                          in 2021. He is currently working toward the PhD
+                                                                                                              U.K., in 2008. He is currently a Professor of power
+                          degree with the University of Strathclyde, Glasgow,
+                                                                                                              electronics with the University of Strathclyde. He
+                          U.K. He is also an Assistant Lecturer with the Math-
+                          ematics and Applied Physics Department, Faculty                                     has authored or coauthored more than 185 technical
+                                                                                                              papers in refereed journals and conferences as well
+                          of Engineering, Alexandria University. His research
+                                                                                                              as a published textbook entitled ‘High Voltage Direct
+                          interests include renewable energy, smart grids, and
+                                                                                    Current Transmission: Converters, Systems and DC Grids’, a book chapter
+                          power system control.
+                                                                                    contribution, and a PCT patent PCT/GB2017/051364. His research interests
+                                                                                    include renewable energy integration, high power converters, offshore wind
+                                                                                    energy, DC/DC converters, HVDC, and smart grids. He is a senior member of
+                                                                                    the IEEE Power Electronics and Industrial Electronics societies. Prof. Ahmed
+                                                                                    is the Co Editor-in-Chief of Elsevier Alexandria Engineering Journal, and an
+                          Agustí Egea-Àlvarez (Member, IEEE) received the           Associate Editor for IEEE OPEN JOURNAL OF THE INDUSTRIAL ELECTRONICS
+                          B.Sc., M.Sc., and Ph.D. degrees from the Technical        SOCIETY, and IEEE ACCESS.
+                          University of Catalonia, Barcelona, Spain, in 2008,
+                          2010, and 2014, respectively. In 2015, he was a Marie
+                          Curie Fellow with China Electric Power Research
+                          Institute. In 2016, he joined Siemens Gamesa Renew-
+                          able Energy as a Converter Control Engineer, working
+                          on grid-forming controllers and alternative HVDC
+                          schemes for offshore wind farms. He is currently a
+                          Professor with the Electronic and Electrical Engi-
+                          neering Department and a Member with the Power
+Electronics, Drives and Energy Conversion Group. He is also the Holder of the
+Royal Academy of Engineering Industrial Fellowship, ScottishPower. He is a
+Member of IET and has been involved in several CIGRE working groups.
+
+
+
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:43:09 UTC from IEEE Xplore. Restrictions apply.
+

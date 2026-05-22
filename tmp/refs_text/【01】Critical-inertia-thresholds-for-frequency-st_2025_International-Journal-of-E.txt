@@ -1,0 +1,653 @@
+                                                              Electrical Power and Energy Systems 169 (2025) 110733
+
+
+                                                                      Contents lists available at ScienceDirect
+
+
+                           International Journal of Electrical Power and Energy Systems
+                                                             journal homepage: www.elsevier.com/locate/ijepes
+
+
+
+
+Critical inertia thresholds for frequency stability in renewable
+Energy-Integrated power systems
+Abolfazl Hadavi * , Mehrdad Tarafdar Hagh , Saeid Ghassem Zadeh
+Faculty of Electrical and Computer Engineering, Tabriz University, Tabriz, Iran
+
+
+
+
+A R T I C L E I N F O                                        A B S T R A C T
+
+Keywords:                                                    Recent developments in the electricity sector, coupled with the increasing adoption of Renewable Energy Sources
+Frequency Stability                                          (RESs), have led to a decline in the use of synchronous generators. Power grid systems are progressively opti­
+Low Inertia                                                  mizing the integration of RESs. As the proportion of renewable resource generators rises, the overall inertia of the
+Renewable Energy Sources
+                                                             power system diminishes, thereby affecting the stability of system frequency. This inertial reduction is charac­
+Synchronous Machine
+                                                             terized as either structural and permanent or as fluctuating on a daily and hourly basis, depending on the
+                                                             characteristics of the renewable resources involved. The present study addresses a significant research gap
+                                                             concerning the intricate relationship between the integration of renewable energy and system inertia, particu­
+                                                             larly in relation to frequency stability. While prior research has touched upon these themes, this study aims to
+                                                             provide a more comprehensive analysis. It examines the effects of varying levels of renewable energy penetration
+                                                             on the frequency stability of a simplified power system. By investigating the correlation between inertia and
+                                                             frequency stability, the study identifies the critical inertia threshold required to sustain system stability during
+                                                             significant disturbances. The results underscore the potential hazards associated with substantial reductions in
+                                                             inertia, which may heighten the risk of frequency instability and potential grid failure.
+
+
+
+
+1. Introduction                                                                                and ensure that the frequency remains within the acceptable range, it is
+                                                                                               essential to implement suitable control mechanisms. These control sys­
+    Fossil fuel generators represent a major contributor to carbon diox­                       tems are instrumental in regulating and stabilizing the power system,
+ide emissions, which in turn exacerbates air pollution and environ­                            thereby ensuring that the frequency remains near its nominal value. The
+mental degradation. The transition to RESs, such as solar photovoltaic                         adoption of effective control strategies enables the grid to sustain sta­
+(PV), wind technologies, presents a viable strategy for mitigating                             bility, even in the context of diminished inertia [7]. The growing inte­
+pollution and promoting environmental sustainability in energy pro­                            gration of RESs into the power grid, coupled with the resultant decrease
+duction. The growing adoption of RESs is largely motivated by their                            in grid inertia, presents significant challenges for maintaining frequency
+environmental compatibility, as demonstrated by the measures taken to                          stability within the grid [8].
+expedite their implementation in the near future [1,2]. Traditionally,                             In recent years, a significant number of research studies have
+fossil fuel generators, which are predominantly synchronous machines,                          concentrated on investigating the effects of high penetration of low-
+serve a vital function in power grids by providing inertia due to their                        inertia energy sources on the stability of grid frequency. The preva­
+rotating mass [3,4]. Nevertheless, a strategic approach to enhance the                         lence of RES has led to the predominance of inverters in low-inertia
+sustainability of power systems is to reduce dependence on conventional                        power grids, as highlighted in references [9] and [10]. The critical
+synchronous generators and encourage the integration of RES. This shift                        features, challenges, and frameworks associated with inertia monitoring
+could lead to a reduction in the overall inertia of the power system [5]. It                   in power systems are discussed in [11]. Furthermore, these studies
+is important to note that diminishing inertia within a power grid can                          provide a comprehensive analysis of the emerging challenges that grid
+significantly influence frequency stability [6].                                               operators encounter in their efforts to maintain frequency stability while
+    A shift in the equilibrium between electricity production and con­                         concurrently reducing grid inertia. The implications of decreased
+sumption lead to fluctuations in grid frequency. To maintain stability                         inertia, resulting from the increased integration of inverter-based energy
+
+
+
+ * Corresponding author at: Faculty of Electrical and Computer Engineering, Tabriz University, Tabriz, Iran.
+   E-mail address: a.hadavi@tabrizu.ac.ir (A. Hadavi).
+
+https://doi.org/10.1016/j.ijepes.2025.110733
+Received 14 December 2024; Received in revised form 17 April 2025; Accepted 7 May 2025
+0142-0615/© 2025 The Author(s). Published by Elsevier Ltd. This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).
+A. Hadavi et al.                                                                                International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+sources, on grid frequency stability have been explored in [12]. Refer­             frequency control in the time period of study. This section deals with the
+ence [13] provides an analysis of the trade-off between frequency sta­              modeling of equipment and elements effective in frequency control.
+bility and RES integration, along with an examination of the role of
+virtual inertia provided by PV systems and the associated operational               2.1. System modeling
+stability constraints. The study highlights that while implementing vir­
+tual inertia and using energy storage systems (ESS) can enhance fre­                   Inertia is fundamentally defined as the intrinsic resistance of a
+quency stability, it also leads to a significant increase in node costs. This       physical object to alterations in its velocity. Within a power grid, the
+underscores the economic challenges associated with integrating                     primary contributors to inertia are the rotating masses of synchronous
+advanced stabilization mechanisms into low-inertia power systems and                generators. Specifically, in the realm of power systems, inertia pertains
+the need for cost-effective solutions in the transition towards renewable           to the kinetic energy retained in the rotating components of active
+energy-dominated grids. A case study focusing on the UK electricity grid            generators connected to the grid. This stored energy acts to counteract
+examines the implications of incorporating low-inertia energy sources               variations in the rotor speed of the generator that arise from discrep­
+on grid frequency stability [14]. A comparable investigation within the             ancies between power production and grid demand. However, syn­
+context of Great Britain is presented in [15]. The research outlined in             chronous generators are the primary source of mechanical inertia in
+[16] aims to achieve rapid frequency response through a diverse array of            power systems and play a crucial role in frequency stability.
+power supply sources, networks, loads, and energy storage, emphasizing                 The swing equation (1) describes the rotor dynamics of synchronous
+control, operation, and planning perspectives. Furthermore, the study in            machines and is fundamental for frequency stability analysis [22]:
+[17] illustrates that the distribution of grid inertia significantly in­
+                                                                                    dΔωsm    1
+fluences grid frequency behavior. In [18], the frequency stability of a                   =    (Δpm − Δpe )                                                               (1)
+                                                                                      dt    2H
+low-inertia power grid is explored by estimating the minimum tolerable
+frequency during a contingency involving the maximum generating                         Where pm is mechanic power, pe is electric power. ωsm is nominal
+unit, with investigations conducted at various levels of RES penetration.           mechanical velocity in terms of radians per second and H is inertia
+The research outlined in reference [19] offers a comprehensive exami­               constant.Δ is a parameter change sign.
+nation of the difficulties encountered by grid operators in sustaining                  The overall system load encompasses a diverse array of load types.
+stability within a power grid predominantly reliant on power elec­                  With the exception of resistive loads, the remaining loads are influenced
+tronics. These difficulties stem from the replacement of traditional bulk           by frequency, and their values fluctuate in accordance with variations in
+synchronous generators with inverter-based RESs. Reference [20] de­                 grid frequency. Consequently, alterations in electrical power can be
+lineates the control requirements for inverters that are integrated into            articulated as (2):
+the grid, which are essential for preserving the stability of power grids
+                                                                                    Δpe = Δpl + DΔωsm                                                                     (2)
+characterized by low inertia. Furthermore, the findings presented in
+[21] indicate that as the integration of RESs increases, there is a growing            Where D is damping factor and Δpl is load power changes indepen­
+necessity to emphasize short-term system operations within planning                 dent from frequency excursions. Considering the equation (3):
+models. This emphasis includes the consideration of constraints related
+                                                                                    ωsm = 2π fsm                                                                          (3)
+to flexible generation, interregional transmission, energy storage, and
+demand-side response.                                                                  Where fsm is the rotor frequency of the synchronous machines and
+    One notable limitation of the studies documented in the current                 above equation is obtained by:
+literature is the insufficient exploration of the threshold for inertia                      Δpm − Δpl
+reduction and the degree to which the integration of less inertial RESs             Δfsm =                                                                                (4)
+                                                                                              2HS + D
+can be enhanced without compromising grid frequency stability.
+Furthermore, existing research lacks comprehensive simulations and                      This can be represented through a block diagram, as illustrated in
+analyses of grid frequency stability over a full spectrum from zero                 Fig. 1:
+penetration to maximum renewable resource penetration. It is also                       Based on the simplified frequency model for power systems, the
+essential to ascertain the ultimate quantity of inertia reduction within            equivalent grid inertia is directly related to the rate of change of the
+the grid, particularly in relation to maintaining frequency stability as            equivalent grid frequency at the instant immediately following the
+grid inertia diminishes. To fill these gaps and enhance the understanding           disturbance (t = 0+ ). This relationship can be expressed as follows:
+of this phenomenon, this paper delineates the threshold value of inertia                 ΔPl
+and conducts short-term simulations of the grid. The simulation out­                H=                                                                                    (5)
+                                                                                         2 df
+                                                                                           dt
+comes take into account the integration of renewable resources along­
+side grid frequency stability, with the objective of providing clear                Equation (5) shows that power changes during frequency changes are
+insights and quantifying the resultant impacts.                                     proportional to inertia value.
+    This study examines frequency stability across multiple levels of
+renewable resource integration. It encompasses a range of analyses,
+including power flow and short circuit assessments. Furthermore, con­
+ventional synchronous generators have been substituted with RES, and
+the outcomes have been assessed at each phase of the analysis. Addi­
+tionally, this research addresses the penetration levels in the short term
+and throughout the daily cycle. The primary objective of this study is to
+determine the critical inertia threshold and analyze its implications for
+system stability in grids with high renewable energy penetration.
+
+2. Modeling power system components for frequency stability
+studies
+
+    Proper grid control requires understanding the system and its accu­
+rate modeling. There is no need to model the details and fast transients,
+as well as slow grid phenomena and controllers that are not effective in                        Fig. 1. Block diagram representation of the swing equation.
+
+                                                                                2
+A. Hadavi et al.                                                                           International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+2.2. Frequency control model in power grid
+
+    The stability of system frequency, as noted in (4), necessitates a
+continuous equilibrium between power generation and consumption
+within power systems. This equilibrium is crucial for maintaining grid
+frequency stability. Any discrepancies between generation and load
+result in fluctuations in frequency. Traditionally, frequency control is
+achieved by modulating actual power generation to align with load
+demands. This conventional approach is structured hierarchically and
+typically comprises three tiers: primary, secondary, and tertiary fre­
+quency control. The primary control layer is responsible for the ongoing
+regulation of voltage and frequency ranges. The secondary control layer
+focuses on executing the energy management strategy and facilitating                            Fig. 3. Simple dynamic model of the power grid.
+real-time power distribution. Finally, the tertiary control layer oversees
+the economic optimization of the power grid.
+                                                                                 respectively.
+    In sophisticated power grids that incorporate various energy sources,
+                                                                                     In power generation facilities, the governor functions as a mecha­
+including RES, frequency regulation is generally performed through a
+                                                                                 nism for adjusting the output power of the unit. The variable R denotes
+two-step process. Due to their inherent characteristics and absence of
+                                                                                 the percentage of governor loss, reflecting the extent to which the unit’s
+inertia, RES generators are unable to engage in frequency control.
+                                                                                 power output varies in reaction to frequency fluctuations during steady-
+However, certain energy sources, specifically designed for this purpose,
+                                                                                 state conditions. The governing relationship of the control system
+such as ESS and batteries or other virtual inertia technic, do contribute
+                                                                                 illustrated in Fig. 3 can be articulated through equation (7):
+to frequency regulation [23,24]. A general representation of the dy­
+namic model of a power grid is illustrated in Fig. 2.                            Δfsm (s)             s(1 + Tg s)(Tt s + 1)
+                                                                                          =[                                           ]                             (7)
+                                                                                 ΔPt (s)     s(2Hs + D) 1 + Tg s (Tt s + 1) + (k + RS )
+2.3. Dynamic model of the power grid
+                                                                                 Where D, fsm , Tt , Tg , P are load damping constant, generated frequency of
+                                                                                 the synchronous machine, turbine time constant, governor time con­
+    The lack of use of ESS is evident in power grids due to technical
+                                                                                 stant, proportion coefficient of the control unit, respectively.
+problems and cost. In order to facilitate the analysis presented in this
+paper, the focus is placed on a grid that does not incorporate ESS and
+                                                                                 3. Critical inertia threshold for frequency stability
+other virtual inertia technic. Unlike the last cited reference, which
+proposes an additional control unit supported by a battery system for
+                                                                                    Inertia is a very important parameter in power grids for frequency
+microgrid frequency regulation, our study focuses on a model without
+                                                                                 control and frequency stability. In modern grids, the increasing use of
+external ESS support that directly uses the dynamic model transfer
+                                                                                 zero-inertia generators has affected frequency stability. In the following
+function to determine the critical inertia threshold.
+                                                                                 sections, the maximum penetration and inertia threshold value are
+    Given that RES do not contribute to frequency regulation, the anal­
+                                                                                 analyzed.
+ysis in equation (6) is limited to variations in their power generation.
+The RES cannot participate in frequency control due to their lack of
+inertia. Their impact is on the amount of load changes and the amount of         3.1. Increase RESs and decrease inertia
+imbalance between production and consumption. Consequently, the
+dynamic model of the power grid is illustrated in Fig. 3.                           A power grid typically incorporates a variety of generator types and
+                                                                                 quantities. In these systems, the overall inertia of the grid can be
+Δpt = Δppv + Δpwind + Δpres − Δpl                                     (6)        determined using equation (8):
+   Where pt , ppv , pwind , pres , pl are total power generated, generated             ∑Nsgen
+                                                                                              Hn Sn
+power of the solar farm, power produced by the wind farm, power                  Heq = n=1                                                            (8)
+                                                                                            Sb
+produced by other renewable sources, load power consumption,
+
+
+
+
+                                                Fig. 2. Dynamic model of the power grid considering RESs.
+
+                                                                             3
+A. Hadavi et al.                                                                                          International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+Where Heq , Hn , Nsgen , Sb , Sn are equivalent inertia, inertia related to                     analysis for limit H is expressed in the form of (11):
+                                                                                                                (     )
+synchronous generator n, total number of available generators, base                                    (      )
+power, rated power of the synchronous generator n, respectively.                                         Tg Tt D + R1
+    In general, generators can be classified into two categories based on                       Hmin =      (       )                                                             (11)
+                                                                                                          2 Tt + Tg
+their inertia characteristics. The first category comprises conventional
+generators, which possess a rotating mass and serve as the primary                                  The outcome of the analysis for limit H is expressed in the form of
+source of inertia within the power grid. The second category includes                           formula (7). Stability of the power system’s transfer function is ensured
+generators devoid of a rotating mass, such as RESs. These generators are                        if relation (11) is satisfied, as this condition guarantees that all roots of
+integrated into the power grid through electronic devices and con­                              the characteristic equation lie in the left half of the complex plane. The
+verters, and they do not contribute to the storage of kinetic energy or the                     value obtained from this analysis is identified as the critical inertia value
+generation of inertia [25]. Typically, renewable energy generators fall                         (Hmin ). When the system inertia is equal to this critical value, the power
+into this second category and lack inertia. Consequently, in a power grid                       system exhibits marginal stability. However, in worse scenarios where
+that incorporates various types of generators, the equivalent inertia                           the system inertia falls below this critical threshold, the power system
+value can be determined using equation (9):                                                     becomes unstable, leading to potentially severe operational conse­
+       ∑Nsgen                                                                                   quences. The decrease in inertia threshold due to the increase in the
+              Hn Sn                                                                             penetration of renewable generators causes spontaneous instability of
+Heq = n=1                                                               (9)
+         Sb + Sc                                                                                the system. This highlights the importance of maintaining sufficient
+    Where Sc is the total amount of active power injected by converters                         inertia to ensure stable and reliable grid operation under varying
+or renewable energy generators.                                                                 operating conditions.
+    As indicated in (9), an increase in the share of RES utilized by gen­
+erators leads to a reduction in the equivalent inertia value of the elec­                       4. Quantifying the effect of RES penetration level on grid
+trical grid. It is essential that the decrease in inertia is managed in a                       frequency stability
+manner that ensures equation (7) achieves a stable state and retains its
+stability. By ensuring the stability of equation (7), the power grid is                            By assigning suitable values to the parameters of equation (7) based
+better equipped to handle significant fluctuations in power demand                              on standard values utilized in power grids, one can determine the
+(ΔPt ) while preserving the stability of the grid frequency.                                    minimum value of H necessary for the stability of relation (7). Subse­
+                                                                                                quently, the maximum integration of RES can be calculated using
+                                                                                                equation (9). The specific values for each parameter are presented in
+3.2. Calculating the critical inertia threshold                                                 Table 2.
+                                                                                                   According to the values in Table 2, equation (7) is written as (12):
+    To check the stability of the transfer function (7) and determine the
+                                                                                                Δfsm (s)                  0.1S3 + 0.7S2 + S
+critical inertia thresholds, its poles must be analyzed. Stability in control                            =                                                                        (12)
+systems is determined by the location of the poles of the transfer func­                        ΔPt (s) (0.2H)S4 + (1.4H + 0.08)S3 + (2H + 0.56)S2 + 20.8S + 7
+tion in the complex plane. Stability depends on the roots of the de­                                The stability of equation (7) is assessed using various methods,
+nominator, which are the poles of the transfer function. According to                           including the analysis of the Nyquist diagram for different values of H.
+(9), it is clear that the more the RES penetration increases, the lower the                     The investigation reveals that when H is less than 1.53 s, the Nyquist
+H value. Therefore, in (7), the H value is considered variable. This                            diagram exhibits a change in the direction of rotation, signifying insta­
+identifies the limit to which inertia can be reduced. The Routh-Hurwitz                         bility within the system. The Fig. 4 illustrates that the frequency
+criterion provides a systematic method for determining whether all the                          response to step changes becomes unstable as H decreases. Assuming a
+roots of the denominator of the characteristic equation lie in the left half-                   base power of 100 MW in the power grid, supplied by synchronous
+plane. The characteristic equation is according to (10):                                        generators with an iner1tia of 5 s, and utilizing the value of 1.53 s
+           (        )     (                    )    (                 )                         derived from equation (9), the maximum value of Sc is determined to be
+ q(s) =s4 2HTg Tt + s3 2HTt + 2HTg + Tg Tt D + s2 2H + Tt D + Tg D
+             (       )                                                                          69.4 MW. Based on these assumptions and the calculations conducted
+                   1
+         +s D+         +k                                                                       within a simplified power grid framework, a maximum penetration level
+                   R                                                                            of 70 % is recommended for the power grid. Exceeding this threshold
+                                                                        (10)                    leads to frequency instability in the power system.
+
+The Routh-Hurwitz table is formed as Table 1:
+   The equations presented in Table 1 have been reformulated as                                 5. Proposed methodology
+functions of the parameter H. The resulting polynomial expressions are
+subsequently analyzed using the Routh-Hurwitz stability criterion to                                The proposed method of this paper to analyze the frequency response
+determine the critical conditions for system stability. The outcome of the                      of the power grid is based on the flowchart in Fig. 5. The initial phase of
+                                                                                                the methodology involves gathering the structural data of the network,
+                                                                                                which encompasses information regarding buses and their associated
+Table 1
+                                                                                                lines. In the subsequent phase, it is essential to ascertain the production
+Routh-Hurwitz table for stability evaluation.
+                                                                                                values of each generator. This can be achieved through various methods,
+  s4      2HTg Tt                                                        2H + Tt D +   Ks
+                                                                                                depending on the accessibility of information. If the grid data collected
+                                                                         Tg D
+
+  s3      2HTt + 2HTg + Tg Tt D                                               1        0
+                                                                         D+                     Table 2
+                                                                              R
+  s   2                                           1                      k             0        Values of considered parameters for the microgrid.
+                                  (2HTg Tt )(D + )
+          (                )
+            2H +Tt D +Tg D −                      R
+                                                                                                 Symbol                 Description                                     Value
+                              2HTt + 2HTg + Tg Tt D
+          (       )
+  s1            1                (2HTt + 2HTg + Tg Tt D)Ks               0             0         Tt                     turbine time constant                           0.5 sec
+             D+     − (                                   (     ) )
+                R                               (        )    1                                  Tg                     governor time constant                          0.2 sec
+                                                  2HTg Tt D +
+                       (                 )                    R                                  R                      governor speed regulation                       0.05 per unit
+                         2H + Tt D + Tg D − (                        )
+                                               2HTt + 2HTg + Tg Tt D                             D                      frequency dependent load ratio                  0.8
+  s0      k                                                              0             0         k                      pi unit coefficient                             7
+
+
+                                                                                            4
+A. Hadavi et al.                                                                            International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+                                                                                   inertia of the system.
+                                                                                       Finally, the computed inertia values are compared to verify that they
+                                                                                   align closely, which serves to validate the accuracy of the calculations.
+                                                                                   Additionally, it is assessed whether these inertia values contribute to
+                                                                                   frequency instability within the grid.
+
+                                                                                   6. Test system and simulation results
+
+                                                                                       In this section, the proposed method is evaluated through two case
+                                                                                   studies. The first case study involves a simplified 4-bus network, which
+                                                                                   is specifically chosen for its clarity in demonstrating the operational
+                                                                                   dynamics associated with inertia reduction. This smaller-scale system
+                                                                                   provides an accessible platform for illustrating the fundamental princi­
+                                                                                   ples of the proposed approach. The second case study utilizes the IEEE
+         Fig. 4. Frequency deviation step response when H is variable.             39-bus network, a more complex and realistic power system model. This
+                                                                                   larger network allows for the validation of the method under conditions
+                                                                                   that better reflect the intricacies of real-world power grids, including
+                                                                                   higher levels of interconnectivity and diverse load dynamics. Together,
+                                                                                   these two case studies provide a comprehensive assessment of the pro­
+                                                                                   posed method’s applicability across systems of varying complexity.
+
+
+                                                                                   6.1. Case study 1
+
+                                                                                       In this study, the objective is to examine the frequency response. To
+                                                                                   facilitate a straightforward analysis and to concentrate on the execution
+                                                                                   of the proposed methodology, a basic 4-bus test system has been
+                                                                                   selected. Fig. 6 illustrates a single-line diagram of the test system utilized
+                                                                                   in this case study, where generators are linked to buses 1 and 4. The
+                                                                                   procedures outlined in the flow chart depicted in Fig. 5 are applied to the
+                                                                                   test system.
+                                                                                       The specifications of loads and generating units and transmission
+                                                                                   lines are according to Table 3 and Table 4.
+                                                                                       Using the specified information for the block test system, the relevant
+                                                                                   diagrams have been implemented in Simulink MATLAB software. At
+                                                                                   first, it is assumed that generators 1 and 2 of Fig. 6 are synchronous.
+
+                                                                                   6.1.1. Power flow in Simulink MATLAB tool
+                                                                                       To determine the unknown parameters of the generator, first, the
+                                                                                   phase angle of the generator is considered to be zero. After running the
+                                                                                   program of the load flow tool, the phase angle values of the generators
+                                                                                   and the amount of active and reactive power production of bus number
+                                                                                   1, which is a slack bus, are determined. The results of program execution
+                                                                                   and calculations are shown in Table 5.
+                                                                                       The schematic of the block diagram drawn in the Simulink MATLAB
+                                                                                   tool, and the voltage magnitude and phase angle of each bus are dis­
+                                                                                   played after running the load flow program.
+                                                                                       In this case study, all generators are classified as synchronous types,
+
+
+
+
+                     Fig. 5. Proposed method flow chart.
+
+
+in the prior phase is comprehensive, the power flow calculation method
+is employed. Otherwise, the production values are determined through
+direct measurements using appropriate measuring instruments.
+    Following this, synchronous generators are progressively substituted
+with RES generators. This substitution can occur either as a permanent
+change across the entire structure or on a daily basis. An illustration of
+daily substitution is provided in section 7.3.
+    In the fourth phase, to evaluate the frequency response of the grid
+during each stage of the substitution, a significant event within the
+system is analyzed. In this study, the significant event is represented by a
+short circuit occurring within the grid.
+    The fifth phase involves utilizing formulas (5) and (9) to compute the                   Fig. 6. Simple power grid to perform load flow analysis.
+
+                                                                               5
+A. Hadavi et al.                                                                                     International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+Table 3                                                                                disturbances within the grid, the rotor speed of the synchronous
+Bus data of power system.                                                              generator is subject to change. The rotor speed during the three-phase
+  Bus        Generation                           Loads                 V              short circuit lasting one second is depicted in Fig. 8.
+             P [MW]              Q [Mvar]         P [MW]    Q [Mvar]    [pu]
+
+  1          −                   −                50         30.99      −              6.1.2. Gradual replacement of synchronous generators with RES generators
+  2          0                   0                170       105.35      −                  Renewable resource generators predominantly manifest as wind and
+  3          0                   0                200       123.94      −              solar systems, characterized by their inherently variable output and the
+  4          318                 −                80         49.58      1.02 ∠0        complexity of their performance analysis under diverse conditions. This
+                                                                                       study focuses on solar energy sources to simplify the evaluation of power
+                                                                                       grid frequency. In the test system illustrated in Fig. 6, generator No. 2
+Table 4                                                                                has been entirely substituted with RES, which contribute power to the
+Line data of power system.                                                             grid without inertia. For a more comprehensive analysis, generator No. 1
+  Line bus to bus                              Rper unit               xper unit       has been incrementally replaced by renewable resources, functioning as
+  1––1                                         0.01008                 0.0504
+                                                                                       a multiple generator. Specifically, generator No. 1 has been transformed
+  1––3                                         0.00744                 0.0372          into a configuration of five generators, ensuring that the cumulative
+  2––4                                         0.00744                 0.0372          output of this assembly matches that of the original generator No. 1.
+  3––4                                         0.01272                 0.0636              With the onset of sunrise, the output of the solar generator pro­
+                                                                                       gressively rises. A controller is represented as a block diagram that
+                                                                                       manages the subset of generators. As solar energy production escalates,
+Table 5                                                                                the synchronous generators are systematically disconnected from the
+The results of program execution and calculations.                                     grid. The configuration of this grid is illustrated in Fig. 9.
+  BUS               Generation                             Load
+                    P(MW)                   Q(Mvar)        P(MW)       Q(Mvar)         6.1.3. Analysis of frequency response to large scale events in several
+  1                 187.0227                133.7598       50           30.99          penetration levels of renewable
+  2                 0                       0              170         105.35               A three-phase short circuit occurring in bus No. 2 of the test system is
+  3                 0                       0              200         123.94          regarded as a significant event. During the sequential disconnection of
+  4                 318                     201.2138       80           49.58
+                                                                                       synchronous generators, which leads to a reduction in grid inertia, a
+                                                                                       short circuit is simulated within a segment of the grid. In the initial four
+and the impact of RES is considered negligible. for the purpose of system              steps, the system is capable of withstanding the short circuit. Specif­
+analysis, a short circuit has been introduced at bus number 2. This short              ically, the output power of the generators and the power consumption
+circuit occurs across all three phases and lasts for one second. The                   experience multiple fluctuations; however, once the short circuit is
+configuration of loads and the number of generators is illustrated in                  resolved, the grid parameters revert to their original conditions. In the
+Fig. 7. During the short circuit event, the instantaneous power flowing                fifth step, when the short circuit is simulated, the system fails to return to
+through bus 1 experiences a surge before rapidly reverting to its original             its initial state after the fault is cleared, resulting in ongoing fluctuations.
+value within one second. This behavior is attributed to the assumption                 This instability arises from the diminished inertia within the grid. The
+that the generators operate under ideal production conditions, with an                 manifestation of this instability is illustrated in Fig. 10.
+unlimited energy supply.
+    In the block diagram presented in Fig. 7, the generators are treated as            6.1.4. Inertia value calculation
+fixed values as outlined in Table 5. For a more detailed analysis, these                   According to (9) and Table 5 and the share of generator 1 in Fig. 9,
+generators are substituted with synchronous generators. Within the                     amount of grid inertia in several connection modes of synchronous
+MATLAB environment, synchronous generators are represented as in­                      generators and renewable energy generators has been calculated. The
+dependent block diagrams that can be integrated into various electrical                result is shown in Table 6.
+configurations. The schematic for synchronous generators includes an                       When in the stages of disconnection of generator No. 1 in Fig. 9, short
+excitation unit and a block diagram that features the governor.                        circuit occurred, the rotor speed of generator No. 1 is shown in Fig. 11.
+    The equivalent frequency of the system is determined by equalizing                     By putting the values of equation (5) at the time of short circuit
+the frequencies across different buses, which is influenced by the rotor               occurrence with the values obtained from Fig. 11, the equivalent inertia
+speed of the synchronous generator. During a short circuit or other                    value is obtained. The equivalent inertia value is calculated by equation
+                                                                                       (13).
+                                                                                            1.95*105
+                                                                                       H = 100*10    = 0.371                                                                 (13)
+                                                                                                        6
+                                                                                             1*10− 3
+                                                                                            2*
+                                                                                                 6.35*10− 3
+                                                                                                   60
+
+
+                                                                                       6.1.5. Comparing the result of inertia value
+                                                                                          The equivalent inertia has been calculated using two different
+                                                                                       methods using formulas (5) and (9), and the result shows that in the fifth
+                                                                                       step of connecting the renewable generator, the equivalent inertia is
+                                                                                       about 0.34 to 0.37. These numbers, which are almost equal, show the
+                                                                                       correctness of the calculations and its confirmation.
+
+
+                                                                                       6.2. Case study 2
+
+                                                                                          The second case study utilizes the IEEE 39-bus network, a more
+                                                                                       complex and realistic power system model that includes 10 generators.
+Fig. 7. Diagram of power passing through generator 1 when applying short               The generator information is shown in Table 7. Initially, a power flow
+circuit on bus 2.                                                                      analysis was conducted to determine the power outputs of the
+
+                                                                                   6
+A. Hadavi et al.                                                                                International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+
+
+                                          Fig. 8. Generator 1 rotor speed diagram, which is equivalent to the grid frequency.
+
+
+
+
+                   Fig. 9. Gradual replacement of synchronous generators with solar generators on a daily basis according to solar energy production.
+
+
+generators under steady-state conditions. To evaluate the model’s                      as an equivalent indicator of grid frequency, exhibited a significant
+response to disturbances, a short-circuit fault was simulated on bus 14 at             deviation from its initial state. Following a transient fluctuation, the
+t = 1 s, lasting for 1.1 s.                                                            rotor speed did not return to its original value but instead experienced a
+    In this scenario, the system maintained stability due to the presence              continuous increase. This behavior indicates that the system was unable
+of sufficient inertia within the network. The rotor speed of generator 1,              to maintain stability due to the reduced inertia resulting from the
+which serves as an equivalent representation of the grid frequency, is                 replacement of synchronous generators with RESs. The instability
+depicted in per-unit (p.u.) values in Fig. 12. As illustrated, the applica­            observed in this scenario highlights the critical role of inertia in ensuring
+tion of the short-circuit fault did not induce any significant deviations in           system resilience during disturbances. Fig. 13 illustrates the progressive
+the rotor speed, demonstrating the system’s resilience under the given                 increase in the rotor speed of generator 1, providing clear evidence of
+conditions. This outcome underscores the critical role of inertia in pre­              the system’s inability to recover under low-inertia conditions.
+serving grid stability during transient disturbances.                                      These results confirm that the proposed approach retains its effec­
+    In the subsequent step, all generators in the grid, except for generator           tiveness even when applied to more complex scenarios. By successfully
+1, were replaced with RESs. In this configuration, generator 1 remained                identifying the critical inertia threshold and predicting system behavior
+as the sole synchronous generator with inertia in the system. A short-                 under low-inertia conditions, the methodology demonstrates robustness
+circuit fault was then applied to bus 14 under the same specifications                 and adaptability across diverse power system configurations. This un­
+as in the previous case.                                                               derscores the approach’s potential for practical application in real-world
+    Under these conditions, the rotor speed of generator 1, which serves               grids with varying levels of complexity.
+
+
+                                                                                   7
+A. Hadavi et al.                                                                                    International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+
+
+                              Fig. 10. Instability in the fifth step (The inertia value of each stage was calculated and shown in Table 6.).
+
+
+                                                                                         7. Conclusion
+Table 6
+Inertia values calculated in different situations of replacing the solar generator
+                                                                                             This study examines the impact of diminishing synchronous gener­
+with synchronous generators.
+                                                                                         ators and subsequently reducing inertia within a power grid. The
+  state                                                                     Heq          simulation outcomes, along with an analysis of frequency variations
+  All generators are synchronous                                            5            within the grid, indicate that the stability of the grid’s frequency is
+  Generator 2 is completely renewable and generator 1 is synchronous        1.84         closely linked to the equivalent inertia value. The power grid can
+  Generator 2 is totally renewable and 1/5 of generator 1 is renewable      1.47
+                                                                                         withstand a certain degree of inertia deficiency and can revert to its
+  Generator 2 is totally renewable and 2/5 of generator 1 is renewable      1.10
+  Generator 2 is totally renewable and 3/5 of generator 1 is renewable      0.73         original state after a period following a disturbance. However, if the
+  Generator 2 is totally renewable and 4/5 of generator 1 is renewable      0.34         inertia falls below a critical threshold, the system becomes incapable of
+                                                                                         sustaining itself. In such scenarios, a deficiency in inertia, particularly in
+                                                                                         the face of significant or even small fluctuations in generation or
+
+
+
+
+                                   Fig. 11. Generator rotor speed diagram which is equivalent to grid frequency during short circuit.
+
+
+Table 7
+Active power generation of synchronous units on the system base of 100 MVA.
+  Unit 1            Unit 2             Unit 3             Unit 4         Unit 5            Unit 6             Unit 7             Unit 8             Unit 9              Unit 10
+
+  10                5.20               6.50               6.32           5.08              6.50               5.60               5.40               8.30                2.50
+
+
+                                                                                     8
+A. Hadavi et al.                                                                              International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+
+
+Fig. 12. Generator 1 rotor speed diagram in the 39-bus model, which is equivalent to the grid frequency during a short circuit when all generators are synchronous.
+
+
+
+
+Fig. 13. Rotor speed diagram of generator 1 in the 39-bus model is during a short circuit in a case where the synchronous generators have been replaced with RES.
+
+
+consumption, will prevent the system from returning to its initial equi­             • Simplified Model: The simulation employed simplified component
+librium, resulting in persistent oscillations. The simulation results                  models, such as generators and loads. While this can reduce
+confirm that the lack of physical inertia in RESs makes them more                      computational complexity, it may also overlook nuances that could
+vulnerable to external disturbances or attacks compared to traditional                 affect the system’s behavior.
+synchronous generators.                                                              • Limited Time Horizon: The analysis has been restricted to a specific
+    Every research endeavor has its limitations, and this study is no                  time horizon. To assess the grid’s long-term stability and resilience,
+exception. Consequently, the limitations are outlined below, along with                simulations should be conducted over extended periods.
+suggestions for future research based on these constraints.                          • Lack of Real-World Data: The research has relied heavily on
+                                                                                       simulated data. Validating the findings with real-world data would
+7.1. Limitations                                                                       strengthen the conclusions.
+                                                                                     • Advanced Control Strategies: Advanced control strategies, such as
+ • Single-Scenario Analysis: The research focused on a specific sce­                   virtual synchronous machines, grid-forming converters, and energy
+   nario of reducing synchronous generators and inertia. While this                    storage systems, are not within the scope of this paper. Instead, the
+   provides valuable insights, a more comprehensive understanding                      primary focus of this study is to determine the critical threshold
+   would require analyzing a wider range of scenarios, including                       value of power grid inertia.
+   different grid topologies, load profiles, and renewable energy pene­
+   tration levels.
+
+
+
+
+                                                                                 9
+A. Hadavi et al.                                                                                      International Journal of Electrical Power and Energy Systems 169 (2025) 110733
+
+
+7.2. Future works                                                                           [2] Xu Y, Zhang X, Li J. Multiple energy planning in the energy hub considering
+                                                                                                renewable sources, electric vehicles and management in the daily electricity
+                                                                                                market with wind multi-objective optimization algorithm. Energy 2024;309:
+ • Multi-Scenario Analysis: Conduct simulations under various con­                              133120.
+   ditions, including different grid topologies, load profiles, and                         [3] Sinsel SR, Riemke RL, Hoffmann VH. Challenges and solution technologies for the
+   renewable energy penetration levels, to assess the robustness of the                         integration of variable renewable energy sources—a review. Renew Energy 2020;
+                                                                                                145:2271–85.
+   findings.                                                                                [4] Homan S, Mac Dowell N, Brown S. Grid frequency volatility in future low inertia
+ • Detailed Component Modeling: Incorporate more detailed models                                scenarios: Challenges and mitigation options. Appl Energy 2021;290:116723.
+   of generators, loads, and other grid components to capture the in­                       [5] Ratnam KS, Palanisamy K, Yang G. Future low-inertia power systems:
+                                                                                                Requirements, issues, and solutions-A review. Renew Sustain Energy Rev 2020;124:
+   tricacies of their behavior.                                                                 109773.
+ • Long-Term Simulations: Extend the simulation time horizon to                             [6] Markovic U, Stanojev O, Aristidou P, Vrettos E, Callaway D, Hug G. Understanding
+   evaluate the long-term stability and resilience of the grid.                                 small-signal stability of low-inertia systems. IEEE Trans Power Syst 2021;36(5):
+                                                                                                3997–4017.
+ • Real-World Data Validation: Collect and analyze real-world grid                          [7] Nguyen HT, Yang G, Nielsen AH, Jensen PH. Combination of synchronous
+   data to validate the simulation results and identify any discrepancies.                      condenser and synthetic inertia for frequency stability enhancement in low-inertia
+ • Consideration of Control Strategies: Investigate the effectiveness                           systems. IEEE Trans Sustainable Energy 2018;10(3):997–1005.
+                                                                                            [8] Yang W, et al. Experimental investigation of theoretical stability regions for ultra-
+   of different control strategies, such as frequency-dependent load                            low frequency oscillations of hydropower generating systems. Energy 2019;186:
+   shedding or virtual inertia, in mitigating the impact of reduced                             115816.
+   inertia.                                                                                 [9] Tielens P, Van Hertem D. The relevance of inertia in power systems. Renew Sustain
+                                                                                                Energy Rev 2016;55:999–1009.
+ • Impact of Distributed Energy Resources: Explore the role of
+                                                                                           [10] Fang J, Li H, Tang Y, Blaabjerg F. On the inertia of future more-electronics power
+   distributed energy resources, such as PV and battery storage, in                             systems. IEEE J Emerg Sel Top Power Electron 2018;7(4):2130–46.
+   providing inertia and enhancing grid stability.                                         [11] Lavanya L, Swarup K. Inertia monitoring in power systems: Critical features,
+ • Economic Analysis: Conduct an economic analysis to assess the                                challenges, and framework. Renew Sustain Energy Rev 2024;190:114076.
+                                                                                           [12] Ulbig A, Borsche TS, Andersson G. Impact of low rotational inertia on power
+   trade-offs between reducing synchronous generators and potential                             system stability and operation. IFAC Proceedings Volumes 2014;47(3):7290–7.
+   costs associated with grid instability or the need for additional con­                  [13] Sebastian OH, Carlos BD. Trade-off between frequency stability and renewable
+   trol measures.                                                                               generation–Studying virtual inertia from solar PV and operating stability
+                                                                                                constraints. Renew Energy 2024;232:121075.
+                                                                                           [14] M. Nedd, C. Booth, and K. Bell, “Potential solutions to the challenges of low inertia
+   By addressing these limitations and pursuing future research di­                             power systems with a case study concerning synchronous condensers,” in 2017
+rections, a more comprehensive understanding of the impact of reduced                           52nd International Universities Power Engineering Conference (UPEC), 2017: IEEE, pp.
+                                                                                                1-6.
+inertia on grid stability can be developed, leading to more informed                       [15] Hong Q, Khan MAU, Henderson C, Egea-Àlvarez A, Tzelepis D, Booth C. Addressing
+decision-making and effective grid management strategies.                                       frequency control challenges in future low-inertia power systems: A Great Britain
+                                                                                                perspective. Engineering 2021;7(8):1057–63.
+                                                                                           [16] Zhou J, et al. A review on frequency management for low-inertia power systems:
+CRediT authorship contribution statement                                                        From inertia and fast frequency response perspectives. Electr Pow Syst Res 2024;
+                                                                                                228:110095.
+   Abolfazl Hadavi: Writing – review & editing, Writing – original                         [17] B. A. Osbouei, G. A. Taylor, O. Bronckart, J. Maricq, and M. Bradley, “Impact of
+                                                                                                inertia distribution on power system stability and operation,” in 2019 IEEE Milan
+draft, Visualization, Software, Resources, Methodology, Investigation,
+                                                                                                PowerTech, 2019: IEEE, pp. 1-6.
+Formal analysis, Data curation, Conceptualization. Mehrdad Tarafdar                        [18] H. R. Chamorro et al., “Nadir frequency estimation in low-inertia power systems,”
+Hagh: Validation, Supervision. Saeid Ghassem Zadeh: Validation,                                 in 2020 IEEE 29th International Symposium on Industrial Electronics (ISIE), 2020:
+Supervision.                                                                                    IEEE, pp. 918-922.
+                                                                                           [19] Shakerighadi B, et al. An overview of stability challenges for power-electronic-
+                                                                                                dominated power systems: The grid-forming approach. IET Gener Transm Distrib
+Declaration of competing interest                                                               2023;17(2):284–306.
+                                                                                           [20] Vega B, Rahmann C, Álvarez R, Vittal V. Determination of control requirements to
+                                                                                                impose on CIG for ensuring frequency stability of low inertia power systems. IEEE
+    The authors declare that they have no known competing financial                             Access 2022;10:44891–908.
+interests or personal relationships that could have appeared to influence                  [21] Deng X, Lv T. Power system planning with increasing variable renewable energy: A
+the work reported in this paper.                                                                review of optimization models. J Clean Prod 2020;246:118962.
+                                                                                           [22] Fernández-Guillamón A, Gómez-Lázaro E, Muljadi E, Molina-García Á. Power
+                                                                                                systems with high renewable energy sources: A review of inertia and frequency
+Data availability                                                                               control strategies over time. Renew Sustain Energy Rev 2019;115:109369.
+                                                                                           [23] Kerdphol T, Rahman FS, Mitani Y, Watanabe M, Küfeoǧlu SK. Robust virtual inertia
+                                                                                                control of an islanded microgrid considering high penetration of renewable energy.
+    No data was used for the research described in the article.                                 IEEE Access 2017;6:625–36.
+                                                                                           [24] Sati SE, Al-Durra A, Zeineldin H, EL-Fouly TH, El-Saadany EF. A novel virtual
+References                                                                                      inertia-based damping stabilizer for frequency control enhancement for islanded
+                                                                                                microgrid. Int J Electr Power Energy Syst 2024;155:109580.
+                                                                                           [25] Allella F, Chiodo E, Giannuzzi GM, Lauria D, Mottola F. On-line estimation
+ [1] Mostafaeipour A, Bidokhti A, Fakhrzad M-B, Sadegheih A, Mehrjerdi YZ. A new
+                                                                                                assessment of power systems inertia with high penetration of renewable
+     model for the use of renewable electricity to reduce carbon dioxide emissions.
+                                                                                                generation. IEEE Access 2020;8:62689–97.
+     Energy 2022;238:121602.
+
+
+
+
+                                                                                      10
+

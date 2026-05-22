@@ -1,0 +1,864 @@
+IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024                                                                              6469
+
+
+
+
+ Inertia Estimation of a Power System Area Based on
+    Iterative Equation Error System Identification
+                      Davide Gotti , Member, IEEE, Federico Bizzarri , Senior Member, IEEE,
+                  Angelo Brambilla , Senior Member, IEEE, Davide del Giudice , Member, IEEE,
+              Samuele Grillo , Senior Member, IEEE, Daniele Linaro , Member, IEEE, Pablo Ledesma ,
+                                   and Hortensia Amaris , Senior Member, IEEE
+
+
+   Abstract—This paper proposes an area inertia estimator based                (TSOs) [1]. One of the most important concerns is the variability
+on an iterative equation error (EE) system identification (SI) ap-             of the inertia provided by CIGs, which can be easily changed
+proach. The inertia value can be accurately extracted for areas                by acting on their control system, potentially leading to the for-
+of different compositions with different penetrations of converter-
+interfaced generators. Firstly, the internal frequency variation of            mation of areas with low inertia. This could be a problem since
+the generator units is computed by means of a frequency divider-               reduced inertia may lead to a high rate of change of frequency
+based estimator. Subsequently, these internal frequency variations             (RoCoF) that could trigger frequency relay protections and, in
+are used to carry out a generator clustering, which provides groups            turn, provoke frequency stability issues. In this regard, it is worth
+of coherent generators to the proposed inertia estimator. Finally,
+                                                                               mentioning that a recent technical report from the European Net-
+the iterative EE SI approach provides a joint inertia estimation
+for each of these coherent groups. Numerical results on a properly             work of Transmission System Operators considers the decrease
+modified version of both the IEEE 39-bus and the IEEE 118-bus test             of inertia as the top concern among power-system-related chal-
+systems highlight the accuracy of the proposed method using both               lenges [2]. In light of these considerations, this article proposes
+ambient measurements and ringdown signal measurements (power                   an area inertia estimator capable of providing accurate estimates
+imbalance events). Furthermore, the proposed method presents
+                                                                               considering the presence of CIGs and exploiting both ambient
+a low computational burden that allows fast estimation updating
+times.                                                                         and ringdown (power imbalance events) signal measurements.
+
+   Index Terms—Area inertia estimation, system identification,
+converter-interfaced generator, synchronous generator, generator               B. Literature Review
+clustering.
+                                                                                  In recent years, a large number of inertia estimation algo-
+                                                                               rithms have been proposed. Some of them focus on single
+                           I. INTRODUCTION                                     devices, whereas others focus on area-wide applications. In the
+                                                                               first case, the inertia of a single generator is estimated, whereas
+A. Motivation
+                                                                               in the latter the inertia of an area possibly comprising more than
+     HE growing integration of converter-interfaced gener-
+T    ators (CIGs) installed in power systems during recent
+years poses new challenges for transmission system operators
+                                                                               one generator is estimated. Regardless of the scope, most of
+                                                                               those methods exploit the information received from ringdown
+                                                                               signal measurements, although some works have recently made
+                                                                               use of ambient signals. A detailed review of recently proposed
+   Manuscript received 24 May 2023; revised 11 November 2023; accepted         inertia estimators can be found in [3], [4], [5].
+4 January 2024. Date of publication 11 January 2024; date of current version      Among the recently proposed algorithms focused on the
+21 August 2024. This work was supported by Agencia Estatal de Investigación    single-device inertia estimation, [6] introduces a new index
+MCIN/AEI/ 10.13039/501100011033 under Grant PID2019-104449RB-I00.
+Paper no. TPWRS-00791-2023. (Corresponding author: Davide Gotti.)              called the rate of change of power (RoCoP) that can be used to
+   Davide Gotti, Pablo Ledesma, and Hortensia Amaris are with the Depart-      estimate the inertia of single devices, and it is applicable for both
+ment of Electrical Engineering, Universidad Carlos III de Madrid, 28911        synchronous generators (SGs) and CIGs. Results suffer from
+Madrid, Spain (e-mail: dgotti@ing.uc3m.es; pablole@ing.uc3m.es; hortensia.
+amaris@uc3m.es).                                                               numerical oscillations - a problem addressed in [7] by converting
+   Federico Bizzarri is with the Dipartimento di Elettronica, Informazione e   algebraic equations into first-order differential equations. How-
+Bioingegneria, Politecnico di Milano, 20133 Milano, Italy, and also with the   ever, reported results are obtained supposing sampling times of
+Advanced Research Center on Electronic Systems for Information and Com-
+munication Technologies E. De Castro (ARCES), University of Bologna, 41026     1 ms, whereas phasor measurement units (PMUs) can achieve
+Bologna, Italy (e-mail: federico.bizzarri@polimi.it).                          sampling times on the order of tens of frames per second [8].
+   Angelo Brambilla, Davide del Giudice, Samuele Grillo, and Daniele           An adaptive unscented Kalman filter to estimate the inertia of
+Linaro are with the Dipartimento di Elettronica, Informazione e Bioingegne-
+ria, Politecnico di Milano, 20133 Milano, Italy (e-mail: angelo.brambilla@     SGs is proposed in [9]. Simulations provide accurate results
+polimi.it; davide.delgiudice@polimi.it; samuele.grillo@polimi.it; daniele.     and very quick convergence times; however, only short-circuit
+linaro@polimi.it).                                                             events are considered and the method is not applicable to CIGs.
+   Color versions of one or more figures in this article are available at
+https://doi.org/10.1109/TPWRS.2024.3353077.                                    An extension is proposed by the authors in [10] where the inertia
+   Digital Object Identifier 10.1109/TPWRS.2024.3353077                        estimation of CIGs is addressed, but the algorithm is not tested
+                  © 2024 The Authors. This work is licensed under a Creative Commons Attribution 4.0 License. For more information, see
+                                                       https://creativecommons.org/licenses/by/4.0/
+6470                                                                IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024
+
+
+
+under normal operating conditions. Reference [11] points out             different penetration of CIGs. The algorithm is also able to
+that the covariance of voltage and current ambient measurements          provide accurate inertia estimates of single devices.
+is related to the inertia values of SGs and CIGs, and solves a         r The article also provides a simple yet effective method
+least-square problem to fit the measurements to the generation           to cluster generators that have coherent electromechanical
+unit models. However, a systematic method to find the optimal            oscillations after power imbalance events.
+location of PMUs to gather the ambient measurements still needs        r Unlike other works in literature, the proposed method
+to be found. A data-driven inertia estimator applicable to both          can provide inertia estimates both under normal operating
+SGs and CIGs is proposed in [12]. Reported results are accurate          conditions and after a power imbalance event. Furthermore,
+and robust to high noise levels. However, this approach requires         it does not require any knowledge regarding the location
+the TSO to have access to the internal frequency and internal            and the entity of the power imbalance events.
+angles of the generation units, which are not always available.        r The methodology can be used in real-time operation since
+   Regarding recent works with an area-wide scope, refer-                it requires observation windows of a few minutes when the
+ence [13] proposes an autoregressive moving average with ex-             system is under normal operating conditions and of a few
+ogenous inputs (ARMAX)-based method to estimate the effec-               tens of seconds after a power imbalance event.
+tive inertia of a power system. The electrical frequency of some
+buses measured by PMUs is used as input for the ARMAX                           II. DESCRIPTION OF THE ALGORITHMS
+system identification process, but no indication regarding the
+selection of these buses is given. In [14], a dynamic regressor     A. Iterative Equation Error Model
+extension and mixing technique is used to estimate the inertia         System identification methods can be used to estimate the
+of a power system. This work does not consider the inertial         parameters of a transfer function if its input and output signals
+contribution from CIGs and was tested only under significant        are known [19]. The equation error (EE) model is one of the most
+power imbalance conditions like power plant outages. A power        common model structures due to its low computational burden
+system inertia estimation algorithm based on the RoCoF es-          and stability properties. The EE model structure can be derived
+timation is proposed in [15]. Reported results are accurate,        considering the following input-output relationship described as
+but this method does not consider the presence of CIGs and          a linear difference equation:
+requires knowing the magnitude and the occurrence time of the
+power imbalance event. A methodology to estimate separately             y(t) + a1 y(t − 1) + a2 y(t − 2) + · · · + ana y(t − na ) =
+the aggregated inertial response of SGs, of CIGs, along with         = b1 u(t − 1) + b2 u(t − 2) + · · · + bnb u(t − nb ) + e(t), (1)
+the inertial contribution of loads is proposed in [16]. Provided
+results are accurate, but this method is not applicable under       where y(t) is the output signal, u(t) is the input signal, and nb
+normal operating conditions and it requires that the TSO knows      and na are the numerator and denominator order, respectively.
+the magnitude of the power imbalance and the share of loads         The EE model formulation takes its name after the presence of
+with a frequency-independent behavior connected in the system       the white noise e(t) that acts as an error and is directly entered
+at the time of the event—a piece of information not always          in the difference equation.
+available [5]. In [17], an area inertia estimation is carried out      By defining the following parameter vector:
+by analyzing the electromechanical oscillations response in the
+frequency domain of an equivalent SG that represents an area.                   θ = [b1 , b2 , . . ., bnb , a1 , a2 , . . ., ana ]T ,   (2)
+However, the methodology is applicable only to areas that con-      and the following information vector:
+tain SGs and approximates the frequency of the area by taking
+frequency measurements at a representative bus, an assumption         ϕ(t) = [u(t−1), . . ., u(t−nb ), −y(t−1), . . ., −y(t−na )]T ,
+that may lead to large errors [1]. Reference [18] proposes a                                                                      (3)
+method to estimate the inertia of a sub-network by using reactive   it is possible to derive the one-step-ahead predictor:
+power measurements. The method provides accurate estimations
+only under relatively small power imbalances and is not tested                                 ŷ(t) = ϕ(t)T θ.                         (4)
+under normal operating conditions.                                  This linear regression allows the one-step-ahead prediction of
+                                                                    the output signal by knowing the parameter vector and the
+C. Contributions                                                    information vector (which includes only past measurements).
+                                                                    However, this formulation can also be used to derive the pa-
+   This article proposes a system identification (SI) based esti-   rameter vector using an iterative formulation so that the pre-
+mator able to provide estimates of the inertia of areas. It only    dicted output ŷ(t) fits as best as possible the measured output
+requires the knowledge of the set of generators that compose an     signal y(t). In fact, by considering the stacked output vector
+area and the measurement of the active power and the bus fre-       Y (L) = [y(L), y(L − 1), . . ., y(1)]T and the stacked informa-
+quency taken at the generation buses, which are easily obtained     tion matrix Φ(L) = [ϕ(L), ϕ(L − 1), . . ., ϕ(1)]T , both over
+by a PMU at each power plant substation. The main contributions     the L elements of the data batch, and applying the least square
+of this article are the following:                                  formulation:
+   r An algorithm that is able to provide the inertia of areas
+                                                                                                     −1 T
+      composed entirely of SGs, CIGs, or mixed areas with                                 θ = ΦT Φ        Φ Y,                   (5)
+GOTTI et al.: INERTIA ESTIMATION OF A POWER SYSTEM AREA BASED ON ITERATIVE EE SYSTEM IDENTIFICATION                                                    6471
+
+
+
+it is possible to determine the parameter vector. Since the process                  Taking the Laplace transform of (7) and including (10), the
+is carried out considering a data batch with finite length L, this                 s-domain transfer function of an SG with PFC becomes:
+method falls under the so-called iterative formulation [19], hence                                                      1
+                                                                                                               s M g + T Mg             1
+                                                                                             Δωg (s)
+the name iterative EE model. Once the parameter vector has been                                      =−                      ,                       (11)
+computed, the discrete-time z domain transfer function can be                                ΔPg (s)    s2 + s 1 + D + D+R
+                                                                                                                            −1
+                                                                                                                    T       Mg                  T Mg
+computed as:
+                                                                                   Similarly, one can derive the transfer function of an SG that does
+                 b0 z nb + b1 z nb −1 + · · · + bnb −1 z + bnb
+  H(z) = z na −nb n                                                          (6)   not include the PFC:
+                 z a + a1 z na −1 + · · · + ana −1 z + ana                                                                  1
+                                                                                                        Δωg (s)     Mg
+Compared to other models, the EE has the advantage of provid-                                                   =−      .                              (12)
+ing a solution that is guaranteed to be the global minimum, since                                       ΔPg (s)    s+ M
+                                                                                                                      D
+                                                                                                                                    g
+
+the parameter vector is a quadratic function of the information                    Consider now the virtual swing equation of a CIG with a virtual
+vector. The interested reader can refer to [19] and [20] for a more                synchronous machine (VSM) grid-forming control [22]:
+in-depth discussion on these topics.
+                                                                                            dΔωCIG
+                                                                                     MCIG              = ΔPm − ΔPCIG − (kw + kD )ΔωCIG ,
+B. SG/CIG Transfer Function and Their Z-Domain Equivalent                                       dt
+                                                                                                                                             (13)
+  Let us consider the electromechanical swing equation of the                      where MCIG is the synthetic mechanical time constant, kw
+SG, which represents the dynamics of the rotor [21]:                               and kD are the inverse of the steady-state PFC droop gain and
+                 dΔωg                                                              the damping constant, respectively, both provided by the VSM
+               Mg        = ΔPm − ΔPg − DΔωg ,                 (7)                  control system. Since both the PFC and the damping service are
+                   dt
+                                                                                   proportional to the internal frequency variation ΔωCIG , their
+where Δωg represents the internal frequency variations of the
+                                                                                   effect can be included in a single parameter G = kw + kD .
+SG, ΔPm is the variation of the mechanical power, ΔPg rep-
+                                                                                      Like in the previous case, by noticing that ΔPm = ΔPU C +
+resents the variation of the power supplied to the network by
+                                                                                   ΔPAGC ≈ 0 and doing the Laplace transform of (13), one gets:
+the generator, D is the load-damping coefficient, and Mg 1 is the
+                                                                                                                                1
+mechanical time constant of the SG inertia, which is twice the                                       ΔωCIG (s)
+inertia constant Hg . Pm includes the following terms:                                                         = − MCIG                     .          (14)
+                                                                                                     ΔPCIG (s)    s + MG            CIG
+                   Pm = PU C + PP F C + PAGC .                               (8)
+                                                                                   It is worth noting that the transfer function representing the
+PU C is the power set point determined through the unit commit-                    electromechanical oscillations of an SG equipped with PFC has
+ment problem, which is piece-wise constant and, thus, such that                    two poles and one zero (11), while that of an SG without PFC
+ΔPU C = 0. PAGC is the active power provided by the automatic                      and of a CIG with VSM control both present only one pole, as
+generation control (AGC), if present. The AGC presents slow                        shown in (12) and in (14), respectively.
+activation times after power imbalance events and does not                            As detailed in the previous subsection, the EE model provides
+activate when the system is under normal operating conditions.                     the parameters of a transfer function defined in the z-domain
+In the time scales of this work, its variations can be safely                      with given numerator and denominator orders. A transfer func-
+neglected. PP F C represents the active power produced by the                      tion with one pole and no zeros, e.g. (14) representative of CIGs
+primary frequency control (PFC), whose variations ΔPP F C are                      or (11) referring to SGs without PFC, has the following general
+not negligible since they play a significant role in the response of               s-domain expression:
+the generator during the first seconds after a perturbation. Thus,                                                    num
+it can be assumed that:                                                                                    F (s) =           ,                   (15)
+                                                                                                                    s + den
+                           ΔPm ≈ ΔPP F C .                                   (9)   where num and den are generic numerator and denominator
+The active power variation due to PFC can be represented by the                    terms, respectively. Observing that (15) has the following equiv-
+following expression in the s-domain:                                              alent z-domain expression [23]:
+                                                                                                                       z
+                                     R−1                                                                F (z) =               ,                 (16)
+                      ΔPP F C = −           Δωg ,              (10)                                             z − e−denTs
+                                   1 + sT
+                                                                                   with Ts being the sampling period, and by comparing (6)
+where R is the PFC droop gain and T is an equivalent time
+                                                                                   with (16), it is possible to notice that a1 = e−denTs and b0 =
+constant of the PFC control system that represents governor and
+                                                                                   −numTs [23], where the parameters of a1 and b0 can be
+turbine dynamics with a single time delay block. It is worth
+                                                                                   determined by applying the iterative EE SI method with de-
+noticing that with this simplified model, composed of a gain and
+                                                                                   nominator order na = 1 and numerator order nb = 1. Finally,
+a time delay, it is not possible to detect the internal dynamics of                                                                           1
+                                                                                   by comparing (15) with (14) and noticing that num = MCIG
+the turbine and governor. However, this is of little importance
+since this work focuses on the estimation of Mg .                                  and den = MCIG , one gets:
+                                                                                                  G
+
+
+                                                                                                     1             −ln(a1 )
+  1 With a little abuse of notation, we refer from hereon to M as inertia.               MCIG = −       Ts , ; G =          MCIG Ts                    (17)
+                                                              g                                      b0              Ts
+6472                                                                      IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024
+
+
+
+Since this work focuses on the estimation of the inertia parame-          than necessary, thus separating generators that could be merged
+ter, the expression on the right is not used further here. However,       without compromising the area estimation accuracy.
+its application has been recently shown in [24].                             Thus, in this work, a raw-data clustering approach [25] is
+   A transfer function with two poles and one zero, representing          used, which exploits the observational points of the curve and
+an SG with PFC, can be written in the s-domain as                         does not use dimensional-reduction techniques. The proposed
+                                                                          method makes use of the root mean square (RMS) of the internal
+                  Δωg (s)       s n1 + n2
+                          =−                 ,                    (18)    frequency variation differences between generators (determined
+                  ΔPg (s)    (s + d1 )2 + d2                              with a frequency divider-based estimator) to carry out the clus-
+where n1 , n2 , d1 , and d2 are generic numerator and denominator         tering. This metric is computed separately for all the generators
+terms. The equivalent z-domain transfer function of (18) can be           of the same area, and is determined as:
+expressed as follows [23]:                                                                      
+                                                                                                
+                                                                                                1 T
+                                                                               ΨGenx ,Geny = 
+                                                                                                                                 2
+            z 2 n1 −z[n1 e−cTs cos(d2 Ts )− n2 −d 1 n1
+                                                       sin(d2 Ts )]                                       ΔωGenx − ΔωGeny              (21)
+  F (z) =                                      d2
+                                                                      .                            T t=1
+                    z 2 − 2ze−d1Ts cos(d2 Ts ) + e−d1Ts
+                                                              (19)        where Genx and Geny are two generation units (SGs or CIGs)
+Similarly, by comparing (6) with (19) it is possible to observe           of the same area, and ΔωGenx and ΔωGeny are their internal
+that b0 = −n1 Ts . Finally, by comparing (18) with (11) it is easy        frequency variations. The clustering RMS metric is computed
+to derive that n1 = M1g , which leads to:                                 over the first few seconds of the simulation after power imbal-
+                                                                          ance events. In fact, this period is sufficient to detect different
+                                     1
+                           Mg = −       Ts ,                      (20)    electromechanical oscillations and separate non-coherent gener-
+                                     b0
+                                                                          ators. Once all the mutual RMS distances related to an area have
+where b0 refers to the general formulation (6) and is provided            been computed, a threshold Ψthreshold is used to determine if
+by an iterative EE model with na = 2 and nb = 2. By having                the generators are to be clustered together or not. How to choose
+also the other parameters of the z-domain transfer function, it           this clustering threshold is empiric, and it depends on the electric
+is possible to determine the PFC droop gain, the load-damping             network under study and on the considered time span (21). In this
+coefficient D, and the equivalent time constant T . However,              regard, it is worth noticing that by adopting different observation
+since this work focuses on estimating the inertia of areas, only          times T the RMS of the internal frequency differences will vary.
+this parameter is estimated.                                              Thus, Ψthreshold should be selected accordingly. This selection
+                                                                          follows a trial-and-error approach. To avoid unnecessary clus-
+C. Generator Clustering                                                   tering, some simulations must be carried out to verify that the
+                                                                          clustering method is not too sensitive. At the same time, its
+   As described later in Section III, the iterative EE model used         responsiveness must be assessed to guarantee that the input and
+to estimate the inertia of single devices can be profitably ex-           output signals used by the proposed SI can be properly merged
+tended to area-wide applications provided that generators show            without jeopardizing estimation accuracy. However, as shown
+similar electromechanical oscillations. Generally, generators in          in Section IV, tuning Ψthreshold is rather simple.
+the same area are electrically near and thus present similar oscil-          To be clustered together, all generators must have mutual
+lations. However, if a significant power imbalance event occurs           RMS metrics lower than Ψthreshold . Despite its simplicity, this
+near or inside the area, generators may oscillate non-coherently          method is very effective in grouping generators with coherent
+with each other. In this case, the joint inertia estimation explained     electromechanical oscillations and allows the proposed area
+in Section III may be inaccurate.                                         inertia estimator to provide accurate estimates. Moreover, the
+   To avoid this problem, a generator clustering method is pro-           CPU times needed to perform this clustering range from a few
+posed: it consists in grouping together generators with similar           ms to a few tens of ms, based on the number of generators to be
+internal frequency oscillations so that their measurements can be         grouped and the final number of sub-groups.
+merged to carry out a joint inertia estimation. Thus, this problem
+falls under the curve clustering topic. A comprehensive literature
+review on this topic, along with a new taxonomy on clustering                                   III. IMPLEMENTATION
+approaches, is proposed in [25]. One of the most commonly                    Fig. 1 summarizes the method proposed in this work, which
+used algorithms for curve classification is the k-means. However,         resorts to an iterative EE SI algorithm to carry out the inertia
+these algorithms did not prove particularly useful in this work           estimation of areas. As described in Section II, the iterative
+since the final result depends on cluster initialization, which is        EE model allows one to estimate the parameters of a transfer
+one of the drawbacks of the traditional k-means method that               function by measuring its input and output signals. In our case,
+has not been fully solved by algorithm variants [26]. To get              the input signal is the active power variation, whereas the output
+reproducible results, it would be necessary to solve several tens         signal is the internal frequency variation, as shown in (11), (12),
+of classifications and take the most common output. However,              and (14). Since the latter may not be accessible to the TSO, in
+this would increase the central processing unit (CPU) burden of           this work it is estimated by using the model-independent internal
+the algorithm, compromising its online applicability. Further-            frequency estimator proposed in [27], which only needs bus
+more, we noticed that the k-means tend to create more clusters            frequency measurements (denoted by Δfi in Fig. 1) taken at
+GOTTI et al.: INERTIA ESTIMATION OF A POWER SYSTEM AREA BASED ON ITERATIVE EE SYSTEM IDENTIFICATION                                     6473
+
+
+
+                                                                        can be grouped together and accurate inertia estimations can
+                                                                        be obtained. This first partitioning is intended to define fixed
+                                                                        areas with a geographical meaning since, generally, generation
+                                                                        units with small electrical distances present similar oscillations.
+                                                                        Then, the clustering method is applied to each area to verify
+                                                                        that its generators are coherent with each other after power
+                                                                        imbalance events. If any incoherency is identified, the proposed
+                                                                        clustering method provides sub-groups of coherent generators
+                                                                        whose inertia is estimated separately. After this process, these
+                                                                        inertia values are summed to obtain the inertia of the area.
+                                                                        So doing, the TSO can estimate the inertia of the zones it
+                                                                        is interested in monitoring even if their generators oscillate
+                                                                        differently following a perturbation. Thus, this method presents
+                                                                        the advantage of providing the inertia value of a geographically
+                                                                        defined area, even if during a power imbalance event this area
+Fig. 1.   Flowchart of the proposed method.                             includes non-coherent generators.
+                                                                           The proposed method is applicable to both SGs and CIGs.
+                                                                        As shown in subsection II-B, the transfer function of an SG
+the power plant substation. However, other methods such as that         with PFC has two poles and one zero, whereas the CIG transfer
+proposed in [9] can be used for this purpose. It should be noted        function has one pole. Therefore, an area that has only SGs with
+that the proposed algorithm only requires installing PMUs at the        PFC will have an equivalent transfer function of the second order,
+power plant substations to estimate the inertia of areas.               and the iterative EE SI will be tuned accordingly to estimate the
+   As indicated in [19], SI methods benefit from signal filtering       parameters of a transfer function with this shape. Similarly, an
+because the presence of the noise may reduce their accuracy.            area composed only of CIGs will have an equivalent transfer
+Therefore, a low-pass filter is applied to both the active power        function of the first order. If an area includes both SGs and CIGs,
+and the bus frequency measurements.                                     the order of the transfer function that best fits the equivalent
+   Since the ultimate goal of this work is to estimate the inertia      dynamic behavior of the area has to be found. As detailed later
+of areas, the proposed approach carries out a joint estimation for      in Section IV, this is not a limiting factor since the determination
+every generation unit that is in the analyzed area. In particular,      of the order of the equivalent transfer function that provides good
+the active power variations of all generation units are added to get    estimates is not difficult.
+an equivalent input signal, and an average value of the internal
+frequency variations is carried out to compute the equivalent
+output signal. Subsequently, these two signals are used to carry                               IV. TEST RESULTS
+out a parameter estimation of an equivalent transfer function of           This section discusses the estimation accuracy of the proposed
+the area, i.e., a joint inertia estimation of every generation unit     algorithm and its compatibility with both ambient measurements
+is made.                                                                and ringdown signals (power imbalance events). The first and
+   To provide accurate inertia estimates of areas by using an           second subsections respectively present estimation results on
+equivalent transfer function, the generators must have coherent         the IEEE 39-bus and 118-bus test systems, which were both
+electromechanical oscillations. Otherwise, using the average            modified by replacing several SGs with CIGs; the parameters
+value of the internal frequency variations of all the devices may       of the CIGs used in this work are listed in [28]. Simulations
+not give a significant equivalent average frequency variation of        are carried out using the software DIgSILENT PowerFactory.
+the area. This is not a problem when the system is under normal         SGs are modeled by using either round rotor models with one
+operating conditions since the internal frequency of the genera-        damper winding in the d-axis and two damper windings in the
+tion units of an area experiences similar oscillations. However,        q-axis, or salient pole models with one damper winding in both
+power imbalance events may cause generators pertaining to               the d- and q-axis. It is important to remark that even if the system
+the same geographical area to oscillate differently. Therefore,         identification method is applied to the simplified swing equation
+carrying out a joint inertia estimation by considering their input      of SGs (11), the simulations are carried out by using complete
+and output signals together may lead to large estimation errors.        models of SGs. Thus, the simplifications described in Section II
+To avoid this inconvenience, the generator clustering method            do not limit the generality of the proposed approach. CIG plants
+is used. Once the generators with similar electromechanical             and their VSM control system are modeled as indicated in [29].
+oscillations are grouped together, the equivalent input and output         To represent the frequency oscillations that characterize
+signals of the sub-areas are computed and their inertia values are      power systems under normal operating conditions, the power
+estimated.                                                              consumption of loads is modeled by an Ornstein-Uhlenbeck
+   In this regard, it is worth mentioning that the areas of the elec-   (OU) stochastic process [30]. The OU process of loads is charac-
+tric network are first determined by analyzing the system under         terized by a standard deviation of 1% of the load nominal power,
+normal operating conditions. In fact, if the generators present         and an autocorrelation coefficient of 0.5 Hz. Both the active
+similar internal frequency variations under this condition, they        and the reactive power consumption are perturbed using two
+6474                                                                         IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024
+
+
+
+                                                                                                        TABLE I
+                                                                                  IEEE-39 BUS SYSTEM–AREA COMPOSITION AND INERTIA VALUES
+
+
+
+
+                                                                             single generation units and of the areas are reported in Table I.
+                                                                             In accordance with the considerations made in Section III, areas
+                                                                             1 and 4 are modeled by first-order transfer functions, with one
+                                                                             pole and no zeros. Area 2, composed only of SGs, is modeled by
+                                                                             a second-order transfer function, with two poles and one zero.
+                                                                             Although Area 3 does not contain only SGs, the results show
+                                                                             that a second-order transfer function provides accurate results
+Fig. 2.   Single-line diagram (with areas) of the IEEE 39-bus test system.
+                                                                             under both normal operating conditions and power imbalance
+                                                                             events.
+                                                                                Generally, generators that are electrically near each other
+uncorrelated processes. We assume that the loads of the IEEE 39-
+                                                                             present similar electromechanical oscillations and, thus, can be
+and 118-bus test systems are aggregated models of uncorrelated
+                                                                             grouped together by using the proposed SI approach. Specifi-
+much smaller ones that contribute to the same buses. This leads
+                                                                             cally, areas are determined through several inertia estimations
+to our choice of the standard deviation and of the autocorrelation
+                                                                             using ambient measurements and by verifying that their joint
+values, which are in agreement with those reported in previous
+                                                                             inertia estimation is accurate. However, it is worth highlighting
+works [31], [32], [33], [34]. However, in this section, to verify
+                                                                             that the composition of the area is empirical and more than one
+the generality of the proposed method, several tests considering
+                                                                             possible composition may exist, especially in large and meshed
+different autocorrelation values of the OU stochastic process
+                                                                             systems where areas are not often well-defined.
+are carried out. Besides, a normal Gaussian distributed noise as
+                                                                                1) Normal Operating Conditions: In this case study, the sys-
+described in [35] is applied for both bus frequency and active
+                                                                             tem is under normal operating conditions, i.e., only the stochastic
+power measurements.
+                                                                             process of loads is considered and no other power imbalance
+   The area inertia estimator based on the iterative EE SI ap-
+                                                                             event is simulated. Therefore, the estimation is carried out by
+proach is coded in MATLAB and makes use of the bus fre-
+                                                                             using ambient measurements. The iterative EE SI approach is
+quency and active power measurements imported from Power-
+                                                                             used to estimate the inertia of the 4 areas composed as described
+Factory. Measurements are exported using a sampling time of
+                                                                             earlier. Observation windows of 5, 3, and 1-minute durations
+10 ms, which can be easily achieved by commercially available
+                                                                             are tested. To create a statistically representative simulation
+PMUs [8]. All measurements are filtered using the lowpass
+                                                                             batch, a 6-hour-long simulation is carried out. Therefore, in the
+function of MATLAB, with a cutoff frequency of 2 Hz. The
+                                                                             case of the 5-minute-long window, 72 independent simulations
+inertia values reported in this section are referred to 100 MVA,
+                                                                             are carried out. On the contrary, for 3 and 1-minute-long ob-
+which is the reference power of the network. The PC used to
+                                                                             servation windows, 120 independent estimations are executed.
+carry out the tests is an Intel Core i7-1255 U 1.7 GHz, equipped
+                                                                             The observation windows used in this result section correspond
+with 16 GB of RAM.
+                                                                             to the data batch of L elements described in subsection II-A.
+                                                                             For instance, since we use a sampling time of 10 ms, the
+A. Test Results on IEEE-39 Bus Test System                                   5-minute-long observation window used in this work is com-
+   This test system has been modified by substituting traditional            posed of L = 30 000 samples. Estimation results are reported
+SGs at buses 30, 36, 37, and 38 with CIGs of the same apparent               in Fig. 3 in the form of violin plots, where the horizontal
+power. As it can be observed in Fig. 2, the system is divided into           bar represents the mean estimation value, the black rectangle
+4 different areas. Area 1 is constituted only by the SG connected            shows the ends of the first and third quartiles of the data,
+to bus 39, which represents the upstream US and Canadian                     and the vertical black line connects the ends of the upper and
+network, and is modeled without any control systems such as                  the lower adjacent values (smallest/highest values within the
+automatic voltage regulator (AVR), governor, and power system                third/first quartile plus/minus 1.5 times the inter-quartile range,
+stabilizer (PSS). Area 2 is constituted by SG 31 and SG 32 (from             respectively). To easily compare area estimates, results are nor-
+hereafter, SGs and CIGs are labeled after the bus number they                malized with respect to the actual M values shown in Table I.
+are connected to). Area 3 has SG 33, SG 34, SG 35, and CIG                   Thus, the closer the mean value to 1 p.u. and the smaller the
+36; therefore, it presents a mixed composition. Area 4 includes              bandwidth of the violin plot, the more accurate and reliable the
+CIG 30, CIG 37, and CIG 38. The values of the inertia of the                 estimations.
+GOTTI et al.: INERTIA ESTIMATION OF A POWER SYSTEM AREA BASED ON ITERATIVE EE SYSTEM IDENTIFICATION                                                      6475
+
+
+
+
+Fig. 3.   IEEE-39 bus system–Violin plots of the normalized M estimates with 5-, 3-, and 1-minute-long observation windows using ambient measurements.
+
+
+
+   As expected, the wider the observation window, the better the
+estimates provided by the proposed iterative EE SI. In terms
+of mean values, the difference between different observation
+windows is appreciable but not substantial. However, wider
+observation windows allow for more reliable estimations since
+their probability distribution is shorter. This comes with the
+drawback of a slower estimation update, as shown in the next
+subsection. Both the 5 and 3 minute-long observation windows
+provide very accurate estimates with average errors generally
+below 3% and relatively limited maximum errors. Although the
+1 minute-long observation window has slightly higher average
+estimation errors, its estimations are affected by sensibly higher             Fig. 4. IEEE 39-bus system–Time-varying M detected by ambient
+                                                                               measurements.
+maximum errors. Thus, we advocate using this observation
+window only if the TSO needs a quick estimation update and
+high precision is not an important issue.                                      actual inertia value of area 4 of 95.5 MWs/MVA. This value is
+   It should be noted that the inertia estimation of the whole                 maintained for 8 minutes, i.e., until the simulation time reaches
+system, obtained by grouping the measurements of all 10 gener-                 14 minutes. At this point, CIG 30 and CIG 38 restore the inertia
+ation units, is not as precise as the estimation of areas analyzed             they provide to the initial value, whereas CIG 37 provides an
+separately. Indeed, as shown by the two rightmost violin plots in              inertia value of 40 MWs/MVA. Therefore, at the end of the
+each panel of Fig. 3, by supposing an equivalent transfer function             simulation, the inertia of area 4 is 175 MWs/MVA.
+of the first and second order for the entire system and applying                  To track these changes, we opt for an observation window with
+the proposed method, the M estimation errors are sensibly higher               a 1 s time offset, i.e., the observation window allows the proposed
+compared to ones of the areas. The rationale behind this is                    estimator to update its estimation every 1 s. It is worth pointing
+that the generation units experience coherent electromechanical                out that the CPU time of one estimation using the proposed
+oscillations if they are electrically near. Otherwise, even if the             iterative EE SI estimator with a 5-minute observation window
+system is under normal operating conditions, these oscillations                is about 10 ms, well below the time offset of 1 s. Thus, the
+are not sufficiently similar to group together all the generators,             algorithm can be applied in real-time since it is sufficiently fast
+leading to worse estimates. From this consideration, it is clear               to update the estimates after a new observation window has to
+that the proposed method works better if applied to areas instead              be analyzed.
+of entire systems.                                                                Fig. 4 depicts the estimates using 5, 3, and 1 minute-long
+   2) Time-Varying Inertia Under Normal Operating Condi-                       observation windows. Fig. 4 only represents 15 minutes of the
+tions: One of the most important features of our proposed                      simulation because the first 5 minutes are used by the observation
+estimator is the capability to track changes of inertia over time              window to provide the first estimate. After that, the values are
+just by using ambient measurements. Since the inertia of SGs is                updated every second. It can be noticed that the wider the
+a constant value, to test the capability of the proposed method                observation window, the smaller the oscillations around the
+to detect time-varying inertia we act on the control of CIGs.                  actual value. This is coherent with the considerations related
+In particular, we change the control setting of the generation                 to Fig. 3, where wider observation windows presented lower
+units of area 4. Initially, the inertia value of the area is 191               average and maximum errors compared to narrower windows.
+MWs/MVA, as represented in Table I. The simulation lasts 20                    However, it is possible to observe how narrower windows al-
+minutes and only the stochastic process of loads is considered.                low faster detection of inertia changes. Particularly, a 5-minute
+After 6 minutes of simulation, we reduce by 50% the synthetic                  length window needs approximately 5 minutes to fully detect the
+inertia provided by CIG 30, CIG 37, and CIG 38, obtaining an                   inertia changes, which is the time required for the observation
+6476                                                                             IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024
+
+
+
+
+Fig. 5. IEEE-39 bus system (OU process with autocorrelation of 0.01 Hz)–Violin plots of the normalized M estimates with 8-, 5-, and 3-minute-long observation
+windows.
+
+
+
+window to include only ambient measurements that are related to
+new inertia values. Obviously, a 1 minute-long observation win-
+dow allows a faster discounting of measurements related to old
+conditions, but this comes with the price of higher oscillations.
+As previously commented, the TSO should consider whether
+very precise estimations or fast-tracking behavior are needed and
+decide the window length that best suits the specific application
+under study. One possible solution may be the application of
+several window lengths in parallel to combine the benefits of
+very accurate estimates and faster updating times.
+   3) Effect of the Autocorrelation Coefficient of the Stochastic
+OU Process: This subsection shows the estimation accuracy                       Fig. 6. IEEE 39-bus system–Time-varying M detected by ambient measure-
+                                                                                ments (autocorrelation of 0.01 Hz).
+of the proposed method under normal operating conditions
+by considering radically different autocorrelation coefficients
+of the OU stochastic process associated with the loads. As                      different stochastic OU processes, the case of study presented in
+previously mentioned, the autocorrelation used during the rest                  Section IV-A2 and in Fig. 4 is replicated with an autocorrelation
+of this work is 0.5 Hz, which, according to [33], is classified                 value of the OU process of 0.01 Hz.
+as a high-speed exponentially decaying autocorrelation and is                      As can be seen in Fig. 6, with observation windows of different
+within the range of real-life stochastic processes found in power               dimensions it is still possible to track the time-varying inertia
+systems. However, based on the composition of the loads and                     value of areas. As in the previous study case, the wider the
+the electric network extension, the frequency fluctuations of                   observation window, the more accurate the estimation but the
+the system may be represented by stochastic OU processes of                     slower the detection of the parameter change.
+quite different autocorrelation values. Thus, it is relevant to                    As shown in this subsection, the proposed method is able
+assess if the proposed estimator remains reliable under a wide                  to carry out reliable inertia estimation considering ambient
+variety of stochastic OU processes. To address this issue, an                   measurements characterized by a wide range of autocorrelation
+autocorrelation coefficient of 0.01 Hz (low-speed exponentially                 values. As mentioned earlier, this fact is particularly relevant
+decaying autocorrelation [33]) is considered in this subsection,                since it shows that the proposed approach can be used in different
+while the standard deviation remains equal to 1%. As before,                    types of electric networks.
+a 6-hour long simulation with independent observation win-                         4) Power Imbalance Events: The proposed methodology
+dows of different lengths is considered. As depicted in Fig. 5,                 proves to be effective for the area inertia estimation also us-
+the estimation accuracy with 5- and 3-minute-long observation                   ing ringdown signal measurements, i.e., after power imbalance
+windows has slightly degraded compared to the previous case                     events. Table II shows some power imbalance events of differ-
+study. The rationale behind this result is that the smaller the                 ent magnitudes, and located at different buses of the network,
+autocorrelation coefficient, the smaller the variability of the OU              simulated separately on the IEEE 39-bus test system. All the
+process, and thus the harder is for the iterative EE estimator to               events occur at time t = 1 s and the observation window used
+extract the inertia information since it works better with signals              to carry out the estimation is 30 s. The first four events refer
+with high variations. However, this inconvenience can be easily                 to load outages, which imply a positive power imbalance for
+compensated by using wider observation windows. For instance,                   the system. The fifth and sixth events refer to power increases,
+as shown in Fig. 5, an 8-minute-long observation window allows                  therefore the power imbalance is negative. As reported in the last
+for reliable estimations with small deviations around the mean                  two rows, the methodology provides accurate estimations also
+value for all four areas of the IEEE 39-bus system.                             following line outages. In fact, these kinds of events provoke
+   Finally, to show that the proposed estimator is capable of                   oscillations throughout the network that can be used by the
+detecting time-varying inertia with ambient measurements of                     proposed algorithm to carry out the area inertia estimation. It
+GOTTI et al.: INERTIA ESTIMATION OF A POWER SYSTEM AREA BASED ON ITERATIVE EE SYSTEM IDENTIFICATION                                     6477
+
+
+
+                           TABLE II                                                                TABLE III
+ IEEE 39-BUS SYSTEM–M ESTIMATION ERRORS AFTER POWER IMBALANCE                IEEE-118 BUS SYSTEM–AREA COMPOSITION AND INERTIA VALUES
+               EVENTS WITH GENERATOR CLUSTERING
+
+
+
+
+                                                                         is located in the northeast zone of the network and includes
+                                                                         CIGs connected at buses 49, 54, 59, 61, 65, and 66; finally, area
+should be noted that also in this subsection the stochastic process      4 includes generation units located in the southern part of the
+of loads is considered.                                                  grid, namely SGs at buses 87, 103, and 111 and CIGs at buses
+   By observing Table II it is possible to notice that, generally, the   89, and 100. The composition of the areas, along with the inertia
+estimates are very accurate. However, there are some estimations         values of the single devices and of the areas, is summarized
+that present slightly higher errors. For instance, the estimation of     in Table III. As described in the previous subsection, these
+area 2 following load 8 outage presents a relative error of −7.2%.       areas are identified empirically by grouping generators that
+This error is caused by the fact that the event occurs in area 2,        are electrically near. Other compositions for areas 2 and 3 are
+and the frequency measurements used to carry out the internal            possible since these zones are not clearly separated; simulations
+frequency estimations using the method proposed in [27] are              have shown that estimation results remain accurate with other
+affected by spikes and oscillations, particularly during the first       area compositions.
+instants after the perturbation. This, in turn, provokes slightly           An equivalent transfer function of the second order is used
+worse area inertia estimates. Similarly, it can be observed that         for area 1, which is composed only of SGs. Area 3 is composed
+the load 21 power increase provokes worse inertia estimates of           only of CIGs, thus its equivalent transfer function is of the first
+area 3, and that the estimations of area 4 after the outage of line      order. Area 2 is composed of two SGs connected to buses 46 and
+25–26 are not as accurate as those related to other areas.               69, and one CIG connected to bus 80. In this area, the dominant
+   Finally, it is worth noticing that simulation results are obtained    generation unit is SG 69 due to its bigger apparent power (and
+using the generator clustering algorithm. The threshold used by          inertia constant). Therefore, the used transfer function for the
+the clustering method is 3 · 10−5 (p.u.) and has been determined         area has 2 poles and one zero. Area 4 presents 3 SGs connected
+empirically by carrying out a few clustering proofs. The RMS             at buses 87, 103, and 111, and 2 CIGs connected at buses 89, and
+metric (21) is computed over the first 3 seconds after the power         100. However, the effect of these two CIGs is dominant, due to
+imbalance. In this network, which is characterized by having             their higher apparent power, and the equivalent transfer function
+generators of the same area that are quite coherent in terms             of the area is of the first order. Regarding the selection of the
+of electromechanical oscillations, the usage of the generator            transfer function order of mixed areas 2 and 3, similar considera-
+clustering algorithm is not essential. However, as shown in the          tions can be made with respect to the IEEE 39-bus network. The
+next subsection, the benefit of using this clustering algorithm is       estimations obtained using different transfer function orders are
+more evident for grids lacking very coherent areas, such as the          strongly biased and can be therefore discarded by the TSO.
+IEEE 118-bus system.                                                        1) Robustness to the Presence of Outliers: Since PMU mea-
+                                                                         surements may be affected by outliers, the robustness of the
+                                                                         proposed method for this type of event is assessed. A 6-hour
+B. Test Results on the IEEE 118-Bus Test System
+                                                                         simulation using 5- and 3-minute-long observation windows is
+   In this subsection, the accuracy of the proposed method in the        carried out. As in the previous case, the observation windows do
+IEEE 118-bus test system is reported. The interested reader can          not overlap in time, thus, 72 and 120 independent observation
+find the topological data and the power flow test case of the IEEE       windows are considered, respectively. In each window, 100
+118-bus network in [36]. Since the dynamic data of the network           outliers are inserted (corresponding to a simulation time of
+are not available in the literature, we take a guess on the type         1 s). Particularly, the electric frequency measurement of the
+of power plant (e.g., hydroelectric, coal, gas, etc) connected to        bus connected to CIG 100 is supposed to remain frozen for 1 s
+each bus based on the rated active power. Consequently, coherent         due to a PMU malfunction. The inertia of area 4 is estimated
+governors, AVRs, and PSSs are selected in accordance with the            considering the above outliers.
+power plant category.                                                       As we can observe in Table IV, the presence of bad data in
+   The network has been modified by substituting SGs with CIGs           the measurement set has a relatively limited effect since the
+at buses 49, 54, 59, 61, 65, 66, 80, 89, and 100. The system is          increment of the mean error with respect to the case where no
+divided into 4 areas: the first area comprises the SGs located           outliers are considered is negligible. This is expected since the
+in the western part of the network, namely the SGs connected             proposed method uses observation windows of several minutes
+to buses 10, 12, 25, 26, and 31; the second area includes SGs            and thus, if the PMU fault occurs for a limited time, it does
+connected at buses 46, and 69, and the CIG at bus 80; area 3             not carry significant weight over the final estimation accuracy.
+6478                                                                IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024
+
+
+
+                           TABLE IV                                                             TABLE V
+   IEEE 118-BUS SYSTEM–M ESTIMATION AVERAGE ERRORS OF AREA 4         IEEE 118-BUS SYSTEM–M ESTIMATION ERRORS AFTER POWER IMBALANCE
+               CONSIDERING MEASUREMENT OUTLIERS                                     EVENTS WITH GENERATOR CLUSTERING
+
+
+
+
+Fig. 7. IEEE 118-bus system–Time-varying M detected by ambient
+measurements.
+
+
+
+Furthermore, since the area inertia estimation is carried out by
+grouping several generation unit measurements, the presence
+                                                                    Fig. 8. IEEE 118-bus system–Internal frequency variations of area 2 after load
+of bad data in one generation unit signal has a limited effect.     80 outage.
+As expected, the 5-minute long window is less affected than
+the 3-minute long window by the presence of the outliers since
+it is wider, and therefore the weight of the bad data over the      that the estimates are quite accurate, even for events that cause
+time span covered by the window is smaller. However, more           different power imbalances (ranging from a few MW to several
+complex situations such as longer measurement faults or the         hundreds of MW) and occur at different locations. These results
+presence of multiple interacting and conforming bad data that       confirm that the proposed methodology can estimate the inertia
+affect simultaneously several generation units (e.g., caused by a   of areas also using ringdown signals.
+cyber-attack), should be carefully assessed. To deal with these        In this network, generators grouped in the same area tend to
+issues, a robust version of the proposed iterative EE algorithm     oscillate differently when power imbalance events occur. Since
+may developed in the future.                                        the accuracy of the proposed method depends on the coherency
+   2) Time-Varying Inertia Under Normal Operating Condi-            of the generators in terms of electromechanical oscillations, it
+tions: The capability of the proposed method to detect varying      is important to separate non-coherent generators. Thus, in this
+inertia of areas by using ambient measurements is tested also       study case, we focus on the effect of the proposed generator
+in this network. A simulation of 20 minutes is carried out. The     clustering algorithm on the area inertia estimations. It is worth
+generation units of area 3 double their inertia contribution at a   mentioning that the threshold used in this network to group
+simulation time of 6 minutes by acting on their control systems,    generators is 4.5 · 10−5 (p.u.), which has been determined em-
+thus increasing the inertia of the area to 434 MWs/MVA. This        pirically. Also in this case, the RMS distance metric is computed
+condition is maintained for 7 minutes, i.e., until the simulation   during the first 3 seconds after the event.
+time reaches 13 minutes. After that, all generation units reduce       The following is an example of the benefits that the clustering
+their inertia parameter by 25%, which corresponds to 325.5          algorithm brought to the area inertia estimations. Fig. 8 repre-
+MWs/MVA. As depicted in Fig. 7, the proposed method is              sents the estimation of the internal frequency variations (using
+capable of tracking the change of the inertia. As in the previous   the model-independent estimator [27]) of the three generators of
+study case, wider observation windows provide more accurate         area 2 caused by the outage of load 80. It is possible to observe
+estimates but slower updating times. This is due to the fact that   that they experience quite different oscillations. Therefore, it is
+they require more time for measurements related to previous         not possible to group together their measurements for a joint
+inertia values to be left out by the moving window. The CPU time    estimation, since their electromechanical behavior can not be
+required by the proposed method to carry out one estimation with    represented through a single transfer function. The clustering
+a 5-minute-long observation window is approximately 10 ms,          algorithm detects that the three generators have mutual distances
+which is well below the time offset of 1 s. Therefore, the          higher than the threshold and separates them. At this point,
+algorithm can be applied online.                                    the area inertia estimator carries out the estimation individually
+   3) Power Imbalance Events and Effect of the Generator Clus-      and it provides values of 13.5 MWs/MVA, 73.2 MWs/MVA,
+tering Algorithm: Table V reports the estimation errors of the      and 31.5 MWs/MVA, for the SG 46, SG 69, and CIG 80,
+proposed method using ringdown signals. It can be appreciated       respectively. These inertia values are then summed to get an
+GOTTI et al.: INERTIA ESTIMATION OF A POWER SYSTEM AREA BASED ON ITERATIVE EE SYSTEM IDENTIFICATION                                       6479
+
+
+
+                                                                                                   TABLE VI
+                                                                                  COMPARISON WITH OTHER AREA INERTIA ESTIMATORS
+
+
+
+
+Fig. 9. IEEE 39–Time-varying M detected by ambient measurements (com-
+parison with the RLSEE estimator).
+
+
+
+
+area inertia value of 118.2 MWs/MVA, which equals the real
+inertia value. Without generator clustering, the estimation would
+provide a strongly biased estimation of 147.0 MWs/MVA for
+area 2, with a relative error of 24.3%. It is worth pointing out
+that the individual estimates of the three generators are quite
+accurate (see the inertia values of the single devices in Table III).
+                                                                        Fig. 10. IEEE 118-bus system–M normalized estimation with the proposed
+Thus, the proposed estimator is very accurate also if applied to        method (left) and summing individual estimations (right).
+individual generation units.
+                                                                        only area estimator capable of using both ambient and ringdown
+C. Comparison With Other Estimators                                     signal measurements.
+   This section compares the proposed method with other iner-
+tia estimation algorithms. A recently proposed recursive least-         D. Further Remarks
+square equation error (RLSEE) [24] estimator is used to track              The proposed method can be used to compute the M value
+time-varying inertia values of Section IV-A2, and the results           of single-generation units. Thus, one may come up with the
+of the two estimators are reported in Fig. 9. As expected, the          idea of estimating the M of an area by summing the inertia
+RLSEE shows faster tracking capabilities since it does not use          of its generation units. Although this is a viable option, the
+observation windows and the parameter update occurs recur-              estimations are more accurate if the input and output signals
+sively, i.e., every time a new measurement becomes available.           are merged as described in Section III. Indeed, by computing
+However, this comes with the disadvantage of providing less ac-         equivalent input and output signals of the areas, the effect of the
+curate estimations since the weight of the measurement noise is         measurement noise is reduced and area estimations are more
+higher for a recursive-based estimator than for an iterative-based      precise and reliable. To support this claim with a numerical
+one. Moreover, as detailed in [24], the RLSEE is applicable             simulation, the IEEE 118-bus system was analyzed for 6 hours
+under normal operating conditions only by implementing a                under normal operating conditions by using 72 independent
+covariance matrix resetting, which is a non-trivial and scenario-       5-minute-long observation windows. The M estimation of the
+dependent procedure.                                                    areas was performed using both the proposed approach and
+   Another recently-developed method uses convolutional neu-            summing up the estimation of the individual generation units.
+ral networks (CNN) to estimate the power system momen-                  As shown in Fig. 10, not only is the proposed method more
+tum [37]. A CNN can accurately follow steps of momentum                 precise as the mean value of the violin plots is closer to 1, but it
+with a mean absolute percentage error of around 1%, which is            also presents smaller deviations around the mean value. Thus,
+comparable to what can be obtained with the method presented            we advocate implementing the proposed approach by merging
+here. However, as with most machine-learning-based methods,             the input and output signals based on the information received
+this comes at the cost of a significantly large training dataset        by the generator clustering method.
+used for training the method and ensure adequate estimation                The inertia estimations based on the electrical frequency
+capabilities (i.e., a low prediction error), which in general may       measurements are generally very accurate. However, all the
+not be easily available.                                                simulations shown in subsections IV-A and IV-B were carried
+   Table VI presents a comparison with other works in terms of          out a second time using noisy tachometer measurements, sup-
+estimation accuracy, applicability, and CPU times. The proposed         posing that these are available to the TSO (which may not be a
+estimator is one of the few methods capable of handling areas           realistic scenario). The usage of these measurements provides
+with a mixed composition of both SGs and CIGs. Besides, it              even more accurate results since the estimation process of the
+is one of the few estimators applicable in real-time since the          internal frequencies [27] intrinsically implies some imprecision.
+updating CPU times are sensibly smaller than the time offset            Therefore, for even better estimates, we advocate using tachome-
+of the sliding window. Furthermore, as far as we know, it is the        ter measurements whenever they are available.
+6480                                                                               IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 39, NO. 5, SEPTEMBER 2024
+
+
+
+   Finally, it is worth mentioning that, as the accuracy of system                  [9] B. Tan, J. Zhao, V. Terzija, and Y. Zhang, “Decentralized data-driven
+identification methods does not depend on the order of the                              estimation of generator rotor speed and inertia constant based on adaptive
+                                                                                        unscented Kalman filter,” Int. J. Elect. Power Energy Syst., vol. 137,
+transfer function of the device to be monitored, we do not predict                      May 2022, Art. no. 107853.
+any criticality in applying the proposed estimator to CIGs with                    [10] B. Tan and J. Zhao, “Data-driven time-varying inertia estimation of
+other control schemes.                                                                  inverter-based resources,” IEEE Trans. Power Syst., vol. 38, no. 2,
+                                                                                        pp. 1795–1798, Mar. 2023.
+                                                                                   [11] F. Bizzarri, D. d. S. Giudice, S. Grillo, D. Linaro, A. Brambilla, and
+                                                                                        F. Milano, “Inertia estimation through covariance matrix,” IEEE Trans.
+                                                                                        Power Syst., vol. 39, no. 1, pp. 947–956, Jan. 2024.
+                             V. CONCLUSION                                         [12] J. Guo, X. Wang, and B. T. Ooi, “Estimation of inertia for synchronous
+                                                                                        and non-synchronous generators based on ambient measurements,” IEEE
+   This article proposes an iterative EE SI approach to carry out                       Trans. Power Syst., vol. 37, no. 5, pp. 3747–3757, Sep. 2022.
+the inertia estimation of areas, which provides accurate estimates                 [13] K. Tuttelberg, J. Kilter, D. Wilson, and K. Uhlen, “Estimation of power
+using ambient measurements of different stochastic characteris-                         system inertia from ambient wide area measurements,” IEEE Trans. Power
+                                                                                        Syst., vol. 33, no. 6, pp. 7249–7257, Nov. 2018.
+tics. Interestingly, the algorithm also shows good robustness to                   [14] J. Schiffer, P. Aristidou, and R. Ortega, “Online estimation of power system
+the presence of measurement outliers and the capability to track                        inertia using dynamic regressor extension and mixing,” IEEE Trans. Power
+time-varying inertia by using a moving observation window.                              Syst., vol. 34, no. 6, pp. 4993–5001, Nov. 2019.
+                                                                                   [15] M. Sun, Y. Feng, P. Wall, S. Azizi, J. Yu, and V. Terzija, “On-line power
+Furthermore, the proposed method is also capable of extracting                          system inertia calculation using wide area measurements,” Int. J. Elect.
+information from ringdown signal measurements (power imbal-                             Power Energy Syst., vol. 109, pp. 325–331, Jul. 2019.
+ance events). In this regard, a number of simulations on two                       [16] P. K. Dhara and Z. H. Rather, “Non-synchronous inertia estimation in a
+                                                                                        renewable energy integrated power system with reduced number of mon-
+test networks shows that the precision of the estimates is not                          itoring nodes,” IEEE Trans. Sustain. Energy, vol. 14, no. 2, pp. 864–875,
+particularly affected by the location and the magnitude of the                          Apr. 2023.
+power imbalance events. Indeed, unlike other works, neither of                     [17] B. Wang, D. Yang, G. Cai, Z. Chen, and J. Ma, “An improved electrome-
+                                                                                        chanical oscillation-based inertia estimation method,” IEEE Trans. Power
+these two features needs to be known to carry out the estimation.                       Syst., vol. 37, no. 3, pp. 2479–2482, May 2022.
+   Future work may be devoted to the formulation of an equiva-                     [18] W. Zhong, G. Tzounas, M. Liu, and F. Milano, “On-line inertia estimation
+lent area transfer function that does not simply cluster together                       of virtual power plants,” Electric Power Syst. Res., vol. 212, Nov. 2022,
+                                                                                        Art. no. 108336.
+generation units and includes several other factors such as loads                  [19] L. Ljung, System Identification: Theory for the User, 2nd ed. London,
+and the topology of the area. So doing, the effective inertia                           U.K.: Pearson Education, 1998.
+seen from a particular point of the network should be provided.                    [20] P. S. Diniz, Adaptive Filtering: Algorithms and Practical Implementation.
+                                                                                        New York, NY, USA: Springer, 2013.
+Another possible research line may be the development of a                         [21] P. Kundur, Power System Stability and Control. New York, NY, USA:
+robust iterative EE SI method to handle multiple interacting and                        McGraw-Hill, 1994.
+conforming outliers and missing data. Furthermore, in case the                     [22] K. Y. Yap, C. R. Sarimuthu, and J. M.-Y. Lim, “Virtual inertia-based
+                                                                                        inverters for mitigating frequency instability in grid-connected renewable
+dynamics of an area with mixed composition are not accurately                           energy system: A review,” Appl. Sci., vol. 9, no. 24, 2019, Art. no. 5300.
+captured by an equivalent transfer function of integer order, the                       [Online]. Available: https://www.mdpi.com/2076-3417/9/24/5300
+usage of fractional-order transfer functions may be investigated.                  [23] M. S. K. Deergha Rao, Digital Signal Processing: Theory and Practice.
+                                                                                        Singapore: Springer, 2018.
+                                                                                   [24] D. Gotti, P. Ledesma, and H. Amaris, “A recursive system identifica-
+                                  REFERENCES                                            tion inertia estimator for traditional and converter-interfaced generators,”
+                                                                                        Int. J. Elect. Power Energy Syst., vol. 154, 2023, Art. no. 109445.
+ [1] F. Milano, F. Dorfler, G. Hug, D. J. Hill, and G. Verbič, “Foundations and        [Online]. Available: https://www.sciencedirect.com/science/article/pii/
+     challenges of low-inertia systems (Invited Paper),” in Proc. Power Syst.           S0142061523005021
+     Computation Conf., 2018, pp. 1–25.                                            [25] A. S. Cheam and M. Fredette, “On the importance of similarity charac-
+ [2] ENTSO-E, “Technical group on high penetration of power electronic                  teristics of curve clustering and its applications,” Pattern Recognit. Lett.,
+     interfaced power sources, high penetration of power electronic                     vol. 135, pp. 360–367, Jul. 2020.
+     interfaced power sources and the potential contribution of grid               [26] S. Shalev-Shwartz and S. Ben-David, Understanding Machine Learning:
+     forming converters,” Tech. Rep., 2020. [Online]. Available: https:                 From Theory to Algorithms. Cambridge, U.K.: Cambridge Univ. Press,
+     //eepublicdownloads.entsoe.eu/clean-documents/Publications/SOC/                    2014.
+     High_Penetration_of_Power_Electronic_Interfaced_Power_Sources_                [27] F. Milano, A. Ortega, and A. J. Conejo, “Model-agnostic linear estimation
+     and_the_Potential_Contribution_of_Grid_Forming_Converters.pdf                      of generator rotor speeds based on phasor measurement units,” IEEE Trans.
+ [3] E. Heylen, F. Teng, and G. Strbac, “Challenges and opportunities of inertia        Power Syst., vol. 33, no. 6, pp. 7258–7268, Nov. 2018.
+     estimation and forecasting in low-inertia power systems,” Renewable           [28] D. Gotti, “Dynamic data of generation units of the IEEE
+     Sustain. Energy Rev., vol. 147, Sep. 2021, Art. no. 111176.                        39- and 118-bus test systems and powerfactory files,” 2023,
+ [4] B. Tan, J. Zhao, M. Netto, V. Krishnan, V. Terzija, and Y. Zhang,                  doi: 10.13140/RG.2.2.26903.75680.
+     “Power system inertia estimation: Review of methods and the impacts           [29] B. Barac, M. Krpan, T. Capuder, and I. Kuzle, “Modeling and initialization
+     of converter-interfaced generations,” Int. J. Elect. Power Energy Syst.,           of a virtual synchronous machine for power system fundamental frequency
+     vol. 134, Jan. 2022, Art. no. 107362.                                              simulations,” IEEE Access, vol. 9, pp. 160116–160134, 2021.
+ [5] K. Prabhakar, S. K. Jain, and P. K. Padhy, “Inertia estimation in mod-        [30] F. Milano and R. Zaŕate-Miñano, “A systematic method to model power
+     ern power system: A comprehensive review,” Electric Power Syst. Res.,              systems as stochastic differential algebraic equations,” IEEE Trans. Power
+     vol. 211, Oct. 2022, Art. no. 108222.                                              Syst., vol. 28, no. 4, pp. 4537–4544, Nov. 2013.
+ [6] A. Ortega and F. Milano, “A method for evaluating frequency regulation        [31] M. Perninge, M. Amelin, and V. Knazkins, “Load modeling using the
+     in an electrical grid - Part II: Applications to non-synchronous devices,”         Ornstein-Uhlenbeck process,” in Proc. IEEE 2nd Int. Power Energy Conf.,
+     IEEE Trans. Power Syst., vol. 36, no. 1, pp. 194–203, Jan. 2021.                   2008, pp. 819–821.
+ [7] M. Liu, J. Chen, and F. Milano, “On-line inertia estimation for synchronous   [32] M. Adeen and F. Milano, “Modeling of correlated stochastic processes
+     and non-synchronous devices,” IEEE Trans. Power Syst., vol. 36, no. 3,             for the transient stability analysis of power systems,” IEEE Trans. Power
+     pp. 2693–2701, May 2021.                                                           Syst., vol. 36, no. 5, pp. 4445–4456, Sep. 2021.
+ [8] G. Frigo, P. A. Pegoraro, and S. Toscani, “Tracking power systems events:     [33] M. Adeen and F. Milano, “On the impact of auto-correlation of stochastic
+     PMU, reporting rate, interpolation,” in Proc. Int. Conf. Smart Grid Syn-           processes on the transient behavior of power systems,” IEEE Trans. Power
+     chronized Meas. Analytics, 2022, pp. 1–6.                                          Syst., vol. 36, no. 5, pp. 4832–4835, Sep. 2021.
+GOTTI et al.: INERTIA ESTIMATION OF A POWER SYSTEM AREA BASED ON ITERATIVE EE SYSTEM IDENTIFICATION                                                                 6481
+
+
+
+[34] R. H. Hirpara and S. N. Sharma, “An Ornstein-Uhlenbeck process-                                              Samuele Grillo (Senior Member, IEEE) received
+     driven power system dynamics,” IFAC-PapersOnLine, vol. 48, no. 30,                                           the Laurea degree in electronic engineering, and the
+     pp. 409–414, 2015. [Online]. Available: https://www.sciencedirect.com/                                       Ph.D. degree in power systems from the Univer-
+     science/article/pii/S2405896315030554                                                                        sity of Genova, Genova, Italy, in 2004 and 2008,
+[35] M. Brown, M. Biswal, S. Brahma, S. J. Ranade, and H. Cao, “Character-                                        respectively. He is currently an Associate Professor
+     izing and quantifying noise in PMU data,” in Proc. IEEE Power Energy                                         with the Dipartimento di Elettronica, Informazione e
+     Soc. Gen. Meeting, 2016, pp. 1–5.                                                                            Bioingegneria, Politecnico di Milano, Milan, Italy.
+[36] R. Christie, “118 bus power flow test case,” 2023. [Online]. Available:                                      Since 2018, he has been a Contributor to CIGRÉ
+     https://labs.ece.uw.edu/pstca/pf118/pg_tca118bus.htm                                                         Working Group B5.65 “Enhancing Protection System
+[37] D. Linaro et al., “Continuous estimation of power system inertia using                                       Performance by Optimising the Response of Inverter-
+     convolutional neural networks,” Nature Commun., vol. 14, no. 1, 2023,                                        Based Sources.” His research interests include smart
+     Art. no. 4440.                                                                  grids, integration of distributed renewable sources, and energy storage devices in
+                                                                                     power networks, optimization, and control techniques applied to power systems.
+                            Davide Gotti (Member, IEEE) received the M.Sc.
+                            degree in electrical engineering from Politecnico di
+                            Milano, Milano, Italy, in 2014, the M.Sc. degree in
+                            renewable energy in electrical systems, and the Ph.D.
+                            degree in electrical engineering from Universidad
+                            Carlos III de Madrid, Madrid, Spain, in 2018 and
+                            2023, respectively. He has several years of experience
+                            in the renewable energy industry carrying out, among                                Daniele Linaro (Member, IEEE) received the M.Sc.
+                            other activities, the design, model validation, and                                 degree in electronic engineering and the Ph.D. de-
+                            interconnection studies of photovoltaic power plants.                               gree in electrical engineering from the University of
+                            His research interests include power system dynamic                                 Genoa, Genoa, Italy, in 2007 and 2011, respectively.
+state estimation, electric network modeling, control, and stability analysis.                                   Since 2018, he has been an Assistant Professor with
+                                                                                                                the Department of Electronics, Information Technol-
+                                                                                                                ogy and Bioengineering, Polytechnic of Milan, Mi-
+                       Federico Bizzarri (Senior Member, IEEE) was born
+                                                                                                                lan, Italy. His research interests include circuit theory
+                       in Genoa, Italy, in 1974. He received the Laurea                                         and nonlinear dynamical systems, with applications
+                       (M.Sc.) five-year degree (summa cum laude) in elec-
+                                                                                                                to power systems, electronic oscillators, and com-
+                       tronic engineering and the Ph.D. degree in electrical
+                                                                                                                putational neuroscience, in particular biophysically-
+                       engineering from the University of Genoa, Genoa,
+                                                                                     realistic single-cell models of neuronal cells.
+                       Italy, in 1998 and 2001, respectively. Since October
+                       2018, he has been an Associate Professor with the
+                       Electronic and Information Department, Politecnico
+                       di Milano, Milan, Italy. He is a Research Fellow of the
+                       Advanced Research Center on Electronic Systems for
+                       Information and Communication Technologies “E.
+De Castro” (ARCES), University of Bologna, Bologna, Italy.
+                                                                                     Pablo Ledesma Larrea received the Ph.D. degree with the University Carlos
+                           Angelo Brambilla (Senior Member, IEEE) received           III of Madrid, Spain. He is currently an Associate Professor with the University
+                           the Dr.Ing. degree in electronics engineering from        Carlos III of Madrid. He was with the Spanish TSO on several projects on large-
+                           the University of Pavia, Pavia, Italy, in 1986. He is     scale integration of renewable energy. He has been an Academic Visitor with
+                           currently a Full Professor with the Dipartimento di       Chalmers University, Gothenburg, Sweden and Strathclyde University, Glasgow,
+                           Elettronica, Informazione e Bioingegneria, Politec-       U.K. His research interests include transient stability and dynamic modeling of
+                           nico di Milano, Milano, Italy, where he has been          power systems.
+                           working in the areas of circuit analysis, simulation
+                           and modeling.
+
+
+
+
+                           Davide del Giudice (Senior Member, IEEE) was
+                           born in Milan, Italy, in 1993. He received the M.S.       Hortensia Amaris (Senior Member, IEEE) received the Electrical Engineer and
+                           and Ph.D. degrees in electrical engineering from the      the Ph.D. degrees from the Technical University of Madrid (UPM), Madrid,
+                           Polytechnic of Milan, Milan, Italy, in 2017 and 2022,     Spain, in 1990 and 1995, respectively. She is currently a Full Professor of
+                           respectively. He is currently a Researcher with the       electrical engineering with the University Carlos III of Madrid, Madrid, Spain,
+                           Department of Electronics, Information and Bioengi-       where she has been working mainly on operation and control of power networks,
+                           neering, Polytechnic of Milan. His main research          power quality, power-electronic converters, renewable energy sources, and smart
+                           interests include simulation techniques for electric      grids.
+                           power systems with a high penetration of converter-
+                           interfaced elements, such as high voltage direct cur-
+                           rent systems, electric vehicles, and generation fuelled
+by renewables.
+

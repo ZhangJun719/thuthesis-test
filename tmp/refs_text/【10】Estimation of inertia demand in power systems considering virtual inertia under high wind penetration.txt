@@ -1,0 +1,1100 @@
+                                                              Electrical Power and Energy Systems 167 (2025) 110597
+
+
+                                                                      Contents lists available at ScienceDirect
+
+
+                           International Journal of Electrical Power and Energy Systems
+                                                             journal homepage: www.elsevier.com/locate/ijepes
+
+
+
+
+Estimation of inertia demand in power systems considering wind power
+virtual inertia
+Hongchun SHU , Haifei DONG , Jing CHEN , Guangxue WANG * , Xi WANG , Botao SHI
+The State Key Laboratory Collaborative Innovation Center for Smart Grid Fault Detection, Protection and Control Jointly, Kunming University of Science and Technology,
+Kunming 650500, China
+
+
+
+
+A R T I C L E I N F O                                        A B S T R A C T
+
+Keywords:                                                    The high proportion of renewable energy integrated into the grid through numerous power electronic devices has
+High proportion of renewable energy                          reduced the overall system inertia level and operational stability and caused poor disturbance resistance.
+Inertia requirement estimation                               Considering the frequency stability of power systems, this study proposes an inertia demand assessment method
+Inertia level
+                                                             for renewable energy power systems. The proposed method evaluates the inertia requirements of a power system
+Virtual inertia
+                                                             at a certain level of renewable energy penetration to ensure that the system’s operational frequency stays with
+                                                             the safety boundaries after a system disturbance instead of increasing the inertia level to 100% synchronous
+                                                             machines. This can meet the inertia requirements of a power system while ensuring frequency safety, thus
+                                                             reducing the system’s inertia reserves. In addition, the inertia demand assessment considers the virtual inertia of
+                                                             renewable energy. The proposed method is verified using an IEEE 39 bus time-domain simulation model con­
+                                                             structed in the RTLAB simulation environment. The inertia requirements are estimated under different wind
+                                                             power penetration levels of 20%, 40%, and 60%. The proposed method is also compared with the traditional
+                                                             method that uses only the fmin constraint to demonstrate the effectiveness and accuracy of the proposed method
+                                                             in estimating inertia requirements of wind-integrated power systems with virtual inertia. The proposed method is
+                                                             further validated using actual grid data from Yunnan under two operational scenarios corresponding to the wet
+                                                             and dry seasons. The results show that by using both the RoCoFmax and fmin constraints, the proposed method can
+                                                             achieve a more accurate assessment of the inertia level in large-scale wind-integrated power systems with virtual
+                                                             inertia compared to the methods that use only one constraint.
+
+
+
+
+1. Introduction                                                                                     leading to an enormous drop in the frequency support capability of the
+                                                                                                    power system after disturbance [5,6]. Therefore, improving the inertia
+    WITH the rapid increase in the renewable energy penetration rate,                               of power systems to assist in system frequency recovery and stability has
+the frequency stability of a power system has become a critical problem                             become an urgent issue. Fitting methods have gradually been applied to
+and one of the main limiting factors for integrating renewable energy                               inertia assessment research in recent years, mainly to address the
+into a grid [1,2]. The grid connection of renewable energy generation                               increasingly prominent inertia problem [7]. Recently, inertia assessment
+units includes many power devices, and after the complete decoupling of                             has become a crucial aspect of system state monitoring [8,9]. In [10], a
+power devices from the AC power grid, generation units have low inertia                             method for constructing an inertia estimation framework based on
+and cannot provide inertia support for a system during a disturbance.                               environmental modal data was developed, and the robustness of the
+Therefore, the stability of a power system containing mainly renewable                              calculation results was ensured by considering the environmental data.
+energy generation units is weak. Thus, enhancing a power system’s                                   However, this method relied on historical and measurement data for
+stability represents a research hotspot in the power field [3,4].                                   feature extraction and classification, lacking the capability for future
+    The replacement of synchronous generators with high rotational                                  inertia change trend prediction. In [11], the authors employed a system
+inertia with renewable energy units characterized by low inertia has                                federated learning framework based on offline estimation and feedback
+directly reduced a power grid’s inertia reserve. This has further caused                            aggregation weights using convolutional neural networks to estimate
+an overall decrease in the inertia characteristics of a power system,                               power system inertia in multi-area systems. This approach ensured the
+
+
+ * Corresponding author.
+   E-mail address: km_wgx@163.com (G. WANG).
+
+https://doi.org/10.1016/j.ijepes.2025.110597
+Received 18 November 2024; Received in revised form 24 February 2025; Accepted 10 March 2025
+Available online 22 March 2025
+0142-0615/© 2025 The Author(s). Published by Elsevier Ltd. This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).
+H. SHU et al.                                                                                 International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+spatial characteristics of regional inertia but required careful selection of       RoCoFmax values within the preset limits under the current penetration
+the initial data for the global training model.                                     level following a disturbance. In addition, the proposed method con­
+    Reference [12] studied inertia estimation in microgrids with the high           siders the effect of the wind power virtual inertia on the inertia demand
+penetration of renewable energy sources. Namely, the traditional inertia            estimation result of a system. The proposed method is validated using an
+estimation method based on measuring the frequency response was                     IEEE 39-bus model constructed on the Real Time Laboratory (RTLAB)
+improved by introducing a variable-order polynomial fitting algorithm,              platform. The proposed method is also compared with the conventional
+yielding accurate system inertia estimations under different inertia                method that considers only the fmin constraint, and the results show that
+support resources. However, the research on effective inertia from the              the proposed method can achieve superior accuracy. Finally, the pro­
+perspective of the overall system has been limited. In [13], the authors            posed method is tested using the data collected from the actual Yunnan
+employed a data-driven method to analyze the intrinsic relationship                 power grid. The test results show that during the dry season, due to the
+between the eigenvalues of inertia and the eigenvectors using linear                reduced proportion of hydropower and increased proportion of renew­
+dynamic equations for a multi-regional system of interconnected power               able energy, the rotational inertia of a power system decreases signifi­
+systems. In addition, a dynamic mode decomposition algorithm was                    cantly, and the minimum inertia demand increases with the renewable
+proposed to extract the regional eigenvalues and data feature recon­                energy penetration. However, during the wet season, when the hydro­
+struction to estimate a multi-regional system’s inertia. Reference [14]             power dominates, the units operate at full capacity without primary
+established a component model for the frequency deviation response                  frequency regulation capacity. At this period, the system inertia can
+speed by analyzing the parameter matrix of the measured frequency                   withstand a power imbalance of 0.05p.u., maintaining the frequency
+deviation and inertial response resource. This method superimposed                  within limits, which indicates sufficient inertia in the system.
+nonlinear system components to improve the accuracy of inertia esti­                    The remainder of this paper is organized as follows. Section II ana­
+mation. However, this method considered neither the spatial charac­                 lyzes the inertia demand estimation index of a power system. Section III
+teristics of the inertia distribution nor the virtual inertia source related        proposes a method for estimating the inertia requirements of a power
+to renewable energy for modeling and analysis. Reference [15] consid­               system after a disturbance, ensuring that the operational frequency does
+ered the influence of frequency distribution characteristics on the inertia         not exceed the safety boundaries of fmin and RoCoFmax while considering
+evaluation result and defined the center frequency bisector deviation               the virtual inertia of renewable energy. Section IV discusses the ad­
+based on the kinetic energy theorem. The proposed method employed                   vantages of the proposed method using the IEEE39 node system. Section
+the “inertia map center” as a frequency acquisition point of inertia                V validates the proposed method using the actual data collected from the
+evaluation, minimizing the influence of communication technology on                 Yunnan power grid. Finally, Section VI concludes this study and presents
+the accuracy of inertia evaluation and erroneous measurement of                     future work.
+disturbance occurrence time. However, the evaluation results did not
+consider the regional distribution of inertia; also, the spatial character­         2. Power system inertia demand estimation index analysis
+istics of the system inertia were not considered adequately.
+    The relevant literature has conducted varying degrees of research on                The role of inertia in a power system is to buffer frequency and
+the inertia levels in power systems, but studies specifically focused on            voltage fluctuations triggered by active power imbalances, using the
+inertia demand assessment are still relatively scarce. Reference [16]               inertial effect of rotating mass to maintain the frequency stability of the
+analyzes the virtual inertia response characteristics of a wind-storage             system. Before the primary frequency regulation is applied, inertia
+hybrid system, establishes a frequency response model, and proposes a               response serves as a controlling mechanism for frequency variations in a
+coordinated control strategy. It verifies that the reasonable deployment            grid. The primary source of physical inertia in an electrical grid is the
+of wind-storage virtual inertia reserves can significantly enhance the              rotating inertia of synchronous generators [19,20]. Namely, the main
+frequency stability of grids in high penetration areas. However, the                generator of a power system rotates the rotor to transmit electromag­
+study only considers the Rate of Change of Frequency (RoCoF) and does               netic power and mechanical power to the power grid. Under steady
+not account for the minimum frequency (fmin). Reference [17] proposes               operating circumstances, a synchronous unit’s mechanical power (PT)
+an evaluation of the power system inertia constant considering multi-               output and a system’s electromagnetic power (PE) demand are in bal­
+criteria constraints. While it takes both RoCoF and fmin into account, it           ance. The overall inertia size of synchronous generators in a power
+does not provide the inertia demand for the power system but instead                system can be determined using the inertia constant. When a power
+gives the required inertia time constant. Although there is a close rela­           system is not disturbed, the amount of rotational inertia for a single
+tionship between system inertia and inertia time constant, they cannot              synchronous generator can be calculated by:
+be directly equated. Inertia reflects the overall characteristics of the
+                                                                                    Jideal = 2Hsyn SN /ω2N                                                              (1)
+system, while the inertia time constant is a characteristic parameter of
+an individual device. The inertia demand estimation formula provided
+                                                                                    where Jactual is the inertia response provided by the generator to coun­
+in this paper directly calculates the minimum inertia demand of the
+                                                                                    teract the frequency decrease when the power system experiences an
+power system. In [18], a robust proportional-integral controller was
+                                                                                    imbalance; α is the rotor acceleration of the generator during this period;
+designed to compensate for the CTD impact, and for the first time, an
+                                                                                    ΔM = MT − ME is the difference between the mechanical torque (MT)
+intelligent fuzzy logic-assisted ratio control-based virtual inertia (VI)
+                                                                                    and electromagnetic torque (ME) caused by system fluctuations, and it is
+scheme was employed to handle the DoS attacks. Reference [18]
+                                                                                    obtained by:
+introduced innovative methods for virtual inertia control design.
+    Inertia response represents the initial phase of the frequency                                             dω
+                                                                                    ΔM = Jactual α = Jactual                                                            (2)
+response of a power system, and its magnitude directly indicates the                                           dt
+system’s capability to support frequency stability. Most recent studies on
+inertia evaluation have aimed to increase the inertia level of a power              where Jactual is the inertia response provided by the generator to resist a
+system to the level of 100 % synchronous machines. However, if the fmin             frequency drop when a power system experiences unbalanced power; α
+and the maximum rate of change of frequency (RoCoFmax) remain within                is the acceleration of the generator rotor; Δ M is the difference between
+the acceptable limits after a system disturbance, the system can operate            the MT and ME values caused by system fluctuations.
+normally after the disturbance has occurred. To this end, this study                    In the inertia response phase, kinetic energy WD of a generator rotor
+proposes an inertia quantification index for large-scale wind-integrated            is expressed by WD = Jactual ω2N /2. Thus, considering that MB = SB /ωN ,
+power systems based on frequency stability. The proposed method em­                 the unbalanced torque can be obtained by:
+ploys the RoCoFmax and fmin constraints, aiming to maintain the fmin and
+
+                                                                                2
+H. SHU et al.                                                                                   International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+         2WD dω                                                                         Based on the generalized definition of a wind power system’s inertia,
+ΔM =                                                                      (3)
+          ω2N dt                                                                     the wind power system can obtain the power system’s inertia. However,
+                                                                                     due to the complete decoupling of wind turbines from the grid, they
+         2WD /ω2N dω 2WD dω                                                          cannot provide inertia to the system during frequency fluctuations.
+ΔM∗ =               =                                                     (4)
+          SB /ωN dt   SB ωN dt                                                          The inertia of a synchronous generator rotor is calculated by:
+
+where ΔM∗ is the system unbalanced torque standard value, SB is the
+                                                                                              ω(PT∗ − PE∗ ) PT∗ − PE∗
+                                                                                     Hsyn =                =                                                            (12)
+base value of generator capacity, and Hsyn = WD/SB.                                             2dω/dt       2dω∗ /dt
+    The unbalanced torque value of a generator is typically provided on                 By generalizing the concept of (12), the inertia constant of a wind
+the nameplate of the general generator set. In this study, the general               power system HW can be derived as follows:
+turbine generator set’s inertia constant is 8a16 s, the hydro generator set
+is 4–8 s, and the synchronous regulator is 2–4 s. Substituting Hsyn into                    P*wind − P∗Load    ΔP*wind
+                                                                                     HW =                   =                                                           (13)
+(4) yields:                                                                                    2dω∗ /dt       2dω∗ /dt
+
+         2Hsyn dω                                                                    ω∗ = 2πf∗
+ΔM∗ =                                                                     (5)
+          ωN dt
+                                                                                        The above formula can be rewritten as follows:
+   In general steady-state operation, the value of a generator rotor’s
+speed shift is small, that is, ω ≈ ωN . Let ω* = ω/ωN ; then, due to                 HW = ΔP*wind /(2πdf∗ /dt)                                                          (14)
+ΔM∗ ω∗ = ΔP∗ , ω∗ ≈ 1, which can be derived from the expression of the
+unbalanced torque minimum value as follows:                                          HW 2πdf∗ = ΔP*wind dt                                                              (15)
+
+         2Hsyn dω                                                                        Assume that a power system’s disturbance begins at a time t0 and
+ΔM∗ =             ≈ ΔP∗ = PT∗ − PE∗                                       (6)        lasts for an interval Δt; then, the generalized inertia provided by wind
+          ωN dt
+                                                                                     power in the system can be obtained by integrating (15) over the time
+where ΔP∗ is the unbalanced power standardized value, PT∗ is the prime               interval t→t + Δt. The resulting expression for the generalized inertia
+mover mechanical power standardized value, and PE∗ is the output                     (HW) provided by wind power is given by:
+electromagnetic power standardized value of a generator.
+                                                                                                    ΔP*wind Δt
+   Further, considering the damping power of a power system, the                     HW = (                            )                                                (16)
+unbalanced torque equation can be expressed by:                                             π f∗2 (t + Δt) − f∗2 (t)
+
+Jactual ωN dω                                                                            Finally, by combining (10) and (16), the total inertia of a power
+              = PT∗ − PE∗ − DΔω                                           (7)        system with the wind power integration (HT) can be expressed as:
+    SN     dt
+                                                                                           ∑n                 k
+                                                                                                              ∑              ∑n          k
+                                                                                                                                         ∑
+where D represents the system’s damping factor, Δω is the difference in              HT = (   Hsyn,i Ssyn,i +   HW,j Sw,j )/(   Ssyn,i +   Sw,j )                       (17)
+the generator rotor’s synchronous angular velocity before and after the                       i=1                j=1             i=1           j=1
+disturbance has occurred; DΔω is the system’s damping capacity.
+    By substituting ω = 2π f for the angular velocity in the formula, the            where H W,j and Sw,j are the generalized inertia constant and the rated
+system frequency before a disturbance (f0) starts and the system fre­                capacity of the jth wind turbine, respectively.
+quency at a certain point in time after the start of the disturbance (ft) can
+be measured and used to obtain the frequency change of Δf = ft − f0                  3. Inertia demand estimation for power systems with high wind
+during this period.                                                                  power proportion
+    The rotational inertia of a power system can be obtained by:
+                                                                                         One of the key research markers to estimate a power system’s
+Jactual = (PT∗ − PE∗ − DΔω)Δt/4π2 fN Δf                                   (8)        resistance to shocks is its total inertia level [21,22]. When the electro­
+    By substituting the Jactua value obtained from (8) into (9), the inertia         magnetic power generated by the power side of a system does not match
+of a synchronous generator can be defined by:                                        the system load power demand, the system experiences unbalanced
+                                                                                     power. In such a case, the synchronous generator will actively take the
+Hsyn = Jactual ω2N /2SN                                                   (9)        initiative to control the rotor speed to use the stored rotational kinetic
+   If the system inertia is entirely provided by a synchronous machine,              energy to compensate for the generator output power temporarily, thus
+the system inertia is given by:                                                      decreasing the system’s imbalanced power. To achieve frequency sta­
+                                                                                     bility, a power system uses various time-scale frequency regulation
+         n                       n
+         ∑                       ∑                                                   means, as illustrated in Fig. 1.
+Htot =         Hsyn,i Ssyn,i /         Ssyn,i                            (10)
+         i=1                     i=1
+                                                                                         The process of power system frequency regulation consists of four
+                                                                                     stages. The first stage is the inertia response. In this stage, the regulation
+where Htot is the overall inertia of a system, and Si is the rated capacity of       process has a fast response and can support small frequency changes in a
+the ith synchronous generator.                                                       power system to avoid falling into a frequency regulation dead zone for a
+   The virtual inertial control technique equates a wind turbine to a                short period. The second stage is primary frequency regulation, which is
+synchronous generator. Therefore, the above-defined synchronous                      achieved through the system generator governor action via the coordi­
+generator inertia constants can be used to determine the generalized                 nation with the reheater, the generator’s prime mover, and the speed
+comparable inertia constant (HW) of a wind turbine as follows:                       governor coordination. However, frequency regulation can be achieved
+                                                                                     only by adjusting the system’s operational frequency to the allowable
+HW = WD,wind /SN,wind                                                    (11)
+                                                                                     operating range of the system, as presented in Fig. 2(a). The third stage is
+                                                                                     the secondary frequency regulation, which is mostly achieved by the
+where WD,wind and SN,wind are the rotational kinetic energy and rated
+                                                                                     frequency regulation action executed by the system in a frequency
+capacity of a wind turbine, respectively, meanwhile, WD,wind =
+                                                                                     regulation unit. The frequency regulation units directly generate addi­
+1        2 2π n 2
+2 (meq ⋅R )( 60 ) , where meq is the equivalent mass of the rotor, R is the          tional power for the system or put the generator on standby power,
+rotor radius, and n is the wind turbine speed.                                       providing the lopsided power and adjusting the system frequency
+
+
+                                                                                 3
+H. SHU et al.                                                                                    International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+                                                                                     3.1. Frequency dip minimum Constraint-based estimation
+
+                                                                                         When the frequency of the entire power system reaches the fre­
+                                                                                     quency setting of an extremely low-frequency load-shedding device, the
+                                                                                     device operates to shed the load [24]. During system disturbances, it is
+                                                                                     important that the minimum value of the frequency drop does not fall
+                                                                                     below the adjustment value in relation to the lowest frequencies of a
+                                                                                     load-shedding device. After perturbation, the minimum inertia assess­
+                                                                                     ment of a new power system becomes an unavoidable stability problem
+                                                                                     for planning and designing power systems. Calculating the least inertia
+                                                                                     demanded by a power system for a specific wind power adoption rate is
+                                                                                     crucial for increasing the system’s anti-disturbance capabilities and
+                                                                                     frequency stability [25]. According to the requirements for the system
+                                                                                     frequency stability and minimum frequency drop, the assessment of
+                                                                                     system inertia demand is expressed as follows [26]:
+
+                                                                                     Hsyn = Jsyn ω2N /2Ssyn                                                              (19)
+   Fig. 1. The frequency response of a disturbed system at different stages.
+
+                                                                                     where Jsyn is defined by:
+                                                                                            (                       )
+                                                                                              PT,pu − PE,pu − DΔω Ssyn |Δt| ΔPpu Ssyn |(t1 − t0 ) |
+                                                                                     Jsyn =                                =         ⃒(       )⃒                         (20)
+                                                                                                       4π2 fN2 |Δf|          4π2 fN2 ⃒ f1 − f0 ⃒
+
+                                                                                         Based on the conditions for a system’s maximum unbalanced power
+                                                                                     ΔPmax,pu , to reach the frequency nadir f1 = fmin,syn at a time t1, the power
+                                                                                     system operation should not exceed the low-frequency load-shedding
+                                                                                     device adjustment value fset. Based on the above constraint obtained
+                                                                                     from the maximum system inertia demand, the traditional power system
+                                                                                     inertia assessment can be calculated as follows:
+                                                                                              ΔPmax,pu (t1 − t0 )
+                                                                                     Hsyn =    (              )                                                          (21)
+                                                                                              2 fN − fmin,syn
+
+                                                                                                             ΔPmax,pu Ssyn (t1 − t0 )
+                                                                                     Esyn = Hfmin Ssyn =        (               )                                        (22)
+Fig. 2. The active frequency characteristics of the primary and secondary fre­                                2 fN − fmin,syn
+quency regulations in power systems (a): primary frequency regulation (b):
+secondary frequency regulation.                                                          As the power-side wind turbines become larger, a power system’s
+                                                                                     overall inertia level decreases, which in turn reduces the power system’s
+without differentiation to the operating frequency before disturbance                frequency stability [27]. A wind turbine is connected to the grid through
+occurrence, as illustrated in Fig. 2(b).                                             an inverter, which decouples the active power of the wind turbine from
+    As an increasing number of renewable energy sources have been                    the system frequency. When a power system is disturbed, a wind turbine
+added to a grid, the grid’s stability and degree of inertia start decreasing.        cannot respond to the imbalance in power based on its rotational inertia,
+The power systems with renewable energy penetration rates have poor                  as its operating mechanism differs from that of synchronous machines.
+inertia characteristics, which represents the main problem with system               Therefore, the inertia constant of a wind turbine cannot be completely
+frequency stability during disturbances. In this case, the source side of            compared to the inertia constant of a synchronous machine; however,
+the grid cannot provide sufficient inertia support to the system, which              the effect is similar to traditional inertia. A virtual inertia coefficient
+results in larger frequency dips and a fast rate of altering frequency, and          Jwind of a wind turbine can be derived based on the power control
+the disturbed system’s starting RoCoF value is maximal, which is                     characteristics of the wind turbine. From the energy perspective, a
+denoted by RoCoFmax. A potential solution to this problem is to use a                system with wind power can be characterized by an inertia level be­
+virtual inertia technique, which equates a wind turbine to a synchronous             tween those defined by (23) and (27).
+generator, thus significantly enhancing the overall inertia of the system
+[23]. Currently, most wind turbines are equipped with virtual inertia                HW = Jwind ω2N /2SN,wind                                                            (23)
+control strategies, which emulate the inertia contribution of synchro­                           ∫ t1
+                                                                                                                  [              ]
+nous generators by injecting additional power into a power system. This              Jwind = 2          ΔPwind dt/ ω2N − ω2w (t)                                         (24)
+virtual inertia enables wind turbines to provide an equivalent inertia                            t0
+
+constant to the power system, thus reducing power imbalances. The
+                                                                                                                  dΔf
+effect of this process can be mathematically expressed as follows:                   ΔPwind = − kp Δf − kg                                                               (25)
+                                                                                                                   dt
+                dω *       df *
+ΔPref,pu = 2H        = 4Hπ                                                (18)                                               ∫t
+                                                                                                                            2 t01 ΔPwind dt
+                 dt        dt                                                                                           1
+                                                                                     Ewind = Hwind SN,wind =                                  ω2N SN,wind                (26)
+    When estimating the inertia requirement of renewable energy power                                             2SN,wind ω2N − ω2w (t)
+systems, the RoCoF constraint, the disturbed system’s level of frequency                         ∫t
+change, the minimum value of the frequency dip, and the requirement                            fN t01 ΔPwind dt
+                                                                                     Ewind =                                                                             (27)
+that it not fall below the adjustment value of the low-frequency load-                            fN2 − f 2 (t)
+shedding device must all be considered. The specific concept is depicted
+in Fig. 3.                                                                           In (25), kp is the droop coefficient, and kg is the virtual inertia coeffi­
+                                                                                     cient. The control diagram of a wind turbine is shown in Fig. 4.
+
+
+                                                                                 4
+H. SHU et al.                                                                                       International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+
+
+            Fig. 3. Illustration of the estimation process of inertia requirements for a grid-connected power system with a high percentage of wind power.
+
+
+    When calculating the wind power penetration, the anticipated power                    where d is the wind power permeability, which is calculated by:
+system inertia level for the full high wind power penetration is defined
+by:                                                                                       d = SN,wind /(SN,wind + SN,syn )                                                  (32)
+              ⎡                     ⎤
+                ΔPpu (t1 − t0 )                                                           where fmin,syn is the minimum frequency drop of a traditional power
+              ⎢ 2(f − f ) (1 − d) ⎥
+              ⎢     N       1       ⎥(                 )                                  system under unbalanced power ΔPmax,pu , and fmin,sw is the minimum
+Esyn - wind = ⎢
+              ⎢       ∫ t1          ⎥ SN,syn + SN,wind
+                                    ⎥                               (28)                  frequency drop of a high wind power penetration power system under
+              ⎣   fN t0 ΔPwind dt   ⎦
+                 +                d                                                       unbalanced power ΔPmax,pu .
+                        fN2 − f12
+
+    The maximum unbalanced power ΔPmax,pu of system disturbance                           3.2. Frequency rate of change Constraint-based estimation
+parameters occurs at a time t0. The wind turbine generates inertia sup­
+port through virtual inertia control, and the inertia generated by the                        The analogous rotor motion equation can be used to explain a power
+wind turbine during the system frequency change from time t0 to time t1                   system’s inertia response mechanism as follows:
+is expressed by:
+                                                                                          2Hsys dΔf(t)
+          ∫t                                                                                           = PT − PE                                                            (33)
+        fN t01 ΔPwinddt                                                                    fN     dt
+Ewind =                                                            (29)
+            fN2 − fmin
+                   2
+                                                                                          where Hsys is the equivalent inertia; fN and Δf(t) are the rated frequency
+    The total high wind power penetration power system’s inertia level is                 and frequency change value of the system, respectively.
+calculated by:                                                                                Before activating the generator governor and other power system
+              ⎡                             ⎤                                             controls in the early stages of a disturbance, a power system can employ
+                ΔPmax,pu (t1 − t0 )
+              ⎢ 2(f − f )           (1 − d) ⎥                                             a few limited frequency regulation techniques. At this time, the RoCoF
+              ⎢      N      min             ⎥(                 )                          value is the largest, which will be regarded as a system frequency
+Esyn - wind = ⎢        ∫ t1                 ⎥ SN,syn + SN,wind      (30)
+              ⎢
+              ⎣     fN t0 ΔPwind dt         ⎥
+                                            ⎦                                             constraint indicator. In addition, to avoid the synchronous machine
+                  +                    d                                                  producing slip pole phenomenon and damaging the internal structure of
+                        fN2 − fmin
+                                2
+
+                                                                                          the synchronous machine, according to common consensus, the RoCoF
+   The difference between equation (22) and equation (30) is the                          value should not be larger than 0.5 Hz/s. Further, to prevent distributed
+calculation method for the inertia demand of the power system based on                    power off-grid supply after a disturbance occurs, the RoCoF value should
+fmin with wind power virtual inertia, as shown in equation (31).                          not exceed the calibrated value of 0.125 Hz/s for the distributed power
+                                                                                          supply equipment-level islanding protection. As a baseline, suppose that
+                                            ΔPmax,pu (t1 − t0 )Ssyn
+             Efmin = Esyn − Esyn− wind =       (               ) −                        a disturbance does not cause a system stabilization mechanism to take
+                                             2 fN − fmin,syn                              any action. In such a situation, the equation of rotor motion based on the
+                             ⎡                              ∫t             ⎤   (31)       minimal inertia constant under RoCoFmax, as defined in (33), is used to
+                              ΔPmax,pu (t1 − t0 )        fN t01 ΔPwind dt
+(
+    SN,syn + SN,wind
+                       )
+                           × ⎣  (             ) (1 − d) + 2               d⎦              derive the system’s inertia level and power deficit, on which the system
+                               2 fN − fmin,sw              fN − fmin,sw
+                                                                 2
+                                                                                          frequency change rate is dependent, as follows:
+
+
+
+                                                                                      5
+H. SHU et al.                                                                                  International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+
+
+                                       Fig. 4. The block diagram of the virtual inertial control scheme of a wind turbine.
+
+
+Hmin = ΔPmax fN /2RoCoFmax                                               (34)           The inertia requirement of the system is shown given by:
+                                                                                     E = TJ Ssys                                                                       (37)
+where ΔPmax is the maximum power disturbance.
+  Using the energy form, (34) can be rewritten as follows:                              Combining (36) and (37) yields the expression for estimating the
+Esys = ESG + EVSG                                                        (35)        inertia demand of the system under the RoCoFmax constraint, which is
+                                                                                     defined by:
+where Esys is for the system’s overall inertia level, ESG is the inertia level                                   ΔPmax Ssyn
+provided by a synchronous generator, and EVSG is the equivalent inertia                            ERoCoFmax =              fN −
+                                                                                                                 RoCoFmax
+provided by the renewable energy generator set’s virtual control tech­               (                                            )                                    (38)
+                                                                                      ΔPmax,SG Ssyn           ΔPmax,VSG Ssyn,VSG
+nology, which is denoted as virtual synchronous generator inertia.                                  (1 − d) +                    d fN
+                                                                                       RoCoFmax,SG             RoCoFmax,VSG
+   After defining the inertia time constant as TJ, the relationship be­
+tween it and the system’s inertia degree Hsys can be defined by:
+                                                                                     where Ssyn and Ssyn,VSG denote the rated capacities of synchronous
+TJ = 2Hsys                                                               (36)        generators and wind turbines, respectively. The first part of equation
+
+
+                                                                                 6
+H. SHU et al.                                                                                     International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+(38) refers to the inertia response capability of a traditional power              ⎧
+system, while the second part represents the inertia response capability           ⎪
+                                                                                   ⎪
+                                                                                   ⎪ ωn = (Dkz + 1)/(2Hsys kz TR )
+                                                                                   ⎪
+                                                                                   ⎪         √̅̅̅̅̅̅̅̅̅̅̅̅̅
+provided by synchronous machines and wind power when the wind                      ⎪
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                   ⎪ ωz = ωn 1 − ξ2
+power penetration rate is d. The difference between the two parts is the           ⎪
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                   ⎪
+minimum inertia demand based on RoCoFmax.                                          ⎨ ξ = Dkz TR + 2Hsys kz + d1 TR ω
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                                                                         n
+     Two more characteristics that also relate to the RoCoFmax,SG and                             2(Dkz + 1)                                                              (41)
+                                                                                   ⎪
+RoCoFmax,VSG values are the higher system frequency variation rate                 ⎪
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                         √̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅
+under the conventional power system and the higher system frequency
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                   ⎪
+                                                                                   ⎪ α = (1 − 2ξωn TR + T 2R ω2n )/1 − ξ2 )
+                                                                                   ⎪
+                                                                                   ⎪
+variability speed under the renewable energy grid-connected power                  ⎪
+                                                                                   ⎪                                                            √̅̅̅̅̅̅̅̅̅̅̅̅̅
+                                                                                   ⎪
+                                                                                   ⎪                      ωz TR                                      1 − ξ2
+system, respectively. In addition,ΔPmax,SG and ΔPmax,VSG denote the                ⎪
+                                                                                   ⎪
+                                                                                   ⎩ θ = arctan(                         )  −    arctan(                       )
+                                                                                                    1 − ξω T          n R                              − ξ
+maximum power disturbance under the conventional power system and
+the maximum power disturbance under the renewable energy grid-
+                                                                                   where kz is the governor gain of the unit; D is the load damping coeffi­
+connected system, respectively. In grid planning, the RoCoFmax value
+                                                                                   cient; ωn is the natural oscillation frequency; ξ is the damping ratio; TR is
+is limited. This method is convenient for planning in the early stage of
+                                                                                   the reheating time constant of the unit; d1 is the power proportion of the
+grid construction.
+                                                                                   high-pressure turbine stage.
+     The inertia demand process based on the dual constraints of Efmin and
+                                                                                      Using the derivative of (40), the moment when the system reaches
+ERoCoFmax is depicted in Fig. 5.
+                                                                                   the frequency extreme point can be obtained, and it denotes the moment
+                                                                                   the derivative equals zero. The extreme value of the frequency deviation
+3.3. Frequency Constraints-based evaluation of penetration rate of
+                                                                                   can be obtained by:
+renewable energy in power grid
+                                                                                   ⎧                           √̅̅̅̅̅̅̅̅̅̅̅̅̅
+                                                                                   ⎪             kz ΔP                     2
+                                                                                   ⎨ Δfmin = Dk + 1 d(1 + 1 − ξ αe
+                                                                                   ⎪                                          − ξωn tmin
+                                                                                   ⎪                                                     )
+    Under given conditions for renewable energy penetration and                                   z
+disturbance imbalance power in the grid, the minimum frequency drop                                                                                        (42)
+                                                                                   ⎪
+                                                                                   ⎪         1           ωz TR
+value fmin and the rate of change of frequency RoCoFmax can be obtained.           ⎩ tmin = tan− 1 (
+                                                                                   ⎪                             )
+                                                                                            ωz         ξωz TR − 1
+At the initial moment of a power disturbance, the primary frequency
+regulation has not been activated yet, and the system’s RoCoF value is at              Based on the grid under assessment, the low-frequency load shedding
+its maximum [28], which can be expressed as follows:                               threshold flimit and the RoCoF limit value RoCoFlimit are set, with the flimit
+                                                                                   and RoCoFlimit values of 49 Hz and − 0.5 Hz/s, respectively [29]. The
+RoCoFmax =
+                ΔPL ⋅fN
+                        d                                               (39)       frequency constraints for evaluating the renewable energy hosting ca­
+                2Hsys                                                              pacity of the grid are defined as fmin > flimit and RoCoFmax < RoCoFlimit.
+    The system frequency deviation can be expressed as follows:                    In scenarios with varying disturbance imbalance power and renewable
+                                                                                   energy penetration levels, according to (39) and (42), the minimum
+            kz ΔP                                                                  frequency drop fmin and RoCoFmax for the system under assessment can
+Δf (t) =           d[1 + αe− ξωn t sin(ωz t + θ)]                       (40)
+           Dkz + 1                                                                 be estimated. The relationship between the fmin value, renewable energy
+                                                                                   penetration, and imbalance power disturbance is shown in Fig. 6; Fig. 7
+                                                                                   illustrates the relationship between the RoCoFmax value, renewable en­
+                                                                                   ergy penetration, and imbalance power disturbance.
+                                                                                       Based on the calculation results of fmin and RoCoFmax shown in Figs. 6
+                                                                                   and 7, the frequency stability constraint regions for different values of
+                                                                                   renewable energy penetration and imbalance power disturbance can be
+                                                                                   obtained for the given fmin and RoCoFmax constraints. The intersection of
+                                                                                   the constraint regions of the two indicators denotes a frequency stability
+                                                                                   region for the system under evaluation, where both frequency con­
+                                                                                   straints (i.e., fmin > flimit and RoCoFmax < RoCoFlimit) are simultaneously
+                                                                                   met, as illustrated in Fig. 8.
+
+
+
+
+                                                                                   Fig. 6. The relationship between the fmin value, renewable energy penetration,
+   Fig. 5. The flowchart of the system inertia demand calculation process.         and imbalance power disturbance.
+
+                                                                               7
+H. SHU et al.                                                                    International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+
+
+Fig. 7. The relationship between the RoCoFmax value, renewable energy
+penetration, and imbalance power disturbance.
+
+
+
+
+                                                                                     Fig. 9. The schematic of the real-time laboratory.
+
+
+
+
+          Fig. 8. The frequency stability region of the power system.
+
+
+   The boundary of the frequency stability region defines the maximum
+renewable energy penetration level that meets the frequency constraints
+under a given imbalance power disturbance. For the region in Fig. 8,
+assuming a 10 % imbalance power disturbance as a frequency stability
+assessment condition, the constraint regions for the indicators flimit and
+RoCoFlimit show that at the 46 % renewable energy penetration, a 10 %
+power deficit will cause the frequency to drop to 49 Hz; similarly, at 80
+% renewable energy penetration, the maximum initial frequency change
+under a 10 % power deficit disturbance will reach − 0.5 Hz/s. This in­
+dicates that, in this case, the grid’s renewable energy penetration is
+constrained by the minimum frequency drop, limiting it to 46 %.
+
+4. Simulation Verification
+
+    The RTLAB software environment was used to construct an IEEE 39-
+node power system time-domain model for simulation validation of the
+proposed method, as displayed in Fig. 9. Wind turbines of 632 MW and
+540 MW capacities are connected to Units 4 and 8, respectively, while
+energy storage systems are configured at 20 % of the corresponding                  Fig. 10. The IEEE 39-bus system with wind power.
+wind turbine capacity at each node. Fig. 10 illustrates the system
+structure, while Table 1 details the DFIG parameters, capacity, and
+inertia time constant [26].
+
+
+                                                                             8
+H. SHU et al.                                                                                  International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+Table 1                                                                              Table 2
+The Main System Parameters.                                                          The Inertia Demand Calculation Results.
+                         Parameter                              Value                 Wind power penetration        0          20 %            40 %             60 %
+                                                                                      rate
+  DFIG unit              Rated voltage Vn                       575 V
+                         Rated power Pn                         1.5 MW                RoCoFmax                      − 0.02          − 0.06          − 0.168          − 0.297
+                         Stator resistance Rs                   0.023 pu              fmin (Hz)                     49.905           49.8453         49.662           49.567
+                         Magnetizing inductance Lm              2.9 pu                Δt (s)                        8                 6.4             3.4              2.24
+                         Stator inductance Ls                   0.18 pu               SN,syn (MW)                   6,140.8      4,912.64        3,684.48         2,456.32
+                         Rated wind speed vwind                 11 m/s                SN,wind (MW)                  0            1,228.16        2,456.32         3,684.48
+                         Rotor resistance Rr                    0.016 pu              Esyn,wind (MWs)               12,600      10,866.667       8,095.22         5,505.15
+                         Rated angular velocity ω               157.08 rad/s          Efinal (MWs)                  0          − 1,733.333     − 4,903.01       − 7,094.85
+                         Rotor inductance Lr                    0.16 pu
+
+
+
+4.1. Inertia demand estimation results analysis of wind power grid-
+connected power system
+
+    The conventional power system frequency variation rate RoCoFmax is
+constrained by the frequency stability as a target. When a power system
+has sufficient inertia, the RoCoFmax value remains within the constraint
+range when the system experiences a load disturbance. However, when a
+wind turbine replaces a synchronous generator, the inertia level of a
+power system decreases. In that case, after the wind turbine replaces the
+synchronous generator under the same load perturbation, the stable
+frequency of a traditional power system is used as a constraint value to
+determine the necessary inertia.
+    This study used an example of an IEEE 39-bus system, where the
+wind power penetration rate was set to zero, 20 %, 40 %, and 60 %. The
+frequency change graph and the maximum RoCoFmax value of the power
+system are depicted in Fig. 10.
+    The real-time simulation results are shown in Fig. 11, where it can be           Fig. 12. Comparison results of the two inertia demand estimation methods
+seen that the inertia demand estimation results could be obtained when               under different wind power permeability.
+the requirement for satisfying the system frequency variation rate
+RoCoFmax under the minimum value of frequency dip fmin constraint was                significantly. To maintain frequency resilience, the inertia demand in
+met, as listed in Table 2. The maximum inertia demand derived under                  power systems with high wind power penetration rises substantially.
+both constraints was used to stabilize the operational frequency of the                  Compared with the proposed method, the inertia demand estimation
+disturbed system, which required meeting the two constraints defined in              of the method using only the RoCoFmax constraint showed noticeable
+Sections III.A and III.B.                                                            deviations. Most existing studies have considered the RoCoFmax
+                                                                                     constraint the primary constraint, neglecting the critical role of the fmin
+4.2. Comparative analysis                                                            constraint as an additional constraint for allowable frequency deviation.
+                                                                                     However, the results indicated that by incorporating the RoCoFmax and
+   The simulation model with different wind power penetration rates                  fmin constraints as dual constraints, the estimated inertia demand was
+but the same load disturbance was used to compare the proposed                       more aligned with the actual requirements of the system.
+method with the conventional method, which considered only the                           The results demonstrated that the proposed inertia demand estima­
+RoCoF constraint in the analysis of system inertia requirements. The                 tion method significantly enhanced the understanding of inertia deficits
+comparison results are shown in Fig. 12.                                             in new-generation power systems with increasing renewable energy
+   As shown in Fig. 12, with the increase in the proportion of wind                  penetration compared to the conventional method used in the compar­
+power in the system and the gradually replacement wind turbines with                 ison analysis. The proposed method could provide a robust basis for
+synchronous generators, the physical inertia of the system decreased                 designing effective inertia compensation strategies, addressing the
+                                                                                     challenges posed by the declining physical inertia in high wind power
+                                                                                     penetration scenarios.
+                                                                                         Further, (31) and (38) were used to compare the proposed method
+                                                                                     with the method that used the 100 % synchronous machine inertia level
+                                                                                     as a baseline. The inertia demand was calculated for different penetra­
+                                                                                     tion levels, and the results are presented in Tables 3–6.
+                                                                                         The results indicated that as the penetration degree of renewable
+                                                                                     energy increased, the inertia demand results calculated by the method
+                                                                                     that used the 100 % synchronous machine inertia level as a baseline
+
+                                                                                     Table 3
+                                                                                     The Results of Efmin in MWs with Virtual Inertia.
+                                                                                      Wind power penetration            0              20 %         40 %           60 %
+                                                                                      rate
+
+                                                                                      Proposed method                   − 1,360.894    − 996.855    − 488.862      − 28.099
+                                                                                      Method based on the inertia       − 1,360.894    − 939.99     − 397.182        70.746
+                                                                                        level of 100 %
+Fig. 11. The comparison results of the frequency variation curves of disturbed
+                                                                                        synchronous machines
+systems under different wind power permeabilities.
+
+                                                                                 9
+H. SHU et al.                                                                                             International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+Table 4                                                                                               Table 7
+The Results of Efmin in MWs without Virtual Inertia.                                                  The Governor Parameters of the Hydropower Units in the Yunnan
+  Wind power penetration           0                 20 %          40 %         60 %
+                                                                                                      Power Grid.
+  rate                                                                                                  Parameter                                                  Valid value
+  Proposed method                  − 1,360.894       − 860.017     − 457.425    − 189.818               Adjustment factor                                          4%
+  Method based on the              − 1,360.894       − 792.853     − 326.704       54.077               Governor time constant                                     2s
+    inertia level of 100 %                                                                              Turbine reset time constant                                5s
+    synchronous machines                                                                                Permanent decline rate                                     0.05
+                                                                                                        Temporary decline in the rate                              0.4
+
+
+Table 5                                                                                          5.1. System inertia demand analysis during dry season
+The Results of ERoCoFmax in MWs with Virtual Inertia.
+  Wind power                   0                 20 %            40 %           60 %                 The dry season generally refers to the period from November to May
+  penetration rate                                                                               of the following year, and during this time, the system capacity ranges
+  Proposed method              − 16,302.798      − 8,346.457     − 2,745.378      496.719        from 17,500 MW to 46,000 MW. In addition, in this period, the inflow to
+  Method based on the          − 16,302.798      − 5,275.837       3,095.862    9,708.569        reservoirs decreases, and the proportion of hydropower generation ca­
+    inertia level of 100
+                                                                                                 pacity drops below 35 %. In severe cases, the contribution of hydro­
+    % synchronous
+    machines                                                                                     power generation might even decrease to 20 %. Moreover, if there are no
+                                                                                                 restrictions on the output of renewable energy, its share could exceed 65
+                                                                                                 %. However, such a high share of renewable energy could cause a sig­
+                                                                                                 nificant decrease in system inertia, which in turn would have a
+Table 6
+                                                                                                 considerable impact on system frequency. The frequency curves of the
+The Results of ERoCoFmax in MWs without Virtual Inertia.
+                                                                                                 test system under different proportions of renewable energy during the
+  Wind power               0                  20 %             40 %            60 %
+                                                                                                 dry season are shown in Fig. 13.
+  penetration rate
+                                                                                                     Assuming that the system capacity during the dry season was 17,500
+  Proposed method          − 16,302.798       − 8,012.3686     − 2,183.3083     1,026.949        MW, with thermal power units accounting for 10 % of the system ca­
+  Method based on          − 16,302.798       − 4,941.822        3,396.95      1,0238.809
+    the inertia level
+                                                                                                 pacity, the remaining output was provided by hydropower and renew­
+    of 100 %                                                                                     able energy plants. In addition, considering a power deficit of 850 MW
+    synchronous                                                                                  (i.e., ΔPL = − 0.05), due to the failure of the largest single unit, as shown
+    machines                                                                                     in Fig. 14, when the renewable energy penetration was 55 %, the sys­
+                                                                                                 tem’s fmin value was 49.229 Hz, and the RoCoFmax value was − 0.545
+                                                                                                 Hz/s. When the renewable energy penetration was 60 %, the system’s
+became higher than those obtained by the proposed method. Based on
+                                                                                                 fmin value was 49.212 Hz, and the RoCoFmax value was − 0.6336 Hz/s. At
+the results, when the wind turbines provided virtual inertia, the system’s
+                                                                                                 the 65 % renewable energy penetration, the system’s fmin value
+inertia reserve level was increased, which further reduced the system’s
+                                                                                                 decreased to 49.194 Hz, and the RoCoFmax value reached − 0.756 Hz/s.
+inertia demand.
+                                                                                                 When the renewable energy penetration reached 70 %, the system’s fmin
+                                                                                                 value was 49.177 Hz, and the RoCoFmax value was − 0.936 Hz/s. During
+5. Large system Instance Verification
+                                                                                                 the dry season, as the share of renewable energy in the system increased,
+                                                                                                 the proportion of hydropower decreased, which caused a reduction in
+    This study further verified the proposed method by using the Yunnan
+                                                                                                 the rotational kinetic energy that provided inertia. Also, the system’s
+power grid as an example. Under the actual operational conditions, the
+                                                                                                 fmin value reduced from 49.229 Hz to 49.177 Hz, and the RoCoFmax value
+installed generation capacity in Yunnan Province was expected to reach
+                                                                                                 deteriorated significantly, dropping from − 0.545 Hz/s to − 0.936 Hz/s,
+136 GW by 2024. The total installed hydropower capacity in Yunnan
+                                                                                                 which far exceeded the RoCoF limit of − 0.5 Hz/s, causing the system’s
+was 82.7 GW, accounting for 60 % of the total installed capacity, while
+                                                                                                 frequency to exceed the stability constraints. The inertia requirements
+the renewable energy installed capacity was 40 GW, accounting for
+                                                                                                 for different penetration levels during the dry season are shown in
+approximately 29 % of the total installed capacity, Thermal power units
+                                                                                                 Table 8.
+capacity in Yunnan was 15.3GW, accounting for approximately 9 % of
+                                                                                                     When the penetration rate of renewable energy reached 55 %, the
+the total installed capacity, and other power generation accounts for
+approximately 2 %. The inertia time constant of hydropower is 4.5 s,
+that of thermal power units is 4.5 s, and the virtual inertia time constant
+of wind turbines is 5 s. In this area, renewable energy mainly included
+wind and solar power, but since both photovoltaic and wind power had
+the same virtual inertia control, this study did not separately analyze
+their differences in inertia support due to their different types of
+renewable energy generation [30,31]. The parameters of hydropower
+plants were set based on the actual measurement reports of major hy­
+dropower plants in the Yunnan power grid. The governor parameters of
+the hydropower units used in the frequency response composite model
+are shown in Table 7.
+    This study primarily considered two different operational modes,
+namely the modes during the wet and dry seasons, and calculated the
+inertia demand under these two modes for different renewable energy
+penetration levels.
+
+
+                                                                                                 Fig. 13. The system frequency curves for different renewable energy penetra­
+                                                                                                 tion levels during the dry season.
+
+                                                                                            10
+H. SHU et al.                                                                                  International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+                                                                                      period, even when renewable energy sources are operating at full ca­
+                                                                                      pacity, their contribution only accounts for a maximum of approxi­
+                                                                                      mately 21 %. The system frequency curves corresponding to different
+                                                                                      shares of renewable energy during the dry season are shown in Fig. 14.
+                                                                                          During the wet season, the system capacity was 59,000 MW, with
+                                                                                      thermal power units accounting for 10 % of the total system capacity.
+                                                                                      The remaining output was provided by hydropower units and renewable
+                                                                                      energy plants. To facilitate the comparison of frequency variations be­
+                                                                                      tween the wet and dry seasons, this study considered a power deficit of
+                                                                                      ΔPL = − 0.05. During the wet season, hydropower units were sufficient,
+                                                                                      and when the system frequency was unstable; thus, there was no fre­
+                                                                                      quency regulation reserve capacity available to participate in primary
+                                                                                      frequency control.
+                                                                                          As shown in Fig. 15, with a gradual average increase in the pene­
+                                                                                      tration of renewable energy, when the penetration rate reached 20 %,
+Fig. 14. The system frequency curves for different renewable energy penetra­          the fmin value was 49.307 Hz, and the RoCoFmax value was − 0.275 Hz/s.
+tion levels during the wet season.                                                    When the penetration rate increased to 25 %, the fmin value was 49.328
+                                                                                      Hz, and the RoCoFmax value was − 0.296 Hz/s. When the penetration
+                                                                                      rate was 30 %, the fmin value was 49.295 Hz, and the RoCoFmax value
+Table 8                                                                               reached − 0.3204 Hz/s. At a 35 % penetration rate, the fmin value was
+The Inertia Requirements of the System Under the fmin and RoCoFmax Constraints        49.285 Hz, and the RoCoFmax value equaled − 0.3492 Hz/s.
+During the Dry Season.
+                                                                                          During the dry season, with the gradual increase in the proportion of
+  Wind power penetration   55 %         60 %           65 %        70 %               renewable energy in the system, the proportion of hydropower units
+  rate                                                                                remained significant. The system’s fmin value decreased from 49.307 Hz
+  RoCoFmax                 − 0.545          − 0.6336   − 0.756        − 0.939         to 49.285 Hz, whereas the maximum frequency change rate reduced
+  fmin (Hz)                49.229            49.212    49.194          49.177         from − 0.275 Hz/s to − 0.3492 Hz/s. In this period, the system fre­
+  Δt (s)                   3.6                3.335    3.054            2.683
+                                                                                      quency indicators did not exceed the fmin and RoCoFmax constraints. The
+  Eref (MWs)               78,750       67,497.5       56,245      4,499.2
+  ERoCoFmax (MWs)          1,625.573     3,690.025     5,185.185   6,113.782          inertia requirements for different penetration levels during the wet
+  Efmin (MWs)              − 210.511     − 157.016     − 112.559    − 75.734          season are shown in Table 9.
+  Efinal (MWs)             1,625.573     3,690.025     5,185.185   6,113.782              Based on the result, when the renewable energy penetration rate was
+                                                                                      20 %, the system inertia was 531,000 MWs. In addition, the system
+                                                                                      frequency exceeded the fmin and RoCoFmax constraints, with hydropower
+system inertia was 78,750 MWs. Under the RoCoFmax constraint, the
+                                                                                      units accounting for 70 %. The system’s rotational inertia was sufficient;
+calculated inertia demand for the system was 1,625.573 MWs. Since the
+                                                                                      under the RoCoFmax constraint, the remaining system inertia was
+lowest point of the system frequency remained under 49 Hz and did not
+                                                                                      calculated to be 96,545.455 MWs; under the fmin constraint, the
+exceed the minimum frequency decrease constraint, the remaining
+                                                                                      remaining system inertia was calculated as 3,921.086 MWs. Therefore,
+inertia calculated under the fmin constraint was 210.511 MWs. To ensure
+                                                                                      the final inertia requirement of the system was zero.
+that the system frequency did not exceed the limit, the maximum value
+                                                                                          When the renewable energy penetration rate was 25 %, the
+of the inertia demand was taken from both indicators, and the final
+                                                                                      remaining system inertia under the RoCoFmax and fmin constraints was
+inertia demand for the system was determined based on the inertia de­
+                                                                                      76,241.554 MWs and 3,365.687 MWs, respectively; thus, the final
+mand value under the RoCoFmax constraint, which was 1,625.573 MWs.
+                                                                                      inertia requirement of the system was zero.
+    When the penetration rate of renewable energy increased to 60 %,
+                                                                                          When the renewable energy penetration rate was 30 %, the
+the system inertia decreased to 67,497.5 MWs. The inertia demand
+                                                                                      remaining system inertia calculated under the RoCoFmax and fmin con­
+calculated under the RoCoFmax constraint was 3,690.025 MWs, and the
+                                                                                      straints was 57,826.443 MWs and 2,895.525 MWs, respectively.
+remaining inertia calculated under the fmin constraint was 157.016
+                                                                                      Consequently, the final inertia requirement of the system was zero.
+MWs. Therefore, the final inertia demand for the system was 3,690.025
+                                                                                          Finally, when the renewable energy penetration rate reached 70 %,
+MWs.
+                                                                                      the system inertia was reduced to 41,403.064 MWs, with an inertia
+    At a 65 % penetration rate, the system inertia further decreased to
+56,245 MWs. The inertia demand under the RoCoFmax constraint was
+5,185.185 MWs, whereas the remaining inertia under the fmin constraint
+was 112.559 MWs. Consequently, the final inertia demand for the sys­
+tem was 5,185.185 MWs.
+    Finally, at a 70 % penetration rate, the system inertia declined to
+4,499.2 MWs. The inertia demand under the RoCoFmax constraint was
+6,113.782 MWs, and as the system’s lowest frequency point approached
+the frequency boundary; the remaining inertia under the fmin constraint
+was only 75.734 MWs. The final inertia demand for the system was
+6,113.782 MWs. The inertia reserve was insufficient, which significantly
+impacted the system frequency.
+
+
+5.2. System inertia demand analysis during wet season
+
+    The wet season generally refers to the period from June to October,
+during which the water flow is abundant and hydropower generation is
+at full capacity. During the wet season, the system capacity ranges be­               Fig. 15. The system frequency curves during the dry season with virtual inertia
+tween 59,000 MW and 68,000 MW. It should be noted that during this                    provided by renewable energy at different proportions of renewable energy.
+
+                                                                                 11
+H. SHU et al.                                                                                    International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+Table 9                                                                                Table 10
+The System Inertia Requirements Under the fmin and RoCoFmax Constraints                The System Inertia Requirements Under the fmin and RoCoFmax Constraints When
+During the Wet Season.                                                                 Supported by Renewable Energy During the Dry Season.
+  Wind power         20 %           25 %           30 %           35 %                  Wind power                55 %           60 %            65 %            70 %
+  penetration rate                                                                      penetration rate
+
+  RoCoFmax           − 0.275        − 0.296        − 0.3204       − 0.3492              RoCoFmax                  − 0.515        − 0.5895        − 0.6885        − 0.8258
+  fmin (Hz)          49.307         49.328         49.295         49.285                fmin (Hz)                 49. 47         49.468          49. 463         49. 456
+  Δt (s)             7.501          7.099          6.702          6.205                 Δt (s)                    7.122          7.563           8.109           8. 784
+  Eref (MWs)         531,000        493,063        455,126        417,189               Eref (MWs)                78,750         67,497.5        56,245          4,499.2
+  ERoCoFmax (MWs)    − 96,545.455   − 76241.554    − 57,826.443   − 41,403.064          ERoCoFmax (MWs)           1,158.340      3,244.732       4,772.149       5,742.929
+  Efmin (MWs)        − 3,921.086    − 3,365. 687   − 2,895.525    − 2,371.297           Efmin (MWs)               − 1,795.       − 1,826.        − 1,857.        − 1,894.
+  Efinal (MWs)       0              0              0              0                                               510            704             582             201
+                                                                                        Efinal (MWs)              1,158.340      3,244.732       4,772.149       5,742.929
+
+requirement of 2,371.297 MWs calculated under the RoCoFmax
+constraint. Therefore, the final inertia requirement of the system re­                 MWs, and the remaining system inertia under the fmin constraint was
+mains zero, indicating that the system inertia was sufficient and had a                1,795.510 MWs. Therefore, the final inertia requirement of the system
+minimal impact on the system’s frequency.                                              was 1,158.340 MWs.
+                                                                                           When the penetration rate increased to 60 %, the system inertia
+5.3. System inertia demand analysis during dry season with virtual inertia             decreased to 67,497.5 MWs. Under the RoCoFmax constraint, the calcu­
+provided by renewable energy                                                           lated system inertia requirement increased to 3,244.732 MWs, and the
+                                                                                       remaining system inertia under the fmin constraint was 1,826.704 MWs,
+    During the dry season, the system’s rotational inertia decreased, and              yielding the final inertia requirement of 3,244.732 MWs.
+the rate of change of system frequency exceeded the limit. Using large-                    At a penetration rate of 65 %, the system inertia further decreased to
+scale renewable energy to provide inertia support could reduce the                     56,245 MWs. The inertia requirement calculated under the RoCoFmax
+extent of frequency drop in the system. The frequency variations of the                constraint was 4,772.149 MWs, and the remaining inertia under the fmin
+system are shown in Fig. 15.                                                           constraint was 1,857.582 MWs, leading to the final inertia requirement
+    As presented in Fig. 16, when the penetration rate of renewable                    of 4,772.149 MWs.
+energy was 55 %, the fmin value was 49.47 Hz, and the RoCoFmax value                       Finally, when the penetration rate reached 70 %, the system inertia
+was − 0.515 Hz/s. When the penetration rate reached 60 %, the fmin                     decreased to 4,499.2 MWs. The calculated inertia requirement under the
+value decreased to 49.468 Hz, and the RoCoFmax value increased to −                    RoCoFmax constraint was 5,742.929 MWs, and the remaining inertia
+0.5895 Hz/s.                                                                           under the fmin constraint was only 1,894.201 MWs; thus, the final inertia
+    At a 65 % penetration rate, the fmin value was 49.463 Hz, and the                  requirement remained at 5,742.929 MWs. Compared to the scenario
+RoCoFmax value was − 0.6885 Hz/s. When the penetration rate reached                    with the same penetration rate where renewable energy did not provide
+70 %, the fmin value further decreased to 49.456 Hz, and the RoCoFmax                  virtual inertia, the virtual inertia control from renewable energy
+value increased to − 0.8258 Hz/s. During the dry season, as the pro­                   reduced the changing rate and deviations of system frequency, conse­
+portion of renewable energy in the system gradually increased and the                  quently decreasing the system’s minimum inertia requirement.
+share of hydropower units decreased, the rotational kinetic energy
+providing inertia diminished. Consequently, the system’s fmin value                    5.4. System inertia demand analysis during wet season with virtual inertia
+reduced from 49.229 Hz to 49.177 Hz, and the RoCoFmax value dropped                    provided by renewable energy
+severely from − 0.545 Hz/s to − 0.963 Hz/s, thus significantly
+exceeding the frequency change rate boundary of RoCoFmax = − 0.5 Hz/                       During the wet season, when renewable energy provided virtual
+s; this made the system frequency exceed stability constraints. The                    inertia, the imbalance in system power caused a frequency drop. The
+inertia requirements of the system supported by renewable energy                       changes in system frequency are illustrated in Fig. 16.
+during the dry season under the fmin and RoCoFmax constraints are shown                    Considering the virtual inertia provided by renewable energy, as
+in Table 10.                                                                           presented in Fig. 16, when the penetration rate of renewable energy was
+    The results indicated that at the penetration rate of renewable energy             20 %, the lowest system frequency fmin was 49.307 Hz, and RoCoFmax =
+of 55 %, the system inertia was 78,750 MWs. Under the RoCoFmax                         − 0.275 Hz/s; when the penetration rate was 25 %, the fmin value was
+constraint, the calculated system inertia requirement was 1,158.340                    49.328 Hz, and the RoCoFmax value was − 0.296 Hz/s; when the pene­
+                                                                                       tration rate was 30 %, the fmin value was 49.295 Hz, and the RoCoFmax
+                                                                                       value was − 0.3204 Hz/s; at the penetration rate of 35 %, the fmin value
+                                                                                       was 49.285 Hz, and the RoCoFmax value was − 0.3492 Hz/s. During the
+                                                                                       dry season, as the proportion of renewable energy in the system grad­
+                                                                                       ually increased, the proportion of hydropower units remained relatively
+                                                                                       high, causing the system’s lowest frequency to reduce from 49.307 Hz to
+                                                                                       49.285 Hz; also, the maximum rate of frequency change decreased from
+                                                                                       − 0.275 Hz/s to − 0.3492 Hz/s. Nonetheless, all frequency indicators
+                                                                                       remained within the fmin and RoCoFmax constraints. The system inertia
+                                                                                       requirements during the wet season under the fmin and RoCoFmax con­
+                                                                                       straints when the system was supported by renewable energy are shown
+                                                                                       in Table 11.
+                                                                                           When the penetration rate of renewable energy was 20 %, the system
+                                                                                       inertia was 531,000 MWs. At this point, since the system frequency
+                                                                                       exceeded the fmin and RoCoFmax constraints, and the proportion of hy­
+                                                                                       dropower units was 70 %, the system’s rotational inertia was sufficient.
+Fig. 16. The system frequency curves during the wet season with virtual inertia        The remaining system inertia calculated under the RoCoFmax and fmin
+provided by renewable energy at different proportions of renewable energy.             constraints was 97,630.014 MWs and 6,821.263 MWs, respectively.
+
+                                                                                  12
+H. SHU et al.                                                                                 International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+
+Table 11                                                                               renewable energy. However, in the wet season, the proportion of
+The System Inertia Requirements Under the fmin and RoCoFmax Constraints When           hydropower is high, but hydropower units operate at full load with
+Supported by Renewable Energy During the Wet Season.                                   no primary frequency response capability. At this time, the system
+  Wind power     20 %           25 %             30 %           35 %                   inertia can withstand an imbalance power of 0.05p.u. without
+  penetration                                                                          exceeding the frequency limit, which indicates sufficient system
+  rate                                                                                 inertia. When the virtual inertia support from renewable energy is
+  RoCoFmax       − 0.272        − 0. 292         − 0. 3148      − 0. 341               considered, the minimum inertia requirement decreases during the
+  fmin (Hz)      49. 35         49. 354          49.362         49.361                 dry season, but the inertia reserve increases during the wet season.
+  Δt (s)         10.252         10.541           10.798         10.140
+  Eref (MWs)     531,000        493,063          455,126        417,189
+  ERoCoFmax      − 97,630.014   − 77,504.39647   − 59,232.097   − 42,916.993           However, this study considers only the penetration of wind power
+     (MWs)                                                                          generation into a power system without analyzing the power system
+  Efmin (MWs)    − 6,821.263    − 6,867.373      − 7,009.385    − 7,038.525         with photovoltaic generation penetration. The generalized system
+  Efinal (MWs)   0              0                0              0                   inertia concept for wind turbines used in this study can still be refer­
+                                                                                    enced to derive a quantification index for the inertia of photovoltaic
+Therefore, the final inertia requirement of the system was zero.                    generation systems.
+    When the penetration rate of renewable energy was 25 %, the                        The proposed inertia demand estimation method evaluates the
+remaining system inertia calculated under the RoCoFmax and fmin con­                inertia requirement of a disturbed system from the energy perspective,
+straints was 77,504.39647 MWs and 6,867.373 MWs, respectively; thus,                using the fmin and RoCoFmax constraints. Nonetheless, due to the
+the final inertia requirement of the system was zero.                               randomness and volatility of renewable energy output and the
+    At the penetration rate of 30 %, the remaining system inertia under             complexity of control, other factors can also influence a power system’s
+the RoCoFmax and fmin constraints was 59,232.097 MWs and 7,009.385                  inertia response capability during the three stages of frequency adjust­
+MWs, respectively. Consequently, the final inertia requirement of the               ment. With the development of artificial intelligence (AI), AI-based al­
+system was zero.                                                                    gorithms can serve as an efficient tool for the estimation of inertia
+    When the penetration rate reached 35 %, the system inertia                      demand in high-penetration renewable energy power systems. There­
+decreased to 417,189 MWs. The remaining system inertia calculated                   fore, future work could incorporate AI into inertia demand estimation.
+under the RoCoFmax and fmin constraints was 42,916.993 MWs and
+7,038.525 MWs, respectively, and the final inertia requirement of the               CRediT authorship contribution statement
+system remained zero; this indicated that the system inertia was
+sufficient.                                                                             Hongchun SHU: Funding acquisition, Conceptualization. Haifei
+    Compared to the scenario where renewable energy did not provide                 DONG: Writing – original draft. Jing CHEN: Methodology, Data cura­
+virtual inertia at the same penetration rate, the control of virtual inertia        tion. Guangxue WANG: Writing – review & editing, Validation. Xi
+from renewable energy further enhanced the system’s inertia reserve,                WANG: Visualization. Botao SHI: Resources.
+allowing for handling more severe power disturbance situations more
+effectively.
+                                                                                    Declaration of competing interest
+6. Conclusion
+                                                                                        The authors declare that they have no known competing financial
+                                                                                    interests or personal relationships that could have appeared to influence
+    This study proposes a method for quantifying inertia indicators and
+                                                                                    the work reported in this paper.
+estimating system inertia requirements for large-scale wind power grid-
+connected power systems.
+    The main conclusions of this work are as follows:                               Acknowledgment
+
+1) A method for estimating inertia requirements is developed, aiming to                The research presented in this work was financially supported by the
+   ensure that the system frequency does not exceed the safety                      National Natural Science Foundation of China (Grant No. 52037003)
+   boundaries of the fmin and RoCoFmax constraints after a power system             and the Major Science and Technology Projects in Yunnan Province
+   disturbance occurs. This method aims to reach the frequency safety               (Grant No. 202402AG050006).
+   boundaries after a disturbance rather than increasing inertia to the
+   level of 100 % synchronous machines, thus meeting the system’s                   Appendix A. Supplementary data
+   inertia requirements while ensuring that the system frequency re­
+   mains within safe limits and reducing the system’s inertia reserves;                Supplementary data to this article can be found online at https://doi.
+2) Wind turbines cannot respond to imbalance power through their own                org/10.1016/j.ijepes.2025.110597.
+   rotational inertia, as their action mechanism differs from that of
+   synchronous machines. However, the effect is consistent with                     Data availability
+   traditional inertia. The proposed inertia demand assessment method
+   considers the virtual inertia of renewable energy from the perspec­                 Data will be made available on request.
+   tives of both energy and control characteristics;
+3) The inertia reserve situation of complex scenario systems and the                References
+   minimum inertia requirements under frequency safety constraints
+   during the wet and dry seasons of the Yunnan power grid under high               [1] Tafti HD, Konstantinou G, Fletcher JE, Callegaro L, Farivar GG, Pou J. Control of
+                                                                                        Distributed Photovoltaic Inverters for Frequency Support and System Recovery.
+   proportions of renewable energy are determined. When virtual
+                                                                                        IEEE Trans Power Electron April 2022;37(4):4742–50. https://doi.org/10.1109/
+   inertia support from renewable energy is not considered, during the                  TPEL.2021.3122180.
+   dry season of the Yunnan power grid, the reduced proportion of                   [2] Heidari M, Ding L, Kheshti M, Bao W, Zhao X, Popov M, et al. A review on
+                                                                                        application of machine learning-based methods for power system inertia
+   hydropower combined with a high proportion of renewable energy
+                                                                                        monitoring. Int J Electr Power Energy Syst 2024;162:110279. https://doi.org/
+   causes a significant decrease in system rotational inertia, making the               10.1016/j.ijepes.2024.110279.
+   minimum inertia requirement increase with the proportion of                      [3] GhoshThakur R, Ruchi RD, Ghosh A, GonChaudhuri S, Balachandran S. Green
+                                                                                        inertia and reliable power: Fortifying edge-to-grid connectivity with micro variable
+
+
+                                                                               13
+H. SHU et al.                                                                                              International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+     speed solar pumped storage. Energ Conver Manage 2024;307:May. https://doi.                 [29] Zheng W, Chen Y, Zhou B. Concept of Operation and Control System on Yunnan
+     org/10.1109/TSG.2019.2940173.                                                                   New Power System. Southern Power System Technology Sep. 2022;16(9):83–9.
+ [4] Brambilla AM, del Giudice D, Linaro D, Bizzarri F. Electric power-system’s global-              https://doi.org/10.13648/j.cnki.issn1674-0629.2022.09.010.
+     inertia estimation. Int J Electr Power Energy Syst 2024;160:Sep. https://doi.org/          [30] Chang J, Du Y, Lim EG, Wen H, Li X, Jiang L. Coordinated Frequency Regulation
+     10.1016/j.enconman.2024.118375.                                                                 Using Solar Forecasting Based Virtual Inertia Control for Islanded Microgrids. IEEE
+ [5] Liu M, Chen J, Milano F. Online Inertia Estimation for Synchronous and Non-                     Trans Sustainable Energy Oct. 2021;12(4):2393–403. https://doi.org/10.1109/
+     Synchronous Devices. IEEE Trans Power Syst May 2021;36(3):2693–701. https://                    TSTE.2021.3095928.
+     doi.org/10.1109/TPWRS.2020.3037265.                                                        [31] Sebastian OH, Carlos BD. Trade-off between frequency stability and renewable
+ [6] Tan B, Zhao J. Data-Driven Time-Varying Inertia Estimation of Inverter-Based                    generation studying virtual inertia from solar PV and operating stability
+     Resources. IEEE Trans Power Syst March 2023;38(2):1795–8. https://doi.org/                      constraints. Renew Energy 2024;232:Oct. https://doi.org/10.1016/j.
+     10.1109/TPWRS.2022.3229869.                                                                     renene.2024.121075.
+ [7] Tan B. Zhao J. Netto M. Krishnan V. Terzija V. Zhang Y. Power system inertia
+     estimation: review of methods and the impacts of converter-interfaced generations
+     Int J Electr Power Energy Syst 134 2022 107362 10.1016/j.ijepes.2021.107362.
+ [8] Hu P, Li Y, Yu Y, Blaabjerg F. Inertia estimation of renewable-energy-dominated                                       Hongchun SHU (1961-), PHD and Professor, received his Ph.D.
+     power system. Renew Sustain Energy Rev 2023;183:113481. https://doi.org/                                              degree in electrical engineering from the Harbin Institute of
+     10.1016/j.rser.2023.113481.                                                                                           Technology, China, in 1997. He became a professor in 1998 and
+ [9] Makolo P. Zamora R. Lie T.-T. The role of inertia for grid flexibility under high                                     completed his postdoctoral study from the Xi’an Jiao Tong
+                                                                                                                           University in 1999. He is currently among the famous teachers
+     penetration of variable renewables: a review of challenges and solutions Renew
+     Sustain Energy Rev 147 Sep 2021 111223 10.1016/j.rser.2021.111223.                                                    in the Yunnan Province, winning the first teaching merit of the
+[10] Wang B, Yang D, Cai G, Ma J, Chen Z, Wang L. Online Inertia Estimation Using                                          Yunnan Province, the title of the national model teachers, the
+     Electromechanical Oscillation Modal Extracted from Synchronized Ambient Data.                                         national excellent teachers, the National May 1 Labor Medal
+     J Mod Power Syst Clean Energy January 2022;10(1):241–4. https://doi.org/                                              and the national excellent science and technology workers
+                                                                                                                           award. He presided over a total of 13 projects, including key
+     10.35833/MPCE.2020.000105.
+[11] Poudyal A, Tamrakar U, Trevizan RD, Fourney R, Tonkoski R, Hansen TM.                                                 and general projects of the National Natural Science Founda­
+                                                                                                                           tion of China, “863” projects and the Yunnan province. Hon­
+     Multiarea Inertia Estimation Using Convolutional Neural Networks and Federated
+     Learning. IEEE Syst J Dec. 2022;16(4):6401–12. https://doi.org/10.1109/                                               gchun Shu has to his credit more than 100 inventions as a first
+     JSYST.2021.3134599.                                                                        inventor, six books published by the state-level publishing press, 200 EI or SCI indexed
+[12] Phurailatpam C, Rather ZH, Bahrani B, Doolla S. Measurement-Based Estimation of            papers, and one enterprise standard. He is currently a second-grade professor in China and
+     Inertia in AC Microgrids. IEEE Trans Sustainable Energy July 2020;11(3):1975–84.           a supervisor of Ph.D. students. His research interests include large-scale energy storage
+                                                                                                technology, fault location of distribution power system, protection and HVDC.
+     https://doi.org/10.1109/TSTE.2019.2948224.
+[13] Yang D, et al. Data-Driven Estimation of Inertia for Multiarea Interconnected
+     Power Systems Using Dynamic Mode Decomposition. IEEE Trans Ind Inf April
+     2021;17(4):2686–95. https://doi.org/10.1109/TII.2020.2998074.                                                        Haifei DONG (1995-), master, received his B.Eng. degree from
+[14] Phurailatpam C, Rather ZH, Bahrani B, Doolla S. Estimation of Non-Synchronous                                        the Shanghai Dianji University, China in 2019. He is currently a
+     Inertia in AC Microgrids. IEEE Trans Sustainable Energy Oct. 2021;12(4):1903–14.                                     M.Sc. student at the Kunming University of Science and Tech­
+     https://doi.org/10.1109/TSTE.2021.3070678.                                                                           nology. His research interest covers new energy power gener­
+[15] Li D, Zhang J, Xu B, et al. Equivalent inertia assessment in renewable power system                                  ation technology and inertia estimation of a new type of power
+     considering frequency distribution properties. Power System Technology Aug.                                          system.
+     2020;44(8):2913–21. https://doi.org/10.13335/j.1000-3673.pst.2019.1935.
+[16] Zhang X, Hu J, Fu Y, et al. Virtual Inertia Demand and Collaborative Support of
+     Wind Power and Energy Storage System. Transactions of CHINA Electrotechnical
+     Societ Feb. 2024;39(3):672–85. https://doi.org/10.19595/j.cnki.1000-6753.
+     tces.221977.
+[17] Guo X, Yang G, Zhang J, et al. Assessment of Inertia Demand in Power System
+     Considering Spatio-temporal Characteristics and Multi-index Constraints. High
+     Voltage Engineering Jan. 2024;50(1):148–56. https://doi.org/10.13336/j.1003-
+     6520.hve.20230189.
+[18] Sneha V. Sah, Vivek Prakash and Pawan Kumar Pathak, “Virtual inertia and
+     intelligent control assisted frequency regulation of time-delayed power system
+                                                                                                                          Jing CHEN (1999-), master, received the B.Eng. degree from
+     under DoS attacks,” in Chaos. Solitons & Fractals Nov. 2024;188:115578. https://
+                                                                                                                          the Yunnan Agricultural University, China, in 2022. He is
+     doi.org/10.1016/j.chaos.2024.115578.
+                                                                                                                          currently a M.Sc. student at the Kunming University of Science
+[19] Wang B, Yang D, Cai G, Chen Z, Ma J. An Improved Electromechanical Oscillation-
+                                                                                                                          and Technology. His research interests include energy storage
+     Based Inertia Estimation Method. IEEE Trans Power Syst May 2022;37(3):2479–82.
+                                                                                                                          technology, renewable energy power system generation and
+     https://doi.org/10.1109/TPWRS.2022.3156441.
+                                                                                                                          frequency regulation technology.
+[20] Dhara PK, Rather ZH. Non-synchronous Inertia Estimation in a Renewable Energy
+     Integrated Power System With Reduced Number of Monitoring Nodes. IEEE Trans
+     Sustainable Energy April 2023;14(2):864–75. https://doi.org/10.1109/
+     TSTE.2022.3227603.
+[21] Guo X, et al. Dynamic Inertia Evaluation for type-3 Wind Turbines Based on Inertia
+     Function. IEEE J Emerging Sel Top Circuits Syst Mar. 2021;11(1):28–38. https://
+     doi.org/10.1109/JETCAS.2021.3051029.
+[22] Panda R.K. Mohapatra A. Srivastava S.C. Online estimation of system inertia in a
+     power network utilizing synchrophasor measurements IEEE Trans Power Syst 35
+     no. 4 2020 3122 3132 10.1109/TPWRS.2019.2958603.
+[23] Chen T, Guo J, Chaudhuri B, Hui SY. Virtual Inertia From Smart Loads. IEEE Trans
+     Smart Grid Sept. 2020;11(5):4311–20. https://doi.org/10.1109/                                                        Guangxue WANG (1994-), PHD, received the B.Eng. degree
+     TSG.2020.2988444.                                                                                                    from the University of Jinan, China, in 2017. He is currently a
+[24] Shu H, Wang G, Chen J, Ma H, He T. Coordinated control of wind-storage                                               Ph.D. student at the Kunming University of Science and Tech­
+     combined with primary frequency regulation and variable coefficient based on                                         nology. His research interests include energy storage technol­
+     wind speed and SOC. J Energy Storage 2024;87:111356. https://doi.org/10.1016/                                        ogy, renewable energy system control and frequency regulation
+     j.est.2024.111356.                                                                                                   technology.
+[25] Chen P, Qi C, Chen X. Virtual Inertia Estimation Method of DFIG-based Wind Farm
+     with Additional Frequency Control. J Mod Power Syst Clean Energy September
+     2021;9(5):1076–87. https://doi.org/10.35833/MPCE.2020.000908.
+[26] Shu H, Dong H, Wang G, Chen J, Shi B, Tang Y. Wind-storage coordinated control
+     strategy for inertia enhancement of high ratio renewable energy power systems.
+     J Energy Storage 2024;97:112998. https://doi.org/10.1016/j.est.2024.112998.
+[27] Zhang R. Ren X. Liu Z. Bie Z. Chen C. Distributed cooperative secondary frequency
+     control for power systems penetrated with renewable energy sources and energy
+     storage with communication time delays Int J Electr Power Energy Syst 164 2025
+     110411 10.1016/j.ijepes.2024.110411.
+[28] Zhang W, Wen Y, Chi F, et al. Research Framework and Prospect on Power System
+     Inertia Estimation. Proc CSEE Oct. 2021;41(20):6842–55. https://doi.org/
+     10.13334/j.0258-8013.pcsee.202461.
+
+
+
+
+                                                                                           14
+H. SHU et al.                                                                        International Journal of Electrical Power and Energy Systems 167 (2025) 110597
+
+                Botao SHI (1998-), male, master, received his B.Eng. degree                         Xi WANG (2000-),master, received the B.Eng. degree from the
+                from Zhengzhou Technology and Business University in 2021.                          Engineering from Kunming University of Science and Tech­
+                He is currently pursuing a master’s degree in Power Engineer­                       nology, China, in 2022. He is currently pursuing his master’s
+                ing at Kunming University of Science and Technology. The                            degree at Kunming University of Science and Technology. His
+                main research direction for energy storage technology, renew­                       research interests include novel energy storage technologies
+                able energy technologies.                                                           and coordinated control technologies.
+
+
+
+
+                                                                                15
+

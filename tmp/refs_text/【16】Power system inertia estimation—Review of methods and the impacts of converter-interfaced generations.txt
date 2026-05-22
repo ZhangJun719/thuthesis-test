@@ -1,0 +1,903 @@
+                                                                Electrical Power and Energy Systems 134 (2022) 107362
+
+
+                                                                        Contents lists available at ScienceDirect
+
+
+                             International Journal of Electrical Power and Energy Systems
+                                                               journal homepage: www.elsevier.com/locate/ijepes
+
+
+
+
+Power system inertia estimation: Review of methods and the impacts of
+converter-interfaced generations
+Bendong Tan a, Junbo Zhao a, *, Marcos Netto b, Venkat Krishnan b, Vladimir Terzija c,
+Yingchen Zhang b
+a
+    Department of Electrical and Computer Engineering, Mississippi State University, Starkville, MS 39762, United States
+b
+    National Renewable Energy Laboratory, Golden, CO 80401, United States
+c
+    Center of Energy Science and Technology at Skolkovo Institute of Science and Technology, Russia
+
+
+
+
+A R T I C L E I N F O                                          A B S T R A C T
+
+Keywords:                                                      Understanding and quantifying the inertia of power systems with the integration of converter-interfaced gen­
+Converter interfaced generations                               eration (CIG) plays an essential role in the safe transition to a future low-inertia scenario. This paper provides a
+Frequency stability                                            comprehensive summary of inertia definitions for both synchronous generators and CIGs as well as their cor­
+Inertia estimation
+                                                               responding estimation methods. In particular, the estimation methods are categorized as model-based and
+Low-inertia system
+                                                               measurement-based approaches considering both small and large disturbances. The advantages and disadvan­
+Power system stability
+Synchronous generators                                         tages of different methods are carefully discussed. This paper also offers for the first time a framework to quantify
+Virtual inertia emulation                                      the virtual inertia of CIGs at the component and aggregation levels, an open problem in the literature. Finally,
+                                                               future directions for inertia estimation are identified and discussed. This significantly benefits the design of
+                                                               appropriate control and protection schemes in achieving a more reliable, secure, and resilient power system.
+
+
+
+
+1. Introduction                                                                                      the scenario where the replacement of traditional SGs with CIGs leads to
+                                                                                                     reduced system inertia. The reduced inertia might lead to the unin­
+    In the past decades, increasing penetration of converter-interfaced                              tended triggering of over-/underfrequency relays, load-shedding, and
+generation (CIGs)—such as photovoltaics (PVs), and wind—have been                                    special protection schemes [8,9]. Indeed, because of the reduced system
+integrated into power systems to replace traditional synchronous gen­                                inertia, the rate of change of frequency (ROCOF) can reach unacceptable
+erators (SGs) [1]. In 2019, the total wind capacity was 650.8 GW                                     levels and might lead to cascading failures and blackouts (Australia,
+globally [2] and that of PV was 580.1 GW [3]. However, the power                                     2016; and the United Kingdom, 2019 [10-12].
+electronics converter decouples the electrical interactions between                                      To address these issues caused by low inertia, an accurate estimation
+generators and the power systems. This significantly reduces the system                              of inertia is needed. Because of the intermittent nature of CIGs and loads,
+inertia as more and more SGs are replaced by CIGs, imposing a great                                  SGs might be switched on and off more frequently, yielding time-varying
+challenge for maintaining system stability. The inertia of an SG is                                  power system inertia [13]. With the development of wide-area mea­
+defined as the ratio between its kinetic energy and its rated power [4];                             surement systems [14], the continuous awareness of power system
+therefore, power system inertia is inherently provided by generators and                             inertia becomes a reality. In addition to inertia estimation, another
+turbines, which have kinetic energy stored in their rotating rotor masses                            challenge is how to quantify the virtual inertia from some CIGs. In CIGs,
+[5]. Inertia helps counter frequency variations from the nominal value in                            there are various types of energy storage systems, including flywheels,
+the presence of power and generation before the primary response is                                  capacitors, and batteries [5]. Because power converters are fast and
+activated. With increasing penetrations of CIGs, the total inertia of the                            allow CIGs to act more quickly than SGs [6], these types of energy
+power system, which is defined as the weighted sum of SGs’ inertia, is                               storage systems can be used for frequency support via converter-based
+gradually decreasing. This is because CIGs do not inherently provide                                 control—namely, virtual inertia emulation (VIE). The virtual inertia
+inertia, i.e., PV systems, or because its inertia is isolated from the power                         offered by the control of CIGs can be used to increase the inertial
+systems due to the power converters [6,7], i.e., wind power. Fig. 1 shows                            response of power systems [15]. The placement of virtual inertia in the
+
+
+
+    * Corresponding author at: Department of Electrical & Computer Engineering, Mississippi State University, 406 Hardy Rd., MS 39762, USA.
+      E-mail address: junbo@ece.msstate.edu (J. Zhao).
+
+https://doi.org/10.1016/j.ijepes.2021.107362
+Received 20 May 2021; Received in revised form 30 June 2021; Accepted 1 July 2021
+Available online 28 July 2021
+0142-0615/© 2021 Elsevier Ltd. All rights reserved.
+B. Tan et al.                                                                                               International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+power system also plays an important role in regulating the frequency
+response [16]. This calls for the development of new frameworks and
+methods to quantify virtual inertia from CIGs.                                                                   ROCOF
+                                                                                                                             < 10 s                                 30 s-30 mins
+    This paper aims to provide a comprehensive understanding of both                                                                      10 s -30 s
+
+rotating inertia and virtual inertia from CIGs and to review the corre­
+
+
+
+
+                                                                                        Frequency (Hz)
+                                                                                                              Disturbance
+sponding estimation techniques. The contributions are summarized as
+follows:
+                                                                                                                             Inertial     Primary              Secondary
+                                                                                                                            Response      Response             Response
+ • A comprehensive review of inertia estimation techniques is provided
+   for SGs, including the model-based and measurement-based ap­
+   proaches. Different from [17] that categorizes inertia estimation
+   approaches based on time horizon, this paper classifies the inertia
+   estimation methods according to the types of modeling and the scale
+   of disturbance. The advantages and disadvantages of different                                                                  A     Frequency Nadir
+
+   methods are also carefully discussed, and potential directions for
+                                                                                        Fig. 2. Frequency responses with different timescales in a power system.
+   improvements are offered.
+ • This is the first attempt to propose new potential algorithms for the
+   estimation of the inertia from different VIE-based CIGs according to             Fig. 2 [18]. After a disturbance, e.g., a generation outage, the inertial
+   their various control characteristics. It allows us to quantitatively            response (generally less than 10 s) takes place. During the inertial
+   assess the contributions of CIGs and help predict future needs.                  response, the kinetic energy stored in the SGs is released to reduce the
+ • New insights for future work on quantifying power system inertia                 power generation loss so that the frequency nadir, can be reduced and
+   considering CIGs and their potential applications are extensively                the ROCOF is decreased [19]. Note that the frequency nadir is defined as
+   discussed to shed light on developing new monitoring and control                 the minimum value of frequency reached during the transient period.
+   tools for the secure and reliable integration of more CIGs.                      The primary response (generally 10–30 s) using the speed-governor
+                                                                                    control is activated to further reduce the frequency deviation. Finally,
+   The rest of the paper is organized as follows. Section 2 shows the               the secondary response, with automatic generation control (AGC), takes
+definitions of power system inertia, followed by a summary of different             place within minutes to restore the frequency to the nominal level
+inertia estimation approaches in Section 3. Section 4 shows a new                   [8,20].
+framework for the virtual inertia estimation of CIGs. Finally, Section 5               In inertial response, rotating inertia mainly comes from generators
+presents the conclusion and future work.                                            and turbines in SGs [21]. Once a disturbance occurs, the unbalanced
+                                                                                    torque is applied to the rotors of the SGs, which causes an acceleration or
+                                                                                    deceleration of the SGs; thus, in a power system with NSG SGs, the swing
+2. Definition of power system inertia
+                                                                                    equation of the i-th SG can be formulated as [22]:
+    Generally, inertia is defined as the resistance to the change in the                                 dΔωg,i
+                                                                                    2HSG,i                      = ΔPm,i − ΔPe,i − Di Δωg,i                                                       (1)
+speed of the rotating masses in the SG-dominated system. By contrast,                                      dt
+since CIGs generally provide virtual inertia via appropriate control, the
+inertia from CIGs needs to be carefully defined.                                    where Δωg,i , Di , ΔPm,i , and ΔPe,i are the deviation of the rotor speed, the
+                                                                                    damping factor, the mechanical power, and the electrical power of the i-
+                                                                                    th SG, respectively. HSG,i = 12Ji ω2m0 /SB,i is called the inertia constant,
+2.1. Frequency response and inertia constant                                        which is defined as the ratio between the kinetic energy and the rated
+                                                                                    power of the i-th SG, where Ji , SB,i are the moment of inertia and the
+   During the imbalance between generation and demand, frequency                    rated power of the i-th SG, respectively; and ωm0 is the rated rotor speed.
+responses with different timescales are involved in the power system, see
+
+
+        Hydro                                            Power System                                      Power System                                                             Wind
+        Power                                                                                                                               Inertia is                              Power
+        Plant                       Inertia                                                                                                  isolated                               Plant
+       Nuclear                                                                                                                                                                       PV
+       Power                                                                                                                                                                        Power
+        Plant                                                                                                                                                                       Plant
+       Thermal                                                                                                                                                                      Energy
+        Power                                                                                                                                                                       Storage
+        Plant                      Inertia is                                                                                                                                       System
+                                    isolated                                                                                                  Inertia
+
+
+         CIGs                                                                                                                                                                         SGs
+
+                                                                              Inertia
+
+
+
+     The penetration of    CIGs                                                                                                                        SGs                 The penetration of
+                                                                   The high penetration of CIGs
+     the different types                                                                                                                                                   the different types
+     of generations                                                                                                                                          CIGs          of generations
+                              SGs
+
+
+
+                                  Fig. 1. Illustration of the reduced inertia in a power system with a high penetration of CIGs.
+
+                                                                                2
+B. Tan et al.                                                                                         International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+Depending on the types of SGs (i.e., hydro, nuclear and thermal, etc.),                     equivalent damping factor; Heq is the equivalent inertia; HCIG,j is the
+the rotational inertia constant ranges from 1.75 s to approximately 10 s,                   virtual inertia of the j-th CIG; and SB,j denotes the rated power of the j-th
+as shown in Table 1 [23]. Generally, with a given type of SGs, the larger                   CIG. Inertia in Eq. (5) consists of two parts: 1) the rotating inertia from
+the rated power, the larger the rotational inertia constant is. The right                   SGs and 2) the virtual inertia from CIGs. Note that HCIG,j is generally
+side of Eq. (1) represents the power imbalance caused by the distur­                        unknown and time-varying because it depends on the operating states
+bance. It can be concluded that small inertia leads to a large change rate                  and control methods for CIGs.
+of the rotor speed when the power unbalance is large.
+    In the literature, the power system center of inertia frequency ωsys =                  3. Classification of inertia estimation approaches
+∑NSG               ∑NSG
+   i=1 HSG,i ωg,i / i=1 HSG,i can be taken as a global parameter for a region
+so that all SGs can be aggregated into one equivalent unit. Then, Eq. (1)                       In a conventional power system, the inertia constant is selected as the
+is rewritten as:                                                                            valuable reference for frequency control and protection [22]; however,
+                                                                                            the inertia constant becomes complex and time-varying because of the
+        dΔωsys
+2Hsys          = ΔPm − ΔPe − Dsys Δωsys                                           (2)       integration of CIGs, causing difficulties for operators to track it. Inertia
+          dt
+                                                                                            estimation approaches can be divided into two main categories: 1)
+where ΔPm and ΔPe are the total mechanical power change and the total                       model-based and 2) measurement-based approaches; see Fig. 3. They are
+electrical power deviation of the whole power system, respectively; Dsys                    discussed from Section 3.1 to Section 3.2.
+is the system damping factor and Hsys is the rotational inertia constant of
+the regional system and can be calculated via:                                              3.1. Model-based inertia estimation
+        ∑NSG
+             HSG,i SB,i
+Hsys = ∑  i
+            NSG                                                        (3)                       The model-based inertia estimation relies on a dynamic model of
+            i=1 SB,i
+                                                                                            SGs, which can be written as [31]:
+    From Eq. (2), it can be found that the inertia constant shows the                       {
+                                                                                              ẋ = f (x, u, θ)
+resistance to the change in rotor speed by exchange active power with                                                                                        (6)
+                                                                                                y = h(x, θ)
+the power system. With high penetrations of CIGs, the definition of
+inertia needs to be changed considering the different power control
+                                                                                            where, x, y, and θ are the state variables, algebraic variables, and the
+methods of CIGs.
+                                                                                            parameters of the SG, respectively; f and h are nonlinear vector-valued
+                                                                                            functions; and u denotes the vector of control inputs. Note that inertia
+2.2. Inertia considering CIGs                                                               constant is included in the parameters θ, and to estimate it, the objective
+                                                                                            function is [32]:
+    In power converter-dominated power systems, a large number of SGs                                    ∫
+are replaced by CIGs; however, CIGs are initially inertia-free because of                   min j(θ) =
+                                                                                                       1 T0
+                                                                                                                  y ‖ dt
+                                                                                                             ‖y − ̂                                                 (7)
+their operational characteristics. Among these CIGs, wind, and PV                                      2 0
+generations are the most promising sources [24]; however, the
+maximum power point tracking control is used [25,26], which prevents                        where ̂ y is the calculated values based on estimated θ, and T0 is the
+wind and PV generation from providing active power support to coun­                                                               y and y.
+                                                                                            length of the dynamic trajectories of ̂
+teract the frequency change [27]. Note that doubly-fed induction gen­                          The induction motor also provides inertia after a disturbance; how­
+erators (DFIGs) have been widely applied due to their variable speed                        ever, there are few works in the literature on that. These are estimated
+constant frequency operation capacity [28]. Though DFIGs have                               using experiments [33,34] or a parameter identification approach
+rotating inertia from wind turbines, that is isolated by power converters.                  similar to Eq. (7) [35]. This subsection illustrates only model-based
+    Although CIGs typically do not have three frequency response pro­                       inertia estimation for SGs.
+cesses like SGs, including inertia response, primary frequency response
+via speed-governor control, and AGC, a virtual inertia response can be                        (1). Single SG inertia estimation: In [36], the extended Kalman filter
+conducted through the control of power converters [29]. Therefore, the                             is used to identify the inertia constant using the simplified
+non-rotating inertia can be obtained from CIGs through suitable control                            generator model. The least-squares [37,38], optimization tech­
+methods. Assuming there are NCIG CIG units with virtual inertia control                            nique [39], and various Kalman filter methods [40-42] are also
+in the power system, the definition of inertia considering CIGs can be                             applied to identify the inertia constant in an SG subject to large
+obtained as [23,30]:                                                                               disturbances. Following their work, an inertia estimation tech­
+                                                                                                   nique based on a Kalman filter for SGs with different controllers is
+                                                                                                   proposed in [43-45]; however, they are limited to the reduced-
+                 (SGs)                    (CIGs)
+      ⏞̅̅̅̅̅̅̅̅̅̅⏟⏟̅̅̅̅̅̅̅̅̅̅⏞
+      ∑NSG                      ∑NCIG ⏟⏟̅̅̅̅̅̅̅̅̅̅̅ ⏞
+                                ⏞̅̅̅̅̅̅̅̅̅̅̅
+                 H  SG,i SB,i +              HCIG,j SB,j                                           order generator model. Extensions of them to the detailed
+                                                                                  (4)
+            i=1                       j=1
+Heq =        ∑NSG              ∑NCIG                                                               model of SGs are done in [46-48], where both the balanced
+                  i=1 SB,i +    j=1 SB,j
+                                                                                                   [46,47] and unbalanced operation conditions [48] are
+leading to a more general swing equation as:                                                       investigated.
+
+       dΔωeq
+2Heq         = ΔPm − ΔPe − Deq Δωeq                                               (5)                                                                      Single SG Inertia
+         dt                                                                                                                                                   Estimation
+                                                                                                                           Model-based Inertia
+where Δωeq is the deviation of the equivalent frequency; Deq is the                                                           Estimation
+                                                                                                                                                       Regional System Inertia
+                                                                                                Inertia Estimation                                           Estimation
+          Table 1                                                                                  Approaches                                            Ambient Data-based
+          The inertia Constant of different types of power plants.                                                                                        Inertia Estimation
+                                                                                                                           Measurement-based
+             Power plant type                              Inertia Constant (s)
+                                                                                                                           Inertia Estimation
+                                                                                                                                                         Large Disturbance-
+             Hydro                                         1.75–4.75
+                                                                                                                                                       based Inertia Estimation
+             Nuclear                                       4
+             Thermal                                       2–10
+                                                                                                        Fig. 3. Classification of inertia estimation approaches.
+
+                                                                                        3
+B. Tan et al.                                                                                 International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+  (2). Regional system inertia estimation: To reduce the computational             trical power deviation. This is because the generator governor has a
+       complexity of solving differential-algebraic equations (DAEs)               longer response time than the inertial response. Subsequently, the me­
+       with many SGs, the dynamic equivalent of SGs that have co­                  chanical power maintains a steady state or presents only an extremely
+       herency is developed [49]; see Fig. 4. In other words, those SGs            small change in the inertial process [62]; therefore, to illustrate the
+       are taken as an equivalent SG, and this allows us to estimate the           frequency dynamics during the inertial response, Eq. (5) can be
+       equivalent inertia of a regional system. In [50,51], the dynamic            rewritten as:
+       equivalent of a generator and a load in parallel are constructed,
+                                                                                          dΔωeq
+       and their equivalent parameters are identified through the ge­              2Heq         = − ΔPe                                                                 (8)
+                                                                                            dt
+       netic algorithm. Along the same lines, an analytical dynamic
+       equivalencing framework is developed in [52] for two-area and                  Note that the damping term is too small to be neglected when per­
+       three-area power systems, but it is not suitable for multiarea              forming inertia estimation.
+       power systems with more than three areas. To address that, the                 After a disturbance, some loads are frequency-dependent and
+       dynamic equivalent of multiarea power systems is achieved in                voltage-dependent. This can affect the electrical power deviation, ΔPe .
+       [53,54] by decoupling the estimation process into two stages: the           Further, the size of the disturbance is a critical factor in affecting the
+       mechanical parameter (such as the inertia constant) estimation is           electrical power deviation; thus, (8) is further converted to be [63]:
+       followed by the electrical parameter (such as impedance) esti­                     dΔωeq
+       mation, whereas [55,56] establish the dynamic equivalent of                 2Heq         = − (ΔPL + ΔPdist )                                                     (9)
+                                                                                            dt
+       each area by obtaining the mathematical relationship between
+       the dynamic parameters (inertia constant and damping factor)                where ΔPe = ΔPL +ΔPdist and ΔPL represents the power variations of
+       and the electromechanical oscillation parameters extracted from             frequency-independent and voltage-independent loads. ΔPdist is the size
+       phasor measurement unit (PMU) measurements. Further, the                    of the disturbance. Generally, in some cases—such as generator tripping,
+       mixed external equivalent (SGs + loads) of an area is proposed in           load rejection, and outage of a feeder or a DC-link connection—the size
+       [57] by merging the unknown parameters of different compo­                  of the disturbance can be known. From Eq. (9), the accurate inertia
+       nents into DAEs.                                                            estimation is mainly determined by the change rate of rotor speed and
+                                                                                   the electrical power deviation. Because the change rate of the rotor
+    The model-based methods have been extensively used for the inertia             speed is unavailable in PMU measurements, the change rate of the
+estimation of SGs, but the estimation accuracy depends on the model                generator terminal frequency—namely, the ROCOF—is used as a proxy.
+accuracy. Specifically, the equivalent inertia estimation of a regional            As a result, Eq. (8) is reformulated into 2Heq dΔfb /dt = − ΔPe , where fb is
+power system relies on a suitable area division based on SG coherency.             the generator terminal frequency. The overall process of large
+Also, they might not be able to estimate the virtual inertia provided by           disturbance-based inertia estimation is shown on the left-hand side of
+CIGs if the dynamics of CIGs are not emulated by the swing equations or            Fig. 5.
+if the control schemes are unknown. Note that model-based virtual
+inertia estimation of non-synchronous devices is performed in [58,59]                (1). ROCOF estimation: If ROCOF is directly calculated by the dif­
+with frequency divider formula [60], which needs only the network                         ferential of frequency measurements, it is prone to noise [64].
+admittance matrix and internal reactance obtained by Thevenin equiv­                      Therefore, alternative approaches are developed to eliminate
+alent. However, the transmission line and the transformer parameters                      noise and sharp transient-type changes in frequency measure­
+are always affected by uncertainties, leading to an imprecise network                     ments, yielding a more accurate estimation of ROCOF. A fifth-
+admittance matrix. Furthermore, the internal reactance of CIGs is                         order polynomial for the frequency response before the ROCOF
+difficult to identify. This motivates the measurement-based methods.                      estimation is first proposed in [65], whereas [66] assumes the
+                                                                                          average system frequency ̃f(t) to be:
+3.2. Measurement-based inertia estimation                                          ̃f (t) = k[1 + αe− βω1 t sin(ω2 t + ϕ)]                                            (10)
+
+    The development of wide-area measurement systems leveraging                    where k, α, β, ω1 , ω2 , ϕ are the unknown parameters. The curve fitting
+Global Positioning Systems provides massive real-time measurements to              [65,66] is performed using linear least-squares so that the impacts of
+enable wide-area monitoring and control applications [61]; thus,                   transients and noise on the ROCOF estimation can be minimized; how­
+different inertia estimation strategies using PMU measurements have                ever, the ROCOF estimation is affected by the frequency measurements
+been proposed. In this section, these strategies are discussed and cate­           beyond the inertial response. Thus, a 500-ms sliding window is
+gorized from the perspective of using large disturbances or ambient                employed to sample measurements in the time interval of 1 s after the
+data.                                                                              disturbance [67], which avoids the impacts of the primary response.
+                                                                                   Following that work, [68] proposes a variable-order polynomial fitting
+   (1) Large disturbance-based inertia estimation                                  for frequency response so that the adaptivity of the curve fitting is
+                                                                                   increased. Further, a linear frequency model is established to reduce the
+   When power systems are subject to a large disturbance, the power                complexity of the curve-fitting model [69], which allows for the use of a
+imbalance in the inertial response stage is caused mainly by the elec­             short data window for ROCOF estimation. In [70], an equivalent second-
+                                                                                   order homogeneous differential equation is built to reconstruct the fre­
+    Area 1                        Area 3          Area 1             Area 3        quency deviation signal in a bus with the equivalent modes, avoiding the
+                                                                                   selection of a time window and the impacts of a phase step error. There
+                                                                                   is another kind of ROCOF estimation method based on the low-pass
+                                                            Power                  filter. To eliminate the transient sharp change and noise in frequency
+                                            Dynamic         System                 signals, a low-pass filter is employed to isolate the dominant system
+                                           Equivalent                              inertial frequency response [18,72,73], whereas [74] combines the low-
+                  Power
+                  System                                                           pass filter with the curve fitting to make a trade-off between the removal
+                                                                                   of oscillations and the minimum deviation between the original signals
+    Area 2                         Area 4          Area 2            Area 4
+                                                                                   and the processed signals; however, the low-pass filter introduces a time
+  Fig. 4. Illustration of the dynamic equivalent of a regional power system.       delay.
+
+                                                                               4
+B. Tan et al.                                                                              International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+
+                        Large Disturbance-based Inertia Estimation                        Ambient Data-based Inertia Estimation
+
+                     Frequency                               Power                       The Continuous                    The Continuous
+                 Measurements during                  Measurements during               Ambient Frequency                  Ambient Active
+                  Inertial Response                    Inertial Response                 Measurements                    Power Measurements
+                              Measurements Processing,
+                                   i.e., Filtering or
+                                 Polynomial Fitting.
+                                                   Disturbance Power                         Build The Mathematical Relationship
+                Frequency Estimation
+                                                       Estimation                           between The Frequency and The Active
+                                                                                               Power, i.e., Identification Model
+                               Derivation
+                                                                                           Extract Inertia from
+                  ROCOF Estimation                                                          The Mathematical
+                                                                                              Relationship
+                                                        Inertia Estimation                                Continuous Inertia
+                                                          based on (8)                                       Estimation
+
+                                            Fig. 5. The general process for measurement-based inertia estimation.
+
+
+  (2). Disturbance power estimation: The accuracy in power imbal­                 this line, [81] uses ambient frequency deviation and active power de­
+       ance estimation also has huge impacts on the inertia estimation.           viation to build a multi-input–multi-output ARMAX model, which rep­
+       In [75], the electrical power deviation at the instant after the           resents a combined model of the inertial response and the primary
+       disturbance is used to perform the inertia estimation of a single          response. This allows for estimating the system inertia from the impulse
+       SG. To eliminate the impacts of noise, [72] and [73] employ two            response of the model. A closed-loop identification model shown in [82]
+       sliding data windows to filter the noise in the active power before        is proposed to perform online system inertia estimation, but it requires a
+       and after the disturbance, respectively. A fifth-order polynomial          well-designed probing signal. The system inertia estimation is denoted
+       is chosen to perform active power trajectory fitting at all gener­         as a regression model in [83] and can be solved by dynamic regressor
+       ator terminals [68]; however, they assume that the electrical              extension and mixing. To estimate the inertia of the regional power
+       power can be measured at every terminal bus, which might not be            system, [84] develops an online estimation of the effective inertia in
+       practical. Thus, in [76], the inertia of the local area power system       each area by adopting the values of inter-area oscillation modes calcu­
+       is obtained by applying a boundary power deviation to Eq. (8),             lated from ambient data. Further, a dynamic model for each generator is
+       relaxing the assumption that the electrical power can be                   identified in [85], which relates the active power and bus frequency.
+       measured at each bus. Further, in [63], the change of the                  Then, the inertia of each generator is extracted by applying a unit step
+       aggregated load and the size of the disturbance are taken to               signal to the identified model. This work is later extended to the bus
+       represent the electrical power deviation, where the change in the          inertia distribution estimation using the mathematical relationship be­
+       aggregated load is depicted according to the overall voltage               tween the bus frequency and the generator rotor frequency [86].
+       profile, Vs , of the power system, see Eq. (11).                               The overall process of ambient data-based inertia estimation is
+                                                                                  shown on the right-hand side of Fig. 5. Compared with other methods,
+ΔPL = PL0 (Vs − 1)                                                     (11)
+                                                                                  the ambient data-based approaches can perform continuous estimation
+where PL0 is the total load before the disturbance. This work is extended         of inertia; however, minutes of data are needed to identify the dynamic
+considering a small power change caused by the frequency dynamics                 model. The comparisons among different methods for inertia estimation
+associated with the governors [77]. Because the aggregation of the                are further summarized in Table 2.
+components is performed, it can calculate only the effective inertia of
+the power system.                                                                   (3) Discussions of challenges and potential solutions
+    Once the disturbance happens, inertia can be estimated in seconds.
+But because the large disturbance-based inertia estimation relies on the             Although measurement-based inertia estimation methods are suit­
+occurrence of transient events, it might not be implemented to achieve            able for real-time inertia calculation, there is a key challenge limiting
+continuous awareness of the inertia because the transient events are              their application. Both are essentially based on the swing equation, so
+infrequent. Further, during the disturbance, the inertial response is             the rotor speed of SGs must be known; however, the rotor speed is
+difficult to distinguish from the primary response, especially when the           approximated by the corresponding generator terminal bus frequency in
+time delay needs to be included in the virtual inertial control by the            the existing literature—this is because the measurements of the gener­
+CIGs. The next section discusses ambient data-based inertia estimation.           ators’ rotor speed and angle are not available [87]. Indeed, this
+                                                                                  approximation could lead to large errors, which is explained next.
+   (2) Ambient data-based inertia estimation
+                                                                                    (1). Terminal frequency errors in the presence of large distur­
+    Ambient data obtained from PMUs reflect the stochastic system                        bances. The generator’s rotor speed is one of the true state var­
+response time series caused by random load and renewable energy                          iables that govern the DAEs of power systems, so it does not
+changes [78,79]. The ambient data-based methods are developed for                        change instantly; however, spikes caused by a disturbance—e.g.,
+system inertia estimation as well as bus inertia estimation. In [80], the                a short-circuit fault—lie in the generator terminal bus frequency
+equivalent inertia estimation using the Markov Gaussian method is                        because it is an algebraic variable derived by taking the deriva­
+proposed, where the model is trained to extract the hidden relationship                  tive of the phase angle with respect to time. This leads to a large
+                                                                                         error in the ROCOF calculation. Take the simulation results from
+between the average frequency variations and the system inertia. Along
+
+                                                                              5
+B. Tan et al.                                                                                   International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+Table 2                                                                                  (3). The impacts of measurement issues on power imbalance
+Comparisons between different methods for inertia estimation.                                 calculation. As illustrated in Section 3.2, the influence of mea­
+    Estimation           Estimation   Advantages         Disadvantages                        surement noise on the power imbalance estimation can be miti­
+    Category             Window                                                               gated; however, there can be bad data and missing data, which
+    Model-based          Seconds to   • Explicitly       • Dependent on                       could significantly reduce the precision of the power imbalance
+     inertia             tens of        mathematical       modeling and large                 determination. Further, not all buses are equipped with PMUs, so
+     estimation          seconds        expression         disturbance                        regional system inertia estimation can be challenging. More
+                                                         • Limited to the                     research is needed to estimate the power imbalance when esti­
+                                                           inertia estimation
+                                                           of SGs
+                                                                                              mating the regional system inertia.
+                                                         • Suffering from
+                                                           parameter                   4. Virtual inertia estimation
+                                                           uncertainties
+    Measurement-         Seconds      • Model-free       • Difficult to estimate
+     based inertia                    • Fast               ROCOF
+                                                                                          To mitigate frequency instability issues caused by the integration of
+     estimation using                                    • The boundary                CIGs, virtual inertia emulation (VIE) is widely studied to increase the
+     large                                                 between inertial            inertia level in the power system [89]. VIE can be implemented via
+     disturbance data                                      response and                appropriate control strategies on converters. To quantify the entire
+                                                           primary response is
+                                                                                       inertia of power systems, VIE must be considered. However, there is
+                                                           unclear
+                                                         • Dependent on large          limited work on virtual inertia estimation. Therefore, this section fo­
+                                                           disturbance                 cuses on defining VIE and proposes potential methods for its
+                                                         • Using generator             quantification.
+                                                           terminal bus
+                                                           frequency as a
+                                                           proxy for generator         4.1. Brief summary of VIE methods
+                                                           rotor speed
+    Measurement-         Minutes      • Model-free       • Using generator
+     based inertia                    • Continuous         terminal bus
+                                                                                         (1) Direct inertial control-based VIE
+     estimation using                   tracking of        frequency as a
+     ambient data                       inertia            proxy for generator            Synthetic inertia - (SIC-) based VIE is performed based on the ROCOF
+                                                           rotor speed                 and frequency deviation to realize the dynamic frequency regulation
+                                                         • Vulnerable to
+                                                                                       [90]. Its main control strategy is based on Eq. (13):
+                                                           measurement noise.
+
+.                                                                                             Pc = Pref + ΔP
+                                                                                                      dfb                                                               (13)
+                                                                                        = Pref − Kd       − Ke (fb − fn )
+         the IEEE 39-bus power system as an example [88]. When a three-                               dt
+         phase short circuit applied on Bus 9 clears by removing line 9–39
+                                                                                       where Pref is the reference of active power; ΔP is the change of active
+         after 0.33 s, Fig. 6(a) shows that there are spikes in the calculated
+         terminal bus frequency. This greatly affects the accuracy of the              power; and Pc is the active power controlled by the converter. The ter­
+                                                                                       minal frequency, fb , can be obtained from the terminal voltage angle
+         ROCOF calculation.
+    (2). Deviation between the rotor speed and the generator ter­                      using a phase-locked loop (PLL) [91], whereas fn is the nominal fre­
+                                                                                       quency in the power system. Kd is the coefficient of the ROCOF loop, and
+         minal frequency. According to the frequency divider formula
+         [60], the relationship between the rotor speed and the generator              Ke is the coefficient of the droop loop. The control scheme is illustrated
+         terminal bus frequency can be described by:                                   in Fig. 7, where Ṽ is the terminal voltage phasor.
+                                                                                           SIC-based VIE has been widely used in CIG applications. For wind
+Δωg = Δfb − xeq
+                   dPe
+                                                                            (12)       generations, the coefficients Kd and Ke are tuned according to the
+                    dt                                                                 minimum frequency nadir and the maximum ROCOF in [92], whereas
+                                                                                       [93] calculates them from the viewpoint of protecting the wind turbine
+where xeq is the equivalent generator internal reactance. For example,
+                                                                                       rotor from stalling. Further, because the coefficients are constant and
+for the round rotor generator, the d-axis transient reactance, xd , equals
+                                                                       ′
+
+                                                                                       thus lack adaptability during the inertia contribution, the dynamic
+xeq . Δfb is the generator terminal bus frequency. According to Eq. (12),
+                                                                                       adaptive coefficient Ke -based inertial control is presented in [94,95]. In
+the larger the value of xeq , the greater the difference between the rotor             [94], Ke is obtained with a function of ROCOF so that the ROCOF loop
+speed and the terminal bus frequency; see Fig. 6(a) and Fig. 6(b).                     can be merged into the droop loop to overcome the drawbacks in each
+Therefore, to eliminate the terminal frequency error, an alternative way               loop. Ke in [95] is calculated using the power margin of the wind turbine
+is to directly estimate the rotor speed.                                               generator to avoid over-deceleration. For PV generation, the SIC-based
+                                                                                       VIE is developed mainly by using energy storage or the energy from the
+                                                                                       DC-link capacitor. In [96], the energy storage is used to provide SIC-
+                                                                                       based VIE in PV systems, and the size of the energy storage is also
+                                                                                       determined considering the maximum allowed frequency deviation
+                                                                                       during the disturbance. In addition to the energy storage, the energy
+                                                                                       from the PV DC-link capacitor is further used to provide inertia support
+                                                                                       in [97], though this requires PV to work below the maximum power
+
+
+
+
+                         (a)                                (b)
+Fig. 6. Terminal bus frequency under different fault conditions: (a) xd =
+                                                                              ′
+
+
+
+0.12pu and the fault line is 9–39; (b) xd = 0.006pu and the fault line is 9–39.                          Fig. 7. The control scheme of SIC-based VIE.
+                                        ′
+
+
+
+
+                                                                                   6
+B. Tan et al.                                                                                       International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+point mode. Because energy storage is expensive, especially for small             Assuming that the time delay in the VIE control is ΔT and that its valid
+productions, the potential energy from the DC-link capacitor is extracted         response is activated during the time shown by the dotted line in Fig. 8,
+to perform the inertia emulation to reduce the cost and to improve the            it was found that some overlapping might exist in the primary response
+performance of VIE [98]. The DC-link capacitor and PV systems with                of SGs and the VIE response of CIGs. This results in challenges in inertia
+suboptimal operation can also be coordinated for dynamic frequency                estimation, especially for regional systems with both SGs and CIGs. From
+regulation [99]. In [100], only PV systems are employed to provide SIC-           Section 4.1, it is known that the time-varying VIE can be deployed for
+based VIE, but PV systems should maintain sufficient power reserve for            CIGs. To accurately quantify the available inertia, it is vital to extract the
+that.                                                                             real-time inertia supplied from the CIGs themselves. The next subsection
+                                                                                  discusses the inertia estimation scheme for individual and aggregated
+   (2) Virtual synchronous generator-based VIE                                    CIGs.
+
+    Virtual synchronous generator- (VSG-) based VIE emulates the SG                           (1) Individual CIG inertia estimation
+model in the control algorithm of the coupling converter so that CIGs
+behave like an electrical rotating machine providing virtual inertia.                 CIGs are typically integrated into power systems using converters;
+VSG-based VIE can be achieved by controlling the charging or dis­                 see Fig. 9. A PV system can be equipped with an energy storage device or
+charging of the storage devices or by acquiring excessive energy from             operated in non-maximum power point mode to provide inertia. For the
+inertia-free CIGs, such as PV and wind generation, both type 3 and 4.             energy storage device, its capacity and state of charge (SOC) determine
+Generally, this control strategy can be divided into 1) grid-forming              the available energy, which further limits the amount of virtual inertia
+control and 2) grid-following control [101], but the core component               that can be emulated via controls; the DC-DC converter is a boost
+of the VSG-based VIE is the swing equation with the damping term, i.e.,           chopper, which regulates the charging and discharge rate of energy
+[102]:                                                                            storage device [110]. This also posts some limits on the virtual inertia
+                                                                                  emulation control. In contrast, the full-converter wind turbine (FCWT)
+                     dωVSG
+Pin − Pout = 2HVSG         + DVSG ΔωVSG                               (14)        [111]and DFIG perform VIE by controlling the grid-side converter and
+                      dt
+                                                                                  rotor-side converter by releasing the kinetic energy stored in the rotor.
+where HVSG is the virtual inertia; DVSG is the damping factor; ωVSG is the        Fig. 8 shows that PV systems and FCWTs are completely decoupled from
+virtual rotor speed; Pin is the virtual shaft power; and Pout is the              the power system, but DFIGs are not; thus, with different types of CIGs
+measured power output. Thus, the inertial characteristic of an SG is              and VIE controls, it is important to develop various approaches for
+mimicked by the VSG.                                                              inertia tracking, which are summarized in Table 3.
+    Increasing numbers of CIGs are being connected to power systems,                  Since DFIGs are still directly connected to the power system, their
+leading to a significant reduction in inertia. A VSG is a promising               inertia can be estimated by obtaining rotor speed no matter which type
+approach to providing VIE to help regulate frequency [103,104].                   of the VIE control is used; however, works on the rotor speed estimation
+Because the simplified model of an SG is embedded in converters, a VSG            of DFIGs are still limited because of their increased complexity
+has the advantage of quickly adjusting the VIE parameters to obtain               compared to SGs [112]. Though the extended Kalman filter, the un­
+better performance on the frequency response; thus, variable inertia can          scented Kalman filter, and the unscented particle filter-based dynamic
+be achieved during operations. Motivated by that, an alternating inertia          state estimation (DSE) have been developed for DFIG rotor speed esti­
+control scheme is designed in [105], where the switch between the large           mation [112-115], the estimation accuracy needs to be further
+inertia constant and the small inertia constant is defined according to the       improved. VIE control should be also included for the DSE of DFIG. On
+relative virtual rotor speed. The damping and stability effects of the            the other hand, the DIFG model complexity might be very high and is
+alternating inertia control scheme are further clarified in [106] with the        subject to various sources of uncertainty, a reduced-order model might
+transient energy function analysis. Note that the inertia in these works is       be developed for rotor speed estimation without a loss of accuracy.
+assumed to be constant during each time switch interval. The authors in           Robust DSE is needed to be able to filter out the noise and suppress
+[107] and [108] develop the self-adaptive VIE and virtual damping                 model uncertainties.
+control together to mitigate ROCOF and the frequency deviation while                  Compared with DFIGs, PV systems and FCWTs are decoupled from
+reducing the oscillations.                                                        the grid, so different methods are needed for inertia estimation. With
+                                                                                  SIC-based VIE, the core step is to obtain an accurate terminal frequency
+   (3) Limitations of VIE model                                                   estimation so that the coefficients of SIC-based VIE can be calculated.
+                                                                                  But how to track the time-varying coefficients is still an open problem.
+   VIE model can behave like input-output dynamics of SGs, so it is               With VSG-based VIE, this means that PV systems and FCWTs behave like
+compatible with the legacy of power system. Though emulating inertial             SGs, so the virtual rotor speed in VSGs can be used to conduct inertia
+response is advocated for CIGs to support frequency, there are some
+limitations due to the limited capacity of converters [8]. On one hand,
+there are actuation delays, which can be up to 100 ms introduced by
+signal processing (such as PLL) and control loops in converters; on the
+other hand, VIE control is subject to current limitation during post-                                                < 10 s         10 s -30 s       30 s-30 mins
+                                                                                                                           VIE
+contingency dynamics due to the limited current constraints of con­                                                      Response
+verters. Thus, VIE model has limited capability of imitating the inertial
+                                                                                  Frequency (Hz)
+
+
+
+
+                                                                                                     Disturbance          of CIG
+response of SGs and the complexity of the model is further increased.                                               Inertial        Primary      Secondary
+This calls for the development of new inertia estimation techniques.                                               Response         Response     Response
+                                                                                                                     of SG           of SG         of SG
+
+
+
+4.2. Inertia estimation for CIGs with VIE control
+
+    Different from SGs, the CIGs can leverage the PLL and inner-loop
+current control to achieve fast frequency control; however, these con­                                               T     A
+trol schemes usually introduce a time delay, i.e., PLL, which means that
+the VIE control is not as quick as the physical rotating inertial response.                          Fig. 8. VIE response of CIGs during frequency response.
+
+                                                                              7
+B. Tan et al.                                                                                          International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+                                                                                                  To address this issue, an alternative way to achieve this is to obtain
+                                 DC                      DC
+                                                                                              the aggregated inertia from other devices, such as SGs and induction
+                PV                    DC                       AC       Grid                  motors using a limited number of measurements. Once the inertia from
+                                                                                              these devices is determined and the regional system inertia is estimated
+                                                                                              via the boundary information—such as the boundary power and the
+            Energy               DC
+                                                                                              boundary frequency—the inertia provided by the aggregated CIGs can
+            Storage                                                                           be obtained by subtracting the inertia of other devices from that of the
+                                      DC
+            Device                                                                            regional system. On the other hand, for a large wind or PV power plant
+                                                                                              with many small generators, an equivalent model that captures the
+                                           (a)                                                swing equation responses can be inferred, and advanced system iden­
+                                                                                              tification approaches should be proposed to estimate the aggregated
+            Permanent Magnet                                                                  inertia for them. Note that for a large wind or PV power plant, not all
+          Synchronous Generator                                                               small generators are online or functioning properly, leading to time-
+                                                                                              varying aggregated inertia. This calls for the development of recursive
+                                    RSC                     GSC                               estimation approaches to track time-varying aggregated inertia, such as
+                                                                                              recursive least squares and Kalman filter-based DSE.
+                                                                               Grid
+                                                                                              5. Conclusion and future work
+                                           (b)
+                                                                                                  This paper presents an overview of inertia definitions as well as the
+                                                                                              estimation methods for SGs and CIGs. The approaches in estimating SGs
+                                                                                              have been categorized into model-based and measurement-based
+                         Induction Generator                                                  methods. Individual-level and system-level inertia estimation is also
+                                                                                              discussed. The advantages and disadvantages of different categories of
+                                                                             Grid             inertia estimation methods are highlighted. This paper also offers a
+                                                                                              unique potential framework to quantify and track virtual inertia from
+                                                                                              CIGs. This paper can serve as a guideline for researchers in the area of
+                              RSC                  GSC                                        inertia estimation.
+                                                                                                  Although some progress has been obtained, there are many open
+                                                                                              problems, and some of them are discussed next:
+                                           (c)
+Fig. 9. Block diagram for different types of CIGs: (a) PV and energy storage                   • Robust estimation of rotor speed and virtual internal frequency:
+system [110]; (b) Full converter wind turbine (Type-4) [111]; (c) Doubly-fed                     Among various inertia estimation methods, SG terminal frequency is
+induction generator (Type-3) [28].                                                               usually used as a proxy of rotor speed. This can lead to large errors, as
+                                                                                                 illustrated in Section 3.3; thus, it is necessary to develop proper
+                                                                                                 approaches for rotor speed estimation for SGs or virtual internal
+Table 3                                                                                          frequency for VIE-based CIGs. For SGs, the estimation for the rotor
+Proposed approaches for inertia estimation of CIGs.                                              speed should reach an acceptable accuracy as soon as possible (i.e.,
+  The type of CIG        The type of CIG VIE     The key requirements for inertia                2–3 s) because the inertia estimation of SGs is affected by the vague
+  inertia estimation     control                 estimation                                      boundary between the inertial response and the primary response.
+  Individual CIG         SIC-based VIE of PV     Tracking the time-varying                       Using the ambient measurements, an alternative way to perform
+    inertia estimation   system and FCWT         coefficients                                    inertia estimation for SGs might be to reconstruct rotor speed and the
+                         All types of VIE        Estimating rotor speed via DSE                  active power, such as the Koopman operator approach [117], but
+                         control of DFIG
+                                                                                                 measurement issues—i.e., noise and bad data—need to be carefully
+                         VSG-based VIE of        Estimating virtual rotor speed via
+                         PV system and           DSE
+                                                                                                 addressed. For VIE-based CIGs, the control details are usually not
+                         FCWT                                                                    known in practice, so the virtual internal frequency estimation for
+  Aggregated CIG         All types of VIE        Using total regional system inertia to          the black box should be formulated. Advanced system identification
+   inertia estimation    control for CIGs        subtract the inertia from other                 approaches and DSE are needed. Machine learning-based methods
+                                                 devices
+                                                                                                 might also be developed to identify the relationship between inertia
+                                                                                                 response and measurements after disturbances [118]. Reduced-order
+estimation. This requires an accurate estimation of the virtual rotor                            models for CIGs can be good candidates that allow us to develop
+speed from measurements. DSE-based approaches can be good candi­                                 optimization- or DSE-based methods in estimating and tracking time-
+dates for that. Other signal-processing-based parameter identification                           varying virtual inertia from CIGs. The impacts of different control
+methods can also be developed.                                                                   strategies and operating conditions on CIGs’ inertia should be care­
+                                                                                                 fully investigated.
+   (2) Aggregated CIG inertia estimation                                                       • Inertia estimation for CIGs using ambient measurements or
+                                                                                                 local signal perturbations: The ambient measurement or local
+    Individual inertia estimation model can provide a comprehensive                              signal perturbation-based inertia estimation is promising in quanti­
+insight for the temporal-spatial inertia distribution. However, the indi­                        fying the inertia in power systems, whereas other approaches heavily
+vidual inertia estimation may not be very accurate or available due to                           depend on the occurrence of large disturbances, and accurate and
+the lack of sufficient number of measurements or inaccurate model. For                           detailed models are needed. On one hand, the existing works require
+some applications, we may be interested in the inertia available from the                        minutes of measurements to obtain an accurate estimation of inertia.
+aggregated CIGs at a regional level. Performing the inertia estimation for                       Determining the trade-off between computational efficiency and
+each CIG and adding them together can be challenging and time-                                   accuracy needs to be addressed, i.e., the selection of appropriate
+consuming.                                                                                       measurement channels and time windows. The control setting points
+                                                                                                 of CIGs can be changed strategically to produce perturb signals for
+
+                                                                                          8
+B. Tan et al.                                                                              International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+
+   inertia identification. The magnitudes, as well as the lengths of the          References
+   perturbations, must be properly designed. CIGs have much faster
+   response speeds than SGs. When quantifying the system inertia, how              [1] Hatziargyriou N, et al. Definition and classification of power system stability
+                                                                                       revisited & extended. IEEE Trans Power Syst Jul. 2021;36(4):3271–81.
+   to effectively distinguish the responses from SGs and CIGs for proper           [2] WWEA. Focus on renewable energy has to be core element of a strategy to restore
+   inertia estimation would be important in achieving high accuracy.                   and green the global economy; 2020. [Online]. Available: https://wwindea.org/
+   Advanced clustering or machine learning approaches can be devel­                    blog/2020/04/16/world-wind-capacity-at-650-gw/.
+                                                                                   [3] PV-magazine. World now has 583.5 GW of operational PV; 2020. [Online].
+   oped to identify the essential patterns for SGs and CIGs so that inertia            Available: https://www.pv-magazine.com/2020/04/06/world-now-ha
+   quantifications of them are not cross-affected.                                     s-583-5-gw-of-operational-pv/.
+ • Inertia estimation uncertainty quantification: Because of the                   [4] Vittal V, McCalley JD, Anderson PM, et al. Power system control and stability.
+                                                                                       Hoboken, NJ, USA John: Wiley & Sons; 2019. p. 13–6.
+   stochasticity and uncertain nature of CIGs, the inertia estimation              [5] Othman MH, Mokhlis H, Mubin M, et al. Progress in control and coordination of
+   outcomes also contain uncertainties. Providing confidence intervals                 energy storage system-based VSG: a review. IET Renew Power Gener Feb. 2019;
+   for the estimated inertia would be essential to justify the estimation              14(2):177–87.
+                                                                                   [6] Arani MFM, El-Saadany EF. Implementing virtual inertia in DFIG-based wind
+   accuracy. Probabilistic estimation methods or variance-based anal­
+                                                                                       power generation. IEEE Trans Power Syst 2013;28(2):1373–84.
+   ysis for an estimator need to be developed so that the mean and its             [7] Wilson D, et al. Measuring effective area inertia to determine fast-acting
+   uncertainties can be derived.                                                       frequency response requirements. Int J Electr Power Energy Syst Dec. 2019;113:
+ • Spatial-temporal inertia distribution analysis: Because increasing                  1–8.
+                                                                                   [8] Milano F, Dörfler F, Hug G et al. Foundations and challenges of low-inertia
+   numbers of CIGs are equipped with VIE controllers, the virtual                      systems. In: 2018 Power Systems Computation Conference (PSCC), Dublin,
+   inertia varies all the time. For instance, if a PV system or wind                   Ireland; 2018. p. 1–25.
+   generator is equipped with adaptive VIE, the virtual inertia will               [9] Winter W, Elkington K, Bareux G. Pushing the limits: Europe’s new grid:
+                                                                                       Innovative tools to combat transmission bottlenecks and reduced inertia. IEEE
+   change with the system operating conditions. Because generators                     Power Energ Mag Dec. 2014;13(1):60–74.
+   that provide inertia are placed at different locations, inertia is also        [10] 9 August 2019 power outage report. Ofgem, Tech. Rep.; Jan. 2020.
+   spatially distributed. In other words, inertia is featured with the            [11] Update Report - Black System Event in South Australia on 28 September 2016.
+                                                                                       AEMO, Tech. Rep.; 2016.
+   spatial-temporal distribution characteristic. Existing works mainly            [12] Daly P, Flynn D, Cunniffe N. Inertia considerations within unit commitment and
+   focus on exploring the local or systematic inertia tracking, and more               economic dispatch for systems with high non-synchronous penetrations. In: 2015
+   research is needed to investigate the spatial-temporal inertia distri­              IEEE Eindhoven PowerTech, Eindhoven, Netherlands; 2015. p. 1–6.
+                                                                                  [13] Ulbig A, Borsche TS, Andersson G. Impact of low rotational inertia on power
+   butions on each bus. Also, the relationship between the spatial-                    system stability and operation. IFAC Proc Vol 2014;47(3):7290–7.
+   temporal bus inertia and the generator inertia needs to be better              [14] De La Ree J, Centeno V, Thorp JS, Phadke AG. Synchronized phasor measurement
+   understood. This could be achieved via the frequency divider for­                   applications in power systems. IEEE Trans Smart Grid Jun. 2010;1(1):20–7.
+                                                                                  [15] You S, et al. Non-invasive identification of inertia distribution change in high
+   mula and electromechanical wave propagation theory [117]. This
+                                                                                       renewable systems using distribution level PMU. IEEE Trans Power Sys Jan. 2018;
+   allows us to have both local and global views of frequency changes                  33(1):1110–2.
+   subject to disturbances, significantly enhancing the operator’s situ­          [16] Poolla BK, Bolognani S, Dörfler F. Optimal placement of virtual inertia in power
+   ational awareness.                                                                  grids. IEEE Trans Automatic Control Dec. 2017;62(12):6209–20.
+                                                                                  [17] Heylen E, Strbac G, Teng F. Challenges and opportunities of inertia estimation
+ • Inertia-based applications: Inertia service is free in traditional SG-              and forecasting in low-inertia power systems. Renew Sustain Energy Rev Sep.
+   dominated power systems because SGs instantaneously respond to                      2021;147:111176.
+   power imbalance. The replacement of SGs by CIGs significantly re­              [18] Ashton PM, Saunders CS, Taylor GA. Inertia estimation of the GB power system
+                                                                                       using synchrophasor measurements. IEEE Trans Power Syst Mar. 2015;30(2):
+   duces the system inertia and the virtual inertia provided by CIGs may               701–9.
+   need incentives, e.g., adequately designed ancillary services so that          [19] “EPIC 2.05: inertia response emulation for DG,” Pacific Gas and Electric
+   enough virtual inertia from CIGs can be obtained. This calls for the                Company, Tech. Rep.; 2019.
+                                                                                  [20] Ujjwol T, et al. Virtual inertia: current trends and future directions. Appl Sci
+   development of inertia-constrained unit commitment, inertia-                        2017;7(7):654.
+   constrained optimal power flow for frequency stability assessment,             [21] Tielens P, Van Hertem D. The relevance of inertia in power systems. Renew
+   and stability control by harvesting inertia contributions from CIGs.                Sustain Energy Rev Mar. 2016;55:999–1009.
+                                                                                  [22] Kundur P. Power system stability and control. New York, NY, USA: McGraw-Hill;
+   The availability of online system inertia also allows us to predict the             1994.
+   frequency nadir, benefiting the power reserve planning and pre­                [23] Fernández-Guillamón A, Vigueras-Rodríguez A, Molina-García Á. Analysis of
+   ventive control.                                                                    power system inertia estimation in high wind power plant integration scenarios.
+                                                                                       IET Renewable Power Generation 2019;13(15):2807–16.
+                                                                                  [24] Shah R, Mithulananthan N, Bansal RC, et al. A review of key power system
+                                                                                       stability challenges for large-scale PV integration. Renew Sustain Energy Rev Jan.
+Declaration of Competing Interest                                                      2015;41:1423–36.
+                                                                                  [25] Abdullah MA, Yatim AHM, Tan CW, et al. A review of maximum power point
+                                                                                       tracking algorithms for wind energy systems. Renew Sustain Energy Rev Jun.
+    The authors declare that they have no known competing financial
+                                                                                       2012;16(5):3220–7.
+interests or personal relationships that could have appeared to influence         [26] RSam J, Prasanth, Sudhakar Babu T, Rajasekar N. A comprehensive review on
+the work reported in this paper.                                                       solar PV maximum power point tracking techniques. Renew Sustain Energy Rev
+                                                                                       2017;67:826–47.
+                                                                                  [27] Zhao J, Lyu X, Fu Y, et al. Coordinated microgrid frequency regulation based on
+Acknowledgements                                                                       DFIG variable coefficient using virtual inertia and primary frequency control.
+                                                                                       IEEE Trans Energy Conversion Sep. 2016;31(3):833–45.
+                                                                                  [28] Justo JJ, Mwasilu F, Jung JW. Doubly-fed induction generator-based wind
+    This work was authored in part by the National Renewable Energy                    turbines: A comprehensive review of fault ride-through strategies. Renewable
+Laboratory, operated by Alliance for Sustainable Energy, LLC, for the U.               Sustainable Energy Rev 2015;45:447–67.
+S. Department of Energy (DOE) under Contract No. DE-AC36-                         [29] Ghosh R, Tummuru NR, Rajpurohit BS et al. Virtual inertia from renewable
+                                                                                       energy sources: mathematical representation and control strategy. In 2020 IEEE
+08GO28308. Funding provided by U.S. Department of Energy Office                        International Conference on Power Electronics, Smart Grid and Renewable
+of Energy Efficiency and Renewable Energy Wind Energy Technology                       Energy (PESGRE2020), Cochin, India; 2020. p. 1-6.
+Office. The views expressed in the article do not necessarily represent           [30] Fernández-Guillamón A, Gómez-Lázaro E, Muljadi E, et al. Power systems with
+                                                                                       high renewable energy sources: A review of inertia and frequency control
+the views of the DOE or the U.S. Government. The U.S. Government                       strategies over time. Renew Sustain Energy Rev Nov. 2019;115:109369.
+retains and the publisher, by accepting the article for publication, ac­          [31] Zhou N, Meng D, Lu S. Estimation of the dynamic states of synchronous machines
+knowledges that the U.S. Government retains a nonexclusive, paid-up,                   using an extended particle filter. IEEE Trans on Power Syst Jun. 2013;28(4):
+                                                                                       4152–61.
+irrevocable, worldwide license, to publish or reproduce the published
+                                                                                  [32] Cari EPT, Alberto LFC. Parameter estimation of synchronous generators from
+form of this work, or allow others to do so, for U.S. Government                       different types of disturbances. In: 2011 IEEE Power and Energy Society General
+purposes.                                                                              Meeting, Detroit, MI, USA; 2011. p. 1–7.
+
+
+                                                                              9
+B. Tan et al.                                                                                                      International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+ [33] Ilina ID. Experimental determination of moment to inertia and mechanical losses                     [62] Zhao J, Tang Y, Terzija V. Robust online estimation of power system center of
+      vs. speed, in electrical machines. In: 2011 7th International Symposium on                               inertia frequency. IEEE Trans Power Syst Jan. 2019;34(1):821–5.
+      Advanced Topics in Electrical Engineering (ATEE), Bucharest, Romania; 2011. p.                      [63] Zografos D, Ghandhari M. Power system inertia estimation by approaching load
+      1–4.                                                                                                     power change after a disturbance. In: 2017 IEEE Power & Energy Society General
+ [34] Babau R, Boldea I, Miller TJE, Muntean N. Complete parameter identification of                           Meeting, Chicago, IL, USA; 2017. pp. 1-5.
+      large induction machines from no-load acceleration–deceleration tests. IEEE                         [64] Riepnieks A, Kirkham H. Rate of change of frequency measurement. In: 2016 57th
+      Trans Ind Electron Aug. 2007;54(4):1962–72.                                                              International Scientific Conference on Power and Electrical Engineering of Riga
+ [35] Benšić T, Varga T, Barukčić M, Križanić S, JerkovićŠtil V. Identification of Inertia             Technical University (RTUCON), Riga, Latvia; 2016. pp. 1-5.
+      Constant from Induction Motor Load Transient. In: 2019 International IEEE                           [65] Inoue T, Taniguchi H, Ikeguchi Y, et al. Estimation of power system inertia
+      Conference and Workshop in Óbuda on Electrical and Power Engineering                                    constant and capacity of spinning-reserve support generators using measured
+      (CANDO-EPE), Budapest, Hungary; 2019. p. 55–60.                                                          frequency transients. IEEE Trans Power Syst Feb. 1997;12(1):136–43.
+ [36] Namba M, Nishiwaki T, Yokokawa S, et al. Identification of parameters for power                     [66] Du P, Makarov Y. Using disturbance data to monitor primary frequency response
+      system stability analysis using Kalman filter. IEEE Trans Power Apparatus Syst                           for power system interconnections. IEEE Trans Power Syst 2014;29(3):1431–2.
+      1981;PAS-100(7):3304–11.                                                                            [67] Ashton PM, Taylor GA, Carter AM et al. Application of phasor measurement units
+ [37] Burth M, Verghese GC, Velez-Reyes M. Subset selection for improved parameter                             to estimate power system inertial frequency response. In: 2013 IEEE Power &
+      estimation in on-line identification of a synchronous generator. IEEE Trans Power                        Energy Society General Meeting, Vancouver, BC, Canada; 2013. pp. 1-5.
+      Syst Feb. 1999;14(1):218–25.                                                                        [68] Phurailatpam C, Rather ZH, Bahrani B, et al. Measurement based estimation of
+ [38] Wehbe Y, Fan LL, Miao ZX. Least squares-based estimation of synchronous                                  inertia in AC microgrids. IEEE Trans Sustainable Energy Jul. 2020;11(3):
+      generator states and parameters with phasor measurement units. In: 2012 North                            1975–84.
+      American Power Symposium (NAPS), Champaign, IL, USA; 2012. p. 1–6.                                  [69] Sun M, Feng Y, Wall P, et al. On-line power system inertia calculation using wide
+ [39] Cari EPT, Alberto LFC. Parameter estimation of synchronous generators from                               area measurements. Int J Electr Power Energy Syst Jul. 2019;109:325–31.
+      different types of disturbances. In: Power & Energy Society General Meeting,                        [70] Panda RK, Mohapatra A, Srivastava SC. Online estimation of system inertia in a
+      Detroit, MI, USA; 2011. pp. 1-7.                                                                         power network utilizing synchrophasor measurements. IEEE Trans Power Syst
+ [40] Huang M, Li W, Yan W. Estimating parameters of synchronous generators using                              Jul. 2020;35(4):3122–32.
+      square-root unscented Kalman filter. Electric Power Syst Res 2010;80(9):                            [72] Wall P, Gonzalez-Longatt F, Terzija V. Estimation of generator inertia available
+      1137–44.                                                                                                 during a disturbance. In: 2012 IEEE Power and Energy Society General Meeting,
+ [41] Rouhani A, Abur A. Constrained iterated unscented Kalman filter for dynamic                              San Diego, CA, USA; 2012. pp. 1-8.
+      state and parameter estimation. IEEE Trans on Power Syst May 2018;33(3):                            [73] Wall P, Terzija V. Simultaneous estimation of the time of disturbance and inertia
+      2404–14.                                                                                                 in power systems. IEEE Trans Power Delivery Aug. 2014;29(4):2018–31.
+ [42] Del DG, Grillo S. Analysis of the sensitivity of extended Kalman filter-based                       [74] Zografos D, Ghandhari M. Estimation of power system inertia. In: 2016 IEEE
+      inertia estimation method to the assumed time of disturbance. Energies 2019;12                           Power and Energy Society General Meeting (PESGM), Boston, MA, USA; 2016. pp.
+      (3):483.                                                                                                 1-5.
+ [43] Aghamolki HG, Miao Z, Fan L, et al. Identification of synchronous generator                         [75] Zhang Y, Bank J, Wan YH et al. Synchrophasor measurement-based wind plant
+      model with frequency control using unscented Kalman filter. Electr Power Syst                            inertia estimation. In: 2013 IEEE Green Technologies Conference (GreenTech),
+      Res Sep. 2015;126:45–55.                                                                                 Denver, CO, USA; 2013. pp. 494-499.
+ [44] Fan L, Wehbe Y. Extended Kalman filtering based real-time dynamic state and                         [76] Wilson D, Yu J, Al-Ashwal N, et al. Measuring effective area inertia to determine
+      parameter estimation using PMU data. Electr Power Syst Res Oct. 2013;103:                                fast-acting frequency response requirements. Int J Electr Power Energy Syst Dec.
+      168–77.                                                                                                  2019;113:1–8.
+ [45] Gonzalez-Cagigal MA, Rosendo-Macias JA, Gomez-Exposito A. Parameter                                 [77] Zografos D, Ghandhari M, Eriksson R. Power system inertia estimation:
+      estimation of fully regulated synchronous generators using Unscented Kalman                              Utilization of frequency and voltage response after a disturbance. Electr Power
+      Filters. Electr Power Syst Res Mar. 2019;168:210–7.                                                      Syst Res Aug. 2018;161:52–60.
+ [46] Valverde G, Kyriakides E, Heydt GT, et al. Nonlinear estimation of synchronous                      [78] Perić VS, Vanfretti L. Power-system ambient-mode estimation considering
+      machine parameters using operating data. IEEE Trans Energy Conversion Sep.                               spectral load properties. IEEE Trans Power Syst 2014;29(3):1133–43.
+      2011;26(3):831–9.                                                                                   [79] Vanfretti L, Dosiek L, Pierre JW, et al. Application of ambient analysis techniques
+ [47] Geraldi EL, Fernandes TCC, Ramos RA. A UKF-based approach to estimate                                    for the estimation of electromechanical oscillations from measured PMU data in
+      parameters of a three-phase synchronous generator model. Energy Syst 2018;9                              four different power systems. Europ Trans Electrical Power 2011;21(4):1640–56.
+      (3):1–31.                                                                                           [80] Cao X, Stephen B, Abdulhadi IF, et al. Switching Markov Gaussian models for
+ [48] Geraldi EL, Fernandes TCC, Piardi AB, et al. Parameter estimation of a                                   dynamic power system inertia estimation. IEEE Trans Power Syst Sep. 2016;31
+      synchronous generator model under unbalanced operating conditions. Electr                                (5):3394–403.
+      Power Syst Res Oct. 2020;187:106487.                                                                [81] Tuttelberg K, Kilter J, Wilson D, et al. Estimation of power system inertia from
+ [49] Vahidnia A, Ledwich G, Palmer E, et al. Generator coherency and area detection                           ambient wide area measurements. IEEE Trans Power Syst Nov. 2018;33(6):
+      in large power systems. IET Gener Transm Distrib Sep. 2012;6(9):874–83.                                  7249–57.
+ [50] Ju P, Ni LQ, Wu F. Dynamic equivalents of power systems with online                                 [82] Zhang J, Xu H. Online identification of power system equivalent inertia constant.
+      measurements. Part 1: theory. IEE Proc-Generat, Trans Distribut Mar. 2004;151                            IEEE Trans Industrial Electronics Oct. 2017;64(10):8098–107.
+      (2):175–8.                                                                                          [83] Schiffer J, Aristidou P, Ortega R. Online estimation of power system inertia using
+ [51] Ju P, Li F, Yang NG, et al. Dynamic equivalents of power systems with online                             dynamic regressor extension and mixing. IEEE Trans Power Syst Nov. 2019;34(6):
+      measurements Part 2: applications. IEE Proc-Generat, Trans Distribut Mar. 2004;                          4993–5001.
+      151(2):179–82.                                                                                      [84] Yang D, Wang B, Ma J, et al. Ambient-data-driven modal-identification-based
+ [52] Chakrabortty A, Chow JH, Salazar A. A measurement-based framework for                                    approach to estimate the inertia of an interconnected power system. IEEE Access
+      dynamic equivalencing of large power systems using wide-area phasor                                      2020;8:118799–807.
+      measurements. IEEE Trans Smart Grid March 2011;2(1):68–81.                                          [85] Zeng F, Zhang J, Chen G, et al. Online estimation of power system inertia constant
+ [53] Shiroei M, Mohammadi-Ivatloo B, Parniani M. Low-order dynamic equivalent                                 under normal operating conditions. IEEE Access 2020;8:101426–36.
+      estimation of power systems using data of phasor measurement units. Int J Electr                    [86] Zeng F, Zhang J, Zhou Y, et al. Online identification of inertia distribution in
+      Power Energy Syst Jan. 2016;74:134–41.                                                                   normal operating power system. IEEE Trans Power Syst Jul. 2020;35(4):3301–4.
+ [54] Nabavi S, Chakrabortty A. Structured identification of reduced-order models of                      [87] Zhao J, Netto M, Huang Z, et al. Roles of dynamic state estimation in power
+      power systems in a differential-algebraic form. IEEE Trans Power Syst Jan. 2017;                         system modeling, monitoring and operation. IEEE Trans Power Syst 2021;36(3):
+      32(1):198–207.                                                                                           2462–72.
+ [55] Cai G, Wang B, Yang D, et al. Inertia estimation based on observed                                  [88] Benchmark systems for small-signal stability analysis and controls, power system
+      electromechanical oscillation response for power systems. IEEE Trans Power Syst                          dynamic performance. IEEE PES Task Force, Piscataway, NJ, USA, Tech. Rep.
+      Nov. 2019;34(6):4291–9.                                                                                  PES-TR18; Aug. 2015.
+ [56] Yang D, Wang B, Cai G, et al. Data-driven estimation of inertia for multi-area                      [89] Cheng Y, Azizipanah-Abarghooee R, Azizi S, et al. Smart frequency control in low
+      interconnected power systems using dynamic mode decomposition. IEEE Trans                                inertia energy systems based on frequency response techniques: A review. Appl
+      Industrial Informatics Apr. 2021;17(4):2686–95.                                                          Energy 2020;279:115798.
+ [57] Sarić AT, Transtrum MT, Stanković AM. Data-driven dynamic equivalents for                         [90] Sun D, Liu H, Gao S, Wu L, Song P, Wang X. Comparison of different virtual
+      power system areas from boundary measurements. IEEE Trans Power Syst Jan.                                inertia control methods for inverter-based generators. J Mod Power Syst Clean
+      2019;34(1):360–70.                                                                                       Energy Jul. 2020;8(4):768–77.
+ [58] Milano F. A method for evaluating frequency regulation in an electrical grid part                   [91] Ortega A, Milano F. Comparison of different PLL implementations for frequency
+      I: theory. IEEE Trans Power Syst Jan. 2021;36(1):183–93.                                                 estimation and control. In: 18th International Conference on Harmonics and
+ [59] Milano F. A method for evaluating frequency regulation in an electrical grid part                        Quality of Power, Ljubljana, Slovenia; May. 2018. pp. 1-6.
+      II: applications to non-synchronous devices. IEEE Trans Power Syst Jan. 2021;36                     [92] Van de Vyver J, De Kooning JDM, Meersman B, et al. Droop control as an
+      (1):194–203.                                                                                             alternative inertial response strategy for the synthetic inertia on wind turbines.
+ [60] Milano F, Alvaro O. Frequency divider. IEEE Trans Power Syst Mar. 2017;32(2):                            IEEE Trans on Power Syst Mar. 2016;31(2):1129–38.
+      1493–501.                                                                                           [93] Zhang ZS, Sun YZ, Lin J, et al. Coordinated frequency regulation by doubly fed
+ [61] Terzija V, et al. Wide-area monitoring, protection, and control of future electric                       induction generator-based wind power plants. IET Renew Power Gener Jan.
+      power networks. Proc IEEE 2011;99(1):80–93.                                                              2012;6(1):38–47.
+
+
+
+
+                                                                                                     10
+B. Tan et al.                                                                                             International Journal of Electrical Power and Energy Systems 134 (2022) 107362
+
+ [94] Hwang M, Muljadi E, Park JW, et al. Dynamic droop–based inertial control of a            [106] Alipoor J, Miura Y, Ise T. Power system stabilization using virtual synchronous
+      doubly-fed induction generator. IEEE Trans Sustainable Energy Jul. 2016;7(3):                  generator with alternating moment of inertia. IEEE J Emerg Selected Topics
+      924–33.                                                                                        Power Electron June 2015;3(2):451–8.
+ [95] Vidyanandan KV, Senroy N. Primary frequency regulation by deloaded wind                  [107] Li D, Zhu Q, Lin S, et al. A self-adaptive inertia and damping combination control
+      turbines using variable droop. IEEE Trans on Power Syst May 2013;28(2):837–46.                 of VSG to support frequency stability. IEEE Trans Energy Conversion Mar. 2017;
+ [96] Gavriluta C, Candela I, Rocabert J et al. Storage system requirements for grid                 32(1):397–8.
+      supporting PV-power plants. In 2014 IEEE Energy Conversion Congress and                  [108] Shi R, Zhang X, Hu C, et al. Self-tuning virtual synchronous generator control for
+      Exposition (ECCE), Pittsburgh, PA, USA; 2014. pp. 5323-5330.                                   improving frequency stability in autonomous photovoltaic-diesel microgrids.
+ [97] Liao H, Zhang X, Hou X. A decentralized control of series-connected PV-ES                      J Mod Power Syst Clean Energy May 2018;6(3):482–94.
+      inverters with MPPT and virtual inertia functionality. In: 2020 IEEE Applied             [110] Rehman HU, Yan X, Abdelbaky MA, et al. An advanced virtual synchronous
+      Power Electronics Conference and Exposition (APEC), New Orleans, LA, USA;                      generator control technique for frequency regulation of grid-connected PV
+      2020. pp. 3221-3224.                                                                           system. Int J Electr Power Energy Syst Feb. 2021;125:106440.
+ [98] Ramos JG, Araújo RE. Virtual inertia and droop control using DC-link in a two-           [111] Ma Y, Yang L, Wang F, Tolbert LM. Voltage closed-loop virtual synchronous
+      stage PV inverter. In: 2020 IEEE 14th International Conference on Compatibility,               generator control of full converter wind turbine for grid-connected and stand-
+      Power Electronics and Power Engineering (CPE-POWERENG), Setubal, Portugal;                     alone operation. In: 2016 IEEE Applied Power Electronics Conference and
+      2020. pp. 55-60.                                                                               Exposition (APEC), Long Beach, CA, USA; 2016. pp. 1261-1266.
+ [99] Khazaei J, Tu Z, Liu W. Small-signal modeling and analysis of virtual inertia-           [112] Yu S, Emami K, Fernando T, Iu HHC, Wong KP. State estimation of doubly fed
+      based PV systems. IEEE Trans Energy Conversion Jun. 2020;35(2):1129–38.                        induction generator wind turbine in complex power systems. IEEE Trans Power
+ [100] Nanou SI, Papakonstantinou AG, Papathanassiou SA. A generic model of two-                     Syst Nov. 2016;31(6):4935–44.
+        stage grid-connected PV systems with primary frequency response and inertia            [113] Yu S, Fernando T, Iu HH, Emami K. Realization of state estimation-based DFIG
+        emulation. Electr Power Syst Res Oct. 2015;127:186–96.                                       wind turbine control design in hybrid power systems using stochastic filtering
+[101] Lasseter RH, Chen Z, Pattabiraman D. Grid-forming inverters: a critical asset for              approaches. IEEE Trans Ind Inform Jun. 2016;12(3):1084–92.
+      the power grid. IEEE J Emerg Selected Topics Power Electron Jun. 2020;8(2):              [114] Yu SS, et al. An unscented particle filtering approach to decentralized dynamic
+      925–35.                                                                                        state estimation for DFIG wind turbines in multi-area power systems. IEEE Trans
+[102] Liu J, Miura Y, Ise T. Comparison of Dynamic Characteristics Between Virtual                   Power Syst Jul. 2020;35(4):2670–82.
+      Synchronous Generator and Droop Control in Inverter-Based Distributed                    [115] Anagnostou G, Kunjumuhammed LP, Pal BC. Dynamic state estimation for wind
+      Generators. IEEE Trans Power Electron 2016;31(5):3600–11.                                      turbine models with unknown wind velocity. IEEE Trans Power Syst Sep. 2019;34
+[103] Zhong QC, Nguyen PL, Ma Z, et al. Self-synchronized synchronverters: Inverters                 (5):3879–90.
+      without a dedicated synchronization unit. IEEE Trans Power Electronics Feb.              [117] Huang D, et al. An analytical method for disturbance propagation investigation
+      2014;29(2):617–30.                                                                             based on the electromechanical wave approach. IEEE Trans Power Syst Mar.
+[104] Zhang W, Remon D, Rodriguez P. Frequency support characteristics of grid-                      2021;36(2):991–1001.
+      interactive power converters based on the synchronous power controller. IET              [118] Paidi ESNR, et al. Development and Validation of Artificial Neural Network-Based
+      Renew Power Gener 2016;11(4):470–9.                                                            Tools for Forecasting of Power System Inertia With Wind Farms Penetration. IEEE
+[105] Alipoor J, Miura Y, Ise T. Distributed generation grid integration using virtual               Syst J Dec. 2020;14(4):4978–89.
+      synchronous generator with adoptive virtual inertia. In: 2013 IEEE Energy
+      Conversion Congress and Exposition, Denver, CO, USA; 2013. pp. 4546-4552.
+
+
+
+
+                                                                                          11
+

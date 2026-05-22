@@ -1,0 +1,1189 @@
+                                                                               Applied Energy 390 (2025) 125892
+
+
+                                                                            Contents lists available at ScienceDirect
+
+
+                                                                                  Applied Energy
+                                                            journal homepage: www.elsevier.com/locate/apenergy
+
+
+
+
+A joint optimal clearing model for energy, inertia and ramping in power
+systems considering multiple time scales
+Jianhua Deng a , Xu Li a , Jichun Liu a,*
+a
+    College of Electrical Engineering, Sichuan University, Chengdu, China
+
+
+
+
+H I G H L I G H T S
+
+• A new power market model that takes into account multiple time scales, multiple markets, and multiple actors is proposed.
+• A joint clearing model for energy, inertia and ramping is proposed.
+• Based on the discrete nature of synchronous inertia, this paper proposes a continuous SCUC model to get its shadow price.
+• Compared with the traditional clearing model, the model proposed in this paper has stronger economy and completeness.
+
+
+
+A R T I C L E I N F O                                          A B S T R A C T
+
+Keywords:                                                      In order to ensure the stability of a high percentage of renewable energy systems, it is equally important to
+New power systems                                              procure new types of inertia and ramping resources in addition to the use of traditional frequency regulation and
+Power system inertia                                           standby services. However, there is little research on inertia and ramping in the existing power market, much less
+Power system ramping
+                                                               consideration of the coupling between energy, inertia and ramping. In order to fill this research gap, this paper
+Multiple time scale
+Joint clearing
+                                                               not only considers the strong coupling relationship among the three, but also involves multiple time scales, and
+                                                               proposes a joint clearing model of energy, inertia and ramping that accounts for multiple time scales. Firstly, the
+                                                               trading volume of inertia in the medium and long-term market is determined based on historical data, the
+                                                               shortage of inertia in the spot market is determined based on the frequency safety constraints, and the system
+                                                               ramping demand is determined in combination with the predicted output of the system for the next time period.
+                                                               Secondly, a market clearing model is constructed, with the bilateral matching principle used in the medium and
+                                                               long-term market, and the spot market being cleared by a joint clearing of energy, inertia and ramping. Based on
+                                                               the specificity of inertia, this paper uses the continuous start-stop state Lagrange function to find the shadow
+                                                               price of each resource. Finally, a case study and comparison show the advantages of the proposed model for
+                                                               improving the stability and economy of the system.
+
+
+                                                                                                  difficulties to the power system, and put forward higher requirements
+1. Introduction                                                                                   for the flexible regulation capability of the power grid and the safe
+                                                                                                  operation of the power system. It also puts forward new requirements for
+    In its report, the Chinese Government points out the major theoret­                           the improvement of the power market mechanism [2].
+ical and practical issue of “correctly recognizing and grasping carbon                                Conventional power systems have been dominated by synchronous
+peaks and carbon neutrality”. It is expected that the share of electricity                        generators, so there is no shortage of inertia. Inertia sufficiency is
+generation from renewable energy sources will exceed 70 % around                                  naturally satisfied when the capacity of the synchronous generator is
+2060, and the share of electricity in final energy will reach 62 % to 70 %                        sufficient [3]. However, the high penetration of renewable energy
+[1]. In the context of the goals of the double‑carbon strategy, it is                             sources today leads to a reduction in the number of synchronous units in
+particularly necessary to realize the energy transition and to promote                            the power system, and consequently to a reduction in the level of syn­
+the development of renewable energy sources. However, the intermit­                               chronous inertia. Inertia is also becoming a scarce resource, and when
+tency and volatility of a high proportion of renewable energy sources                             the system inertia is insufficient, it affects the stability of the system
+and their decoupling from the power grid will bring a series of technical                         frequency. This means that in order for the power system to operate
+
+
+    * Corresponding author.
+      E-mail addresses: jianhuadeng@stu.scu.edu.cn (J. Deng), lixu2@stu.scu.edu.cn (X. Li), jichunliu@scu.edu.cn (J. Liu).
+
+https://doi.org/10.1016/j.apenergy.2025.125892
+Received 27 January 2025; Received in revised form 13 March 2025; Accepted 5 April 2025
+Available online 10 April 2025
+0306-2619/© 2025 Elsevier Ltd. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+J. Deng et al.                                                                                                                         Applied Energy 390 (2025) 125892
+
+
+
+    Nomenclature                                                                    PH,max
+                                                                                     ei,t        Maximum inertia support power for energy storage in time
+                                                                                                  t(MW)
+    RoCoF              Rate of change of frequency(Hz/s)
+                                                                                    Pch        dis
+                                                                                     ei,max , Pei,max Maximum charge/discharge power of energy storage
+    PFR                Primary frequency response(MW)
+                                                                                                  (MW)
+    Generator parameters                                                            SSOC
+                                                                                     ei,t         The SOC of the energy storage at time t
+    j         Medium and long-term market unit numbers                              SSOC      SOC
+                                                                                     ei,t0 , Sei,tf Energy storage SOC initial/end state
+    Pmin      Minimum output of synchronous generators j (MW)                       ηch    dis
+                                                                                     ei , ηei    Energy storage charge/discharge efficiency
+      j
+    HCj                Inertia time constant of synchronous generators j (s)        SAh          Rated capacity of energy storage(MWh)
+                                                                                     ei
+    Ng                 Number of synchronous generators                             Pmax
+                                                                                     wt,t        Upper limit of wind turbine output at time t(MW)
+    Pg,t               Power of synchronous generator set at time t(MW)             TeiFR        Energy storage PFR time(s)
+    PEg,t              The bid-winning quantity for the energy of the
+                                                                                    Variables and parameters
+                       synchronous generator g(MW)
+                                                                                    Hsys          System inertia(MWs)
+    Cda
+     g                 Cost of energy from synchronous generators ($/MW)
+                                                                                    fN            System rated frequency(Hz)
+    Cstg,t             Start-stop cost factor for synchronous generators g
+                                                                                    HRoCoF
+                                                                                      min         Minimum inertia requirement for systems with RoCoF
+    ug,t               Synchronous generator g start-stop state                                   constraints(MWs)
+    RUg , RDg          Up/down ramping rate for generators (MW/h)                   ΔPCS          System active disturbances(MW)
+    PPR
+     g,t               PFR provided by synchronous generators (MW)                  RoCoFmax Maximum value of RoCoF(Hz/s)
+     on
+    Tg,min
+                 off
+           , Tg,min Minimum start-up/shutdown time for synchronous                  tnadir        Time of frequency nadir(s)
+                                                                                    Tdb           PFR deadband value(s)
+                       generators (h)
+                                                                                    Td            Duration of PFR(s)
+    Pmax
+     i                 Rated power of synchronous generator i (MW)
+                                                                                    |Δf(t) |max Maximum values of frequency variations(Hz)
+    TgFR               Synchronous generator PFR time (s)
+                                                                                    Dup
+                                                                                      t , Dt
+                                                                                             down
+                                                                                                   Total ramping up/down demand for the system(MW)
+    Rup     down
+     g,t , Rg,t  The ramping up/down capacity provided by the
+                                                                                    Dup
+                                                                                      D,t , Ddown
+                                                                                             D,t    Deterministic up/down ramping requirements(MW)
+                synchronous generator g at time t (MW)
+                                                                                    Dup       down
+                                                                                      U,t , DU,t     Uncertainty of up/down ramping requirements(MW)
+    Rupm    downm
+     g,t , Rg,t    Ramping up/down capacity declared by synchronous
+                                                                                    Dt             Net load forecast values for the system at time t (MW)
+               generator g at time t(MW)
+                                                                                    ΔDt            Change in net load between two time(MW)
+    ΔPUg , ΔPDg Maximum ramping up/down rate of synchronous
+                                                                                    Flong          Inertia costs in medium and long-term markets($)
+                       generator g(WM/h)
+                                                                                    Hlong          Inertia clearing volume in medium and long-term markets
+    Parameters of energy storage and wind turbine                                                  (MWs)
+    Peirec (t) Recovery of stored energy at time t(MW)                              l              Medium and long-term market clearing periods(day)
+    krec         Coefficient of recovery for energy storage                         Yl             Energy prices for time l($/MWh)
+    Trec         Recovery time for energy storage(s)                                Htb , Hxn Synchronous/virtual inertia of the system(MWs)
+    Nei          Amount of energy storage                                           Dup
+                                                                                      t , Dt
+                                                                                             down
+                                                                                                    Ramping up/down demand of the system at time t(MW)
+                                                                                      up
+    Nwt          Amount of wind turbine                                                      down
+                                                                                    Rg,t , Rg,t     The amount of ramping up/down provided by the
+    Hei,t        Virtual inertia provided by energy storage in time t(MWs)                      synchronous generator g at time t(MW)
+    Cch
+     ei  , C dis
+             ei  Energy storage charge/discharge offer($/MW)                        Rupm    downm
+                                                                                     g,t , Rg,t    The amount of ramping up/down declared by unit g at
+    Cda
+     wt          Electricity offer for wind turbine($/MW)                                      moment t(MW)
+    CIN
+     ei          Inertia offer for energy storage($/MWs)                            ΔPUg , ΔPDg Maximum ramping up/down rate of synchronous
+    Pwt,t        Wind turbine output in time t(MW)                                                 generator g(WM/h)
+    Hei,max      Maximum virtual inertia available from energy storage              Tc             Spot market clearing period(h)
+                 (MWs)                                                              λ0 , λ1 , λ2 , λ3 , λ4 , λ5 , λrocof Dual variables for each constraint
+    Hcei,max     Maximum virtual inertia time constant of the stored energy
+                 (s)
+
+
+
+properly, the system inertia must be sufficient. At the same time, the              to estimate the level of inertia of the power system and made recom­
+power system under the penetration of high proportion of renewable                  mendations for the stable operation of the power system. The work in
+energy often also faces the problem of shortage of ramping capacity [4],            [12] focuses on inertia measurement and proposes a way to quantize the
+in order to guarantee the stability and security of the power system                frequency inertia and voltage inertia, and the algorithm is effective in
+operation, it is necessary to introduce a new ancillary service main body.          increasing the stability of low-inertia grids. Literature [13] proposes a
+Traditional ancillary services, which mainly include frequency regula­              frequency safety constraint based on different locations, and the com­
+tion, standby and peaking, are no longer able to meet the system's need             bination of system unit commitment under the frequency safety
+for flexibility at all times of the day. Therefore, the grid needs to reserve       constraint is obtained after segmental linearization. In order to measure
+a certain amount of ramping capacity during operation, and the market               the value of inertia and compensate for it, [14] proposes a stochastic
+for ramping ancillary services has emerged [5–10].                                  two-layer game model which takes into account the inertia market. The
+    Most of the current research on power system inertia focuses on its             results of the study show that the future power system can also have
+response mode and demand measurement, with few studies incorpo­                     enough inertia to achieve complete decarbonization. The authors in [15]
+rating inertia into the ancillary service market, not to mention the joint          construct an inertia demand unit commitment model that takes into
+optimization of the inertia market with other ancillary service markets.            account the uncertainty of renewable energy sources, calculates the
+The authors in [11] use the disturbance power on the HVDC contact line              price of inertia using convex dual optimization, and reduces the system
+
+
+                                                                                2
+J. Deng et al.                                                                                                                    Applied Energy 390 (2025) 125892
+
+
+cost by joint optimization of energy and inertia. In order to identify the         Finally, section 6 draws conclusions.
+bearers of the costs of frequency ancillary services, [16] proposes a cost
+allocation methodology, which was shown to be consistent with the                  2. Technical characteristics of energy, inertia and ramping
+necessary characteristics of the ancillary services market and to avoid
+cross-subsidization.                                                                   Since the presence or absence of synchronous inertia depends on the
+    The existing ancillary services market for ramping has not been well           start-stop state of the synchronous generator, and the system's ramping
+studied, and there is a lack of research on the clearing mechanism and             demand affects the synchronous generator's output and even the start-
+pricing of ramping ancillary services. Some scholars considered flexible           stop state. So in order to satisfy the system's demand for energy,
+ramping product (FRP) as the regulating capability needed to cope with             inertia and ramping at the same time, joint clearing is inevitable.
+the net load changes of the system in two time periods in real-time
+dispatch [17]. Literature [18] provides a systematic description of                2.1. Coupling of markets
+FRP, pointing out that it is not only effective in securing the balance
+between supply and demand in the power system, but also economical                     Synchronous inertia is an innate characteristic of synchronous gen­
+and effective for improving the flexibility of power system operation.             erators that is provided and maintained during operation, and is
+The authors add ramping products to the CAISO day-ahead market and                 therefore inextricably linked to energy. In conventional power systems,
+compare it to the existing day-ahead market model, which is validated              where the share of renewable energy is relatively small, the inertia
+by simulating the CAISO market [19]. In order to obtain the procure­               inherent in the operation of synchronous machines is sufficient to
+ment method for FRP in the day-ahead market, [20] used the optimal                 maintain the frequency stability of the system, and therefore inertia
+solution of the stochastic unit commitment model to set the ramping                ancillary services are not required. However, in new power systems, the
+demand, and obtained the amount of energy and the ramping price in                 share of synchronous units gradually decreases, and additional inertia
+the day-ahead market clearing. A stochastic economic dispatch model                support is sometimes required to maintain system frequency stability.
+that takes into account the uncertainty of wind power is proposed in               The introduction of inertia constraints may change the previous output
+[21], which includes a flexible ramping product, and the proposed                  schedule, which also includes a change in the start-stop status of the
+model is verified through a case study to be able to effectively deal with         unit. With the introduction of the inertia market, the minimum total cost
+wind power uncertainty and improve the ramping ancillary service                   of energy and inertia can be taken as the optimization objective of the
+market to a certain extent.                                                        spot market. Given the strong coupling between energy and inertia, joint
+    In summary, in order to maintain the stability of the power system,            optimization is necessary in the clearing [22–27]. The relationship be­
+the new power system requires additional inertia and ramping resources             tween ramping and energy is equally strong, the nature of the ramping
+compared to the conventional power system dominated by synchronous                 demand is the demand for energy, but the magnitude of the change in
+units. Existing ancillary services markets in most countries deal only             unit output is limited by the unit ramping rate. Therefore, by intro­
+with frequency regulation and standby, with no mention of inertia and              ducing the ramping market to adjust the unit output in advance, the
+ramping, much less a joint market for energy, inertia and ramping.                 unit's regulation capacity is maximized at the next moment. The intro­
+Therefore, this paper proposes a market model with joint clearing of               duction of the ramping market may change the marginal unit of the
+energy, inertia and ramping in view of the deficiencies of existing                clearing result in the energy market, which may lead to a change in the
+studies and from the stability and economy of grid operation. Power                clearing price in the energy market. But the stability of system operation
+system inertia plays an important role in maintaining frequency stability          can be significantly improved, which is conducive to the stability of
+during disturbances in the grid, but the level of system synchronous               production and life. For ramping ancillary services, it could theoretically
+inertia decreases with increasing renewable energy penetration, and the            use the same sequential clearing as the regular ancillary services market.
+start-stop status of the synchronous unit determines the presence or               But while sequential clearing is easy to get started, it is usually difficult
+absence of synchronous inertia. With the introduction of the inertia               to achieve the optimal allocation of market players across market
+market in this study, the inertia market can be divided into two segments          products, which is not conducive to maximizing social welfare. If a joint
+based on the year-round switching status of the unit. Units that have              clearing model is adopted, although it will pose challenges to market
+been on for a long time are placed in the medium and long-term market              clearing, the value of different resources can be more effectively utilized
+for inertia trading, and the remaining inertia shortfall is cleared in the         to enhance overall social welfare. Therefore, it is necessary to perform a
+spot market in conjunction with energy and ramping. This not only re­              joint clearing of ramping and energy [28–31].
+duces the cost of purchasing power for inertia, but also incentivizes
+inertia suppliers to participate in the market. Fluctuations in net load           2.2. Articulation of multi-timescale power markets
+and renewable energy can burden the system's output adjustment, and
+the ramping market can effectively increase the unit's regulating ca­                  China has not yet established a market for inertia ancillary services,
+pacity. Instead of determining the winning order of the units based on             but that doesn't mean that inertia ancillary services are not needed. As
+the cost of energy as usual, the joint clearing of the three takes into            the power system develops in the future, inertia ancillary services are
+account the strongly coupled nature of the three. In the process of                inevitable in order to cope with sudden frequency changes. For example,
+calculating the shadow price of the three, considering the discrete na­            national grids in regions such as Ireland, the UK, and Australia have all
+ture of synchronous inertia, this paper first continues the start-stop state       needed to procure additional inertia resources due to their own low
+of the unit and then extracts the shadow price of synchronous inertia by           inertia levels [32].
+applying the Lagrange function. The paper also investigates the impact                 Since some units will be on all year round, the introduction of the
+of renewable energy penetration and rate of change of frequency                    inertia market puts these units into the medium and long-term inertia
+(RoCoF) on the joint clearing price. Finally, the validity of the proposed         market based on the fact that synchronous inertia is fully coupled to the
+model is verified through a case study.                                            start-stop state of the synchronous unit. Bilateral matching between the
+    The rest of the paper is structured as follows. Section 2 describes the        supply side and the demand side and the use of long-term contracts for
+coupling between the various markets in the clearing process and how               inertia resources to create a medium and long-term inertia market.
+the markets converge at multiple time scales. Section 3 describes the                  For the day-ahead market, this paper studies the joint clearing of
+determination of inertia and ramping requirements in the joint clearing            energy, inertia and ramping under frequency safety constraints and
+model. Section 4 builds on Section 3 to construct a joint market clearing          ramping capacity constraints, and also considers the effect of the unit
+model on multiple time scales. Section 5 presents a case study and dis­            start-stop state on the inertia and ramping capacity of the system. For
+cussion to demonstrate the effectiveness of the proposed methodology.              energy and inertia, the unit needs to satisfy the minimum output
+
+                                                                               3
+J. Deng et al.                                                                                                                  Applied Energy 390 (2025) 125892
+
+
+constraint before providing synchronous inertia. For energy and ramp­              traditional SCUC and SCED models can only price out continuous re­
+ing, the unit is also limited by the unit's output constraints when                sources, not synchronous inertia. The shadow price of synchronous
+providing energy and ramping. For inertia and ramping, both affect the             inertia is the increased cost to the system of adding one unit of inertia.
+scheduling plan for energy. The system's demand for inertia and ramp­              However, due to the nature of the synchronous unit that causes its
+ing follows the same trend, with the greater the share of renewable                inertia to always increase in a discrete manner, which is manifested in
+energy, the greater the demand for inertia and ramping will be. In the             the change of the synchronous unit output, the inertia provided by it is
+construction of the spot market, considering the special characteristics           fixed and unchanged, so the traditional SCUC model is unable to obtain
+of the various resources coupled with each other, the joint clearing of            the real price of the synchronous inertia. In order to obtain the price of
+energy, inertia and ramping will become an important technical support             synchronous inertia, it is necessary to discretize the synchronous inertia
+means.                                                                             and make the start-stop state of the unit continuous in the clearing
+    Both inertia and ramping ancillary services are designed to respond            model. In this paper, we refer to the model proposed in [39], which
+to power system contingencies and maintain system frequency and                    parallelizes the discrete SCUC model and the continuous SCUC model for
+system power stability. In general, the greater the maximum output, the            joint clearing of energy, inertia and ramping.
+greater the unit's ability to ramping. Inertia is different, and the speci­            In summary, this paper considers the energy, inertia, and ramping
+ficity of inertia is demonstrated by the fact that synchronous inertia is          cost of the unit at multiple time scales, combining the ramping con­
+provided by synchronous units without additional operating costs, and              straints with the frequency safety constraints to minimize the operating
+the unit can provide inertia as long as it meets the minimum output                cost as the objective function. The clearing price of energy, inertia and
+constraints for online operation. Therefore the cost of synchronous                ramping that satisfies the desired conditions is obtained, and the joint
+inertia is implicit in the operating cost of the unit. Inertia cannot be           clearing process established in this paper is shown in Fig. 1.
+substituted until the minimum inertia requirement of the system is
+reached, but above this threshold, inertia can be substituted with other           3. Energy, inertia, ramping joint clearing key technology
+ancillary services such as primary frequency regulation [33–37].
+    Synchronous units have a binary discrete characteristic in providing               The primary problem faced by energy, inertia, and ramping in joint
+synchronous inertia, where the unit either provides all of its own inertia         clearing is the determination of the demand for all three in the joint
+or none of it, and there is no such thing as providing only a portion of its       state. This subsection determines the inertia and ramping requirements
+own inertia. Considering the specificity of inertia resources, energy,             taking into account the rate of change of frequency, the amount of fre­
+inertia and ramping will face the problem of synchronous inertia dis­              quency change, the disturbances to the system, the net load fluctuations,
+cretization when they are joint clearing. The clearing instruments used            and the fluctuations in the renewable energy sources.
+in the power market include security constrained unit commitment
+(SCUC) and security constrained economic dispatch (SCED) [38]. The                 3. 1 Inertia demand determination for new power systems
+
+
+
+
+                                                       Fig. 1. Multiple time scales for clearing models.
+
+                                                                               4
+J. Deng et al.                                                                                                                     Applied Energy 390 (2025) 125892
+
+
+    As the share of renewable energy and power electronics in the power           encounters is known, the minimum inertia demand can be calculated
+system increases, the stability of the power system is affected, showing a        when the maximum value of RoCoF is specified.
+gradual decline [40]. Therefore, when the system frequency is in ques­
+tion, an accurate assessment of the system inertia demand is the basis for        3.1.2. Minimum inertia demand for systems based on frequency nadir
+determining the system inertia sufficiency and clarifying the shortage            constraints
+[41]. Minimum inertia demand refers to the minimum inertia required                   The power system should satisfy the frequency nadir constraint at
+to ensure frequency stability by relying only on inertia and primary              any moment during operation in order to avoid load shedding. Assuming
+frequency regulation when maximum disturbances occur during power                 that the fault occurs at the initial moment and that the system frequency
+system operation. During the fast frequency response, the inertia of the          reaches a nadir at moment tnadir , the definite integral of the rotor swing
+system not only determines the speed of the frequency change, but also            equation from 0 to tnadir is obtained:
+affects the magnitude of the frequency change. The range of RoCoF is              ∫ tnadir                  ( ∫ tnadir                  )
+                                                                                           df(t)       fN
+currently limited to 0.4 to 0.6 Hz/s in some countries [42]. China also                          dt =                  (r(t) − ΔPCS )dt                   (3)
+                                                                                            dt        2Hsys
+stipulated in the State Grid Corporation Power Supply Service Quality              0                           0
+
+Standard issued in 2011 that the frequency deviation of the power sys­
+                                                                                  where tnadir is the time at which the system frequency reaches its nadir.
+tem under abnormal conditions should not be greater than 1 Hz. At
+                                                                                  r(t) is the system PFR capacity as shown in the expression (4).
+present, domestic and foreign research on the evaluation of the mini­
+                                                                                          ⎧
+mum inertia of the system is in the initial stage, this paper evaluates the               ⎪       0            0⩽t⩽Tdb
+                                                                                          ⎪
+inertia demand of the system from two aspects, RoCoF and frequency                        ⎪
+                                                                                          ⎨R
+change amount.                                                                    r(t) =       (t − Tdb ) Tdb < t < Td + Tdb                           (4)
+                                                                                          ⎪
+                                                                                          ⎪ Td
+                                                                                          ⎪
+                                                                                          ⎩
+                                                                                                  R          t > Td + Tdb
+
+                                                                                  where R is the total PFR that the system can provide, Tdb is the PFR
+                                                                                  deadband value, and Td is the PFR duration.
+3.1.1. Minimum inertia demand for systems based on RoCoF constraints
+                                                                                      When the frequency reaches the frequency nadir, the PFR of the
+    After an active perturbation occurs in the system, the maximum
+                                                                                  system is equal to the system power shortage. This gives the time at
+value of RoCoF usually occurs at the instant after the perturbation oc­
+                                                                                  which the system frequency reaches its nadir:
+curs, and the frequency can be considered to have not changed at the
+instant the perturbation occurs. The frequency response equation at this          tnadir =
+                                                                                             ΔPCS
+                                                                                                  + Tdb                                                        (5)
+point can be expressed as:                                                                   R/Td
+      ⃒ / ⃒
+2Hsys ⃒df dt ⃒                                                                        Bringing Eq. (5) into Eq. (3) leads to the minimum inertia demand of
+               = ∣ΔPCS ∣                                             (1)          the system under the frequency nadir constraint:
+      fN
+                                                                                            (                                      )
+where Hsys is the system inertia; fN is the nominal frequency of the                      fN − ΔPCS tnadir + 2TRd (tnadir − Tdb )2
+system.                                                                           Hnadir
+                                                                                    min =                                                              (6)
+                                                                                                        2|Δf(t) |max
+    The minimum inertia requirement of the system to operate properly
+under RoCoF constraints can be expressed as:
+                                                                                  where Hnadir
+                                                                                            min is the minimum inertia demand of the system under the
+               fN ΔPCS                                                            frequency nadir constraint and |Δf(t) |max is the maximum frequency
+Hmin
+ RoCoF
+       =∣              ∣                                               (2)
+             2RoCoFmax                                                            deviation allowed for the system.
+                                                                                      The minimum inertia demand of the system under the frequency
+where HRoCoF
+        min  is the minimum inertia demand of the system under the                nadir constraint can be found according to Eq. (6), as shown in Fig. 3.
+RoCoF constraint; ΔPCS is the active disturbance due to the worst fault;          This value is related to the maximum value of the frequency deviation,
+and RoCoFmax is the maximum RoCoF allowed for the system.                         the active perturbation, the time at which the system frequency reaches
+   From Eq. (2), the minimum inertia demand of the system can be                  its nadir, the total PFR of the system, the dead time of the PFR, and the
+obtained from the disturbance power under the RoCoF constraint, as                duration of the PFR, and the minimum inertia requirement of the system
+shown in Fig. 2. For a given regional grid, if the disturbance power it
+
+
+
+
+                 Fig. 2. Inertia demand under RoCoF constraints.                               Fig. 3. Inertia demand under frequency nadir constraints
+
+                                                                              5
+J. Deng et al.                                                                                                                     Applied Energy 390 (2025) 125892
+
+
+under this constraint can be determined after the relevant parameters               renewable energy units and energy storage systems are considered in an
+are determined.                                                                     integrated manner, linking the medium and long-term market with the
+                                                                                    spot market as a way to reduce system operating costs. The market is
+                                                                                    modeled taking into account both system operational safety constraints
+3.2. Ramping demand determination for new power systems
+                                                                                    and economic constraints. Considering the specificity of synchronous
+                                                                                    inertia, this paper uses continuous SCUC and discrete SCUC in parallel to
+    Extreme weather in new power systems can have an impact on the
+                                                                                    find the shadow price of each resource through Lagrange function.
+power generated by renewable energy sources, leading to short-term
+fluctuations in their power. Ramping events occur. Research on the
+                                                                                    4.1. Medium and long-term inertia market
+ramping market is in its infancy, and practical applications in the market
+for ramping ancillary services are even fewer. Studying the market for
+                                                                                        Based on the long-term performance of system inertia requirements
+ramping ancillary services first requires a measurement of the system's
+                                                                                    and unit output schedules, the medium and long-term inertia market
+ramping demand. In this paper, the ramping demand is determined by
+                                                                                    will be constructed by combining units that are online for a long period
+both the amount of change in net load and the deviation in power pre­
+                                                                                    of time with systems that need to purchase inertia for a long period of
+diction. The specific calculation process is as follows:
+                                                                                    time. In this paper, based on the operating status of the units in a certain
+      up     up
+Dup
+ t = DD,t + DU,t                                                         (7)        region in a year, firstly, the units that are always online in a year are
+                                                                                    screened out, and secondly, in order to avoid the waste of resources
+Ddown
+ t       D,t + DU,t
+      = Ddown   down
+                                                                         (8)        caused by too much inertia in the medium and long-term market, 80 %
+                                                                                    of these always online units are used as the trading units in the medium
+     Where t is the current time period, Dup
+                                          t and Dt
+                                                 down
+                                                      are the total demand          and long-term market. The medium and long-term continuous operation
+                                           up
+for ramping up and ramping down, DD,t and Ddown     D,t  are deterministic          mechanism can provide market players with an effective means of
+ramping up demand and deterministic ramping down demand, Dup         U,t and        adjustment and give full play to the market's decisive role in resource
+Ddown
+  U,t are uncertain ramping up demand and uncertain ramping down                    allocation.
+demand, respectively. Deterministic ramping demand is the amount of                     With regard to medium and long-term trading of inertia, units
+change in net load in adjacent time periods, and uncertain ramping                  participating in medium and long-term trading can no longer participate
+demand is the margin of safety allowed for considering forecast                     in the inertia spot market, but this does not affect their participation in
+deviations.                                                                         the energy market as a way to interface with the spot market. The price
+   The deterministic ramping demand is calculated as follows:                       settlement for medium and long-term transactions is based on a bilateral
+                                                                                    matching contract system, where the total price of inertia is the mini­
+ΔDt = Dt+1 − Dt                                                          (9)        mum output operating cost of the unit at the time of settlement, since
+                                                                                    there is no additional cost associated with the inertia of the synchronous
+Dup
+ D,t = max(0, ΔDt )                                                     (10)        inertia unit. Throughout the clearing process, the medium and long-term
+                                                                                    market is trading independently of the spot market. The cost and
+Ddn
+ D,t = min(0, ΔDt )                                                     (11)        clearing volume of medium and long-term inertia market are as follows:
+
+where Dt and Dt+1 are the predicted net loads for the current time period           Flong,j = aP2j,min + bPj,min + c                                         (18)
+and the next time period, ΔDt is the amount of change in net load in
+adjacent time periods. Respectively.                                                Hlong,j = Pj,max ⋅Hjc                                                    (19)
+    The uncertain ramping demand is calculated as follows:
+                                                                                       Where Flong,j is the inertia cost of unit j, and a, b, and c are the cost
+           (                 )
+ up
+DU,t = max 0, PUP,P,t + Ddn                                          (12)           coefficients for thermal units, respectively. Hlong,j is the inertia clearing
+                         D,t
+                                                                                    volume of unit j in the medium and long-term market, Pj,min is the
+             (         )                                                            minimum output of unit j, Pj,max is the maximum output of unit j, HCj is
+PUP,P,t = max 0, PUP,t                                                  (13)
+                                                                                    the inertia time constant of unit j.
+∫ PUP,t
+          pt (e)de = λCLU                                               (14)        4.2. Day-ahead market model
+ − ∞
+
+           (                  )
+Ddown = max 0, PDN,N,t + Dup                                            (15)            The objective function of the day-ahead market joint clearing model
+ U,t                      D,t
+                                                                                    is to minimize the total cost of the system, and the inertia clearing
+             (
+PDN,N,t = min 0, PDN,t
+                       )
+                                                                        (16)        volume of day-ahead market is the inertia shortage of the system after
+                                                                                    the medium and long-term market clearing. Since the cost of synchro­
+∫ PDN,t                                                                             nous inertia is implicit in the amount of change in the cost of energy after
+          pt (e)de = λCLD                                               (17)        the additional start-up of the generator subject to inertia demand, the
+                                                                                    objective function does not include the cost of synchronous inertia [43],
+ − ∞
+
+
+where e is the net load forecast error, equal to the actual value minus the         but only the cost of virtual inertia. To this is added the cost of energy,
+forecast value. Pt (e) is the probability density distribution function of          ramping and other costs to minimize the total cost of the system.
+the net load forecast error. PUP,t and PDN,t are the net load forecast errors
+corresponding to the upper and lower confidence intervals, respectively.            4.2.1. Energy storage virtual inertia response model
+λCLU is the upper limit of the confidence interval and λCLD is the lower                 The virtual inertia of the energy storage comes from the reserved
+limit of the confidence interval.                                                   energy of the storage. In order to maintain the energy balance of the
+                                                                                    energy storage, there is an energy recovery process after the energy
+4. Joint market clearing mechanism                                                  storage provides virtual inertia. The recovery process caused by virtual
+                                                                                    inertia is modeled as follows:
+    In terms of the current structure of the power market, a complex                             {
+                                                                                                   0        t < Trec
+system of multiple time scales, multiple spatial scales and multiple                Peirec (t) =                                                        (20)
+                                                                                                   kei ⋅Hxn t ≥ Trec
+trading varieties has been formed. In this paper, synchronous units,
+
+                                                                                6
+J. Deng et al.                                                                                                                                   Applied Energy 390 (2025) 125892
+
+
+where Peirec (t) is the recovery amount of the energy storage, k is the                  0 ≤ Hei,t ≤ Hei,max                                                               (32)
+virtual inertia recovery factor of the energy storage, and Trec is the time
+required for the recovery process.                                                       Hei,max = Hei,max
+                                                                                                    c
+                                                                                                           Pdis                                                            (33)
+                                                                                                            ei,max
+
+
+4.2.2. Objective function                                                                  H,max(ch/dis)
+                                                                                                                               /
+                                                                                         Pei,t             = 2Hei,t ∣RoCoFmax ∣ f0                                         (34)
+   The joint market of energy, inertia and ramping is aimed at mini­
+mizing the total cost with the following objective function.
+                                                                                                           H,max(dis)
+        {                   ((                           )    }                               ei,t + Pei,t
+                                                                                         0 ≤ Pdis                       ≤ αdi,t Pdis
+                                                                                                                                 ei,max                                    (35)
+          ∑T ∑ Ng ∑ Nei ∑
+                        Nwt    Fda + FIN + Framp +
+F = min                                  (            ))   +f   (21)
+          t=1 g=1 ei=1 wt=1   cstg,t ug,t 1 − ug,t− 1                                    0 ≤ Pch
+                                                                                              ei,t ≤ αci,t Pei,max
+                                                                                                            ch
+                                                                                                                                                                           (36)
+
+
+Fda = Cda                                                                                αci,t + αdi,t ≤ 1                                                                 (37)
+       g Pg,t − Cei Pei,t + Cei Pei,t + Cwt Pwt,t                            (22)
+                 ch ch       dis dis     da
+
+
+
+                                                                                                                ei Pei,t Δt
+                                                                                                               ηch                Pdis
+                                                                                                                    ch
+FIN = CIN                                                                                                                          ei,t Δt
+       ei Hei,t                                                              (23)        SSOC
+                                                                                          ei,t = Sei,t− 1 +                                                                (38)
+                                                                                                  SOC
+                                                                                                                              −
+                                                                                                                   SAh
+                                                                                                                    ei             ei Sei
+                                                                                                                                  ηdis Ah
+              ( up        )
+Framp = Cramp
+         cf    Dt + Ddown
+                     t                                                       (24)
+                                                                                                     2Hei,t Δfmax                      2Hei,t Δfmax ηch
+                                                                                         SSOC
+                                                                                          ei,min +                    ei,t ≤ Sei,max −
+                                                                                                                   ≤ SSOC     SOC                    ei
+                                                                                                                                                                           (39)
+             Nwt
+             ∑                                                                                        f0 ηdis S
+                                                                                                          ei ei
+                                                                                                                Ah
+                                                                                                                                           f0 SAh
+                                                                                                                                               ei
+f = γ loss
+      wind           Dwind
+                      i,t                                                    (25)
+               i=1                                                                       SSOC
+                                                                                          ei,t0 = Sei,tf
+                                                                                                   SOC
+                                                                                                                                                                           (40)
+
+where Ng is the number of synchronous units, Nwt is the number of wind                   where Hi is the virtual inertia constant, f0 is the maximum virtual inertia
+turbines, and Nei is the number of energy storage. Pg,t is the synchronous               that can be provided by the energy storage, Hei,max  c
+                                                                                                                                                  is the maximum
+unit output in time t, Pwt,t is the wind output in time t. Hei,t is the virtual
+                                                                              ramp       virtual inertia constant of the energy storage, Pch        dis
+                                                                                                                                          ei,t and Pei,t are the
+inertia provided by energy storage at time t. Cda     ch    dis   da    IN
+                                                 g , Cei , Cei , Cwt , Cei , Ccf
+                                                                                         charging and discharging power of the energy storage at time t,
+are unit energy offer, energy storage charging offer, energy storage
+                                                                                         respectively. PH,max
+                                                                                                        ei,t  is the maximum inertia support power for energy
+discharging offer, wind power offer, and energy storage inertia offer,
+ramping offer, respectively. Dwind is wind energy losses, γ loss                         storage. Pch
+                                                                                                   ei,max is the maximum charging power of the energy
+                              i,t                           wind is the
+penalty factor.                                                                          storage, Pdis ei,max is the maximum discharging power of the energy storage.
+                                                                                         αci,t , αdi,t are energy storage charging and discharging state variables.
+4.2.3. Constraints                                                                       SSOC                                                             SOC
+                                                                                          ei,t is the SOC state of the energy storage at moment t. Sei,min is the
+   Power balance constraints:                                                            minimum SOC for energy storage. SSOC
+                                                                                                                          ei,max is the maximum SOC for energy
+Ng
+∑              Nei
+               ∑                Nwt
+                                ∑                                                        storage. SSOC                                          SOC
+                                                                                                   ei,t0 is the initial SOC of energy storage. Sei,tf is the end SOC of
+      Pg,t +          Pda              Pwt,t = PD,t                          (26)        energy storage. ηch                                                    dis
+                                                                                                          ei is the charging efficiency of the energy storage, ηei is
+                       ei,t +
+g=1            ei=1             wt=1
+                                                                                                                                               Ah
+                                                                                         the discharging efficiency of the energy storage. Sei is the nominal ca­
+where Ng is the number of synchronous units, Nwt is the number of wind                   pacity of the energy storage.
+turbines, Nei is the number of energy storage, and PD,t is the total load at                Wind turbine constraints:
+time t.                                                                                  0 ≤ Pwt,t ≤ Pmax                                                                  (41)
+                                                                                                      wt,t
+     Synchronized unit operation constraints:
+                       (            )                                                    where Pmax
+                                                                                                  wt,t is the maximum output of the wind turbine at moment t.
+ug,t Pmin
+      g   ≤ Pg,t ≤ ug,t Pmax
+                         g   − PPR
+                                g,t                                     (27)
+                                                                                             RoCoF constraints:
+                                                                                             The maximum RoCoF of a system usually occurs at the instant of
+Pg,t − Pg,t− 1 ≤ RUg                                                         (28)
+                                                                                         system perturbation. Since the virtual inertia has a delay during the
+                                                                                         frequency response, the RoCoF constraints are only related to the system
+Pg,t− 1 − Pg,t ≤ RDg                                                         (29)        perturbation power and the level of synchronous inertia.
+                                                                                                ⃒          ⃒
+             t− 1                                                                               ⃒ dΔf ⃒             f0 Ploss,t
+             ∑               (              ) on                                         ∣RoCoF⃒⃒ =        ⃒    = N              ≤ ∣RoCoFmax ∣                (42)
+Tg,t
+ on
+     =                 ug,k ≥ ug,t− 1 − ug,t Tg,min                          (30)                      dt ⃒t=0+   ∑g
+               on
+         k=t− Tg,min                                                                                             2 ug,t Hcg Pmax
+                                                                                                                               g
+                                                                                                                              g=1
+
+             t− 1
+Tg,t
+ off
+     =
+             ∑         (           ) (              ) off
+                           1 − ug,k ≥ ug,t − ug,t− 1 Tg,min                  (31)        where Hgc is the inertia constant of the synchronous unit, ∣RoCoFmax ∣ is
+               off
+         k=t− Tg,min                                                                     the maximum RoCoF allowed for the system.
+                                                                                            Frequency nadir constraints:
+where ug,t is the unit start-stop state variable at time period t. In the                (                        ) PFR (                 )2
+                                                                                           Htb + Hxn PPFR   ⋅TeiFR Pgall   Ploss − PPFR
+                                                                                                                                    eiall
+discrete SCUC model ug,t is a 0–1 discrete variable, in the continuous                              − eiall              ≥                                                 (43)
+                                                                                               f0     4Δfmax       TgFR       4Δfmax
+SCUC model it is a [0,1] continuous variable, and in the SCED model ug,t
+is a known 0–1 discrete variable. Pmin       max
+                                        g , Pg    are the minimum and                        Since this constraint is a complex nonlinear constraint, the terms in
+maximum output of the unit, RUg and RDg are the up and down ramping                      this constraint are represented as a second-order cone form for ease of
+                              off
+                                                                                         solution, and the derivation is shown in the Appendix. The standard
+                   on
+rate of the unit, Tg,min and Tg,min are the minimum continuous operation                 form is as follows:
+and downtime of the synchronous unit, respectively. PPR    g,t is the PFR
+provided by the synchronous unit.
+   Energy storage constraints:
+
+
+                                                                                     7
+J. Deng et al.                                                                                                                                                   Applied Energy 390 (2025) 125892
+
+                                                   ⎡          ⎤
+ ⎡                                              ⎤                                                                   ⎧
+   1        − TeiFR          − 1                     H + Hxn                                                        ⎨ Rup
+                                                                                                                       g,t ≤ Rg,t
+                                                                                                                              upm
+                                          0        ⎢ tb       ⎥
+ ⎢ f0       4Δfmax           TgFR               ⎥⎢ PPFR ⎥                                                                                                                                  (48)
+ ⎢
+‖⎢
+                                                ⎥⎢
+                                                ⎥⎢
+                                                        eiall ⎥
+                                                              ⎥‖                                                    ⎩ Rdown
+                                                                                                                       g,t  ≤ Rdownm
+                                                                                                                               g,t
+ ⎣           − 1                       1        ⎦⎢ PPFR       ⎥
+    0       √̅̅̅̅̅̅̅̅̅̅̅      0     √̅̅̅̅̅̅̅̅̅̅̅ ⎣      gall  ⎦
+             Δfmax                    Δfmax            Ploss
+                                                                                                                    where Rupm      downm
+                                                                                                                           g,t and Rg,t   are the ramping up and ramping down capacities
+                                      ⎡               ⎤
+                                         Htb + Hxn                                                                  declared by unit g at moment t, (respectively)
+       [                              ⎢
+                                     ]⎢               ⎥                                                                Unit ramping rate constraints:
+                                      ⎢ Peiall ⎥
+                                                PFR
+           1 − TeiFR  1                               ⎥
+   ≤                                0 ⎢               ⎥                                                  (44)       ⎧ Ng
+           f0 4Δfmax TgFR             ⎢ PPFR    gall
+                                                      ⎥                                                             ⎪ ∑          ∑Ng
+                                      ⎣               ⎦                                                             ⎪
+                                                                                                                    ⎪     Pg,t −     Pg,t− 1 ≤ ΔPUg Tc
+                                              Ploss                                                                 ⎪
+                                                                                                                    ⎪
+                                                                                                                    ⎨ g=1        g=1
+                                                                                                                                                                                           (49)
+                                                                                                                    ⎪ Ng
+                                                                                                                      ∑            Ng
+                                                                                                                                   ∑
+                                                                                                                    ⎪
+                                                                                                                    ⎪
+where Htb and Hxn are the synchronous inertia and virtual inertia of the                                            ⎪
+                                                                                                                    ⎪
+                                                                                                                    ⎩    Pg,t− 1 −    Pg,t ≤ ΔPDg Tc
+system, TeiFR and TgFR are the PFR times of the energy storage and syn­                                                g=1             g=1
+
+chronous units, respectively. Δfmax is the maximum permissible fre­
+quency deviation of the system. Ploss is the unbalanced power of the                                                where ΔPUg and ΔPDg are the maximum ramping up rate and maximum
+system.                                                                                                             ramping down rate, respectively. Tc is the duration of a clearing period.
+    Define the dual variables corresponding to the first and second rows
+of the matrix on the left side of Eq. (44) as λ1 and λ2 , and the corre­                                            4.2.4. 4.2.4 Shadow prices of energy, inertia and ramping
+sponding dual variable on the right side as λ3 .                                                                        The marginal clearing price of each resource in the power market is
+⃦ ⃦                                                                                                                 its shadow price, a Lagrange multiplier corresponding to each
+⃦ λ1 ⃦
+⃦ ⃦ ≤ λ3                                                             (45)                                           constraint.
+⃦ λ2 ⃦
+
+
+
+
+                                                           ⎛ N                                   ⎞
+                                                             ∑ g           Nei (              )
+                                                                 (   ) ∑
+                                  ⎛(                       ⎜       P +
+                                                                    ⎞            Pei,t − Pei,t + ⎟
+                                                                                  dis     ch
+    T ∑ Ng  Nei ∑Nwt    Fda + FIN + Framp +                ⎜ g=1 g,t                             ⎟
+   ∑       ∑                                               ⎜              ei=1                   ⎟
+                     ⎜                          ⎟
+L=                   ⎝          (            )) ⎠ + f + λ0 ⎜
+                                                           ⎜                                     ⎟+
+                                                                                                 ⎟
+   t=1 g=1 ei=1 wt=1   cg,t ug,t 1 − ug,t− 1
+                        st                                 ⎜
+                                                           ⎝
+                                                                    Nwt
+                                                                    ∑   (      )                 ⎟
+                                                                                                 ⎠
+                                                                          Pwt,t − PD,t
+                                                                                               wt=1
+                             (                            )
+                        f0 Ploss,t                                  (                                  )
+                    λrocof             − 2Htb,t + λss Ploss,t − PPFR   gall,t − Peiall,t − krec ⋅Hxn +
+                                                                                  PFR
+                      RoCoF       max
+
+           ⎛                              ⎞                                    ⎛                                  ⎞                                                                        (50)
+             Htb + Hxn PPFR  eiall ⋅TeiFR                                        Htb + Hxn PPFR      eiall ⋅TeiFR
+           ⎜          −                   ⎟      (                   )         ⎜              −                   ⎟
+           ⎜     f0          4Δfmax ⎟             Ploss − PPFR                 ⎜       f0            4Δfmax ⎟
+           ⎜                              ⎟                                    ⎜                                  ⎟
+        λ1 ⎜                              ⎟ + λ2    √̅̅̅̅̅̅̅̅̅̅̅eiall − λ3 ⎜                                      ⎟+
+           ⎜
+           ⎝          P PFR
+                        gall
+                                          ⎟
+                                          ⎠             Δfmax                  ⎜
+                                                                               ⎝             P  PFR
+                                                                                                gall
+                                                                                                                  ⎟
+                                                                                                                  ⎠
+                    −                                                                      +
+                      TgFR                                                                    TgFR
+                                         ( N                    )          ( N                       )
+                                          ∑  g                              ∑  g
+
+                                    λ4           Rup
+                                                  g,t −   Dup
+                                                           t        + λ5           Rdown
+                                                                                    g,t  −   Ddown
+                                                                                              t
+                                           g=1                               g=1
+
+
+
+
+    Quasi-steady-state constraint:
+    When the frequency falls to its nadir, the system reaches a quasi-                                                 Energy shadow price λpower is the Lagrange multiplier λ0 corre­
+steady state and the inertia effect gradually diminishes, at which point                                            sponding to the power balance constraint:
+the total system frequency regulation power needs to be greater than the
+                                                                                                                    λpower = λ0                                                            (51)
+unbalanced power [44]:
+                                                                                                                        The synchronous inertia price λtb and virtual inertia price λxn are as
+PPFR
+ gall + Peiall ≥ Ploss + krec ⋅Hxn
+         PFR
+                                                                                                         (46)
+                                                                                                                    follows:
+   Flexible ramping demand constraints:                                                                                                 λ3 − λ1
+                                                                                                                    λtb,t = 2λrocof +                                                      (52)
+⎧
+        ∑Ng                                                                                                                                f0
+⎪
+⎪
+⎪
+⎪
+⎪ Dup
+   t ≤      Rup
+              g,t
+⎨       g=1                                                                                                                   λ3 − λ1
+                                                                                                         (47)       λxn,t =           − λss ⋅krec                                          (53)
+⎪
+⎪         Ng
+          ∑                                                                                                                      f0
+⎪
+⎩ Dt         Rdown
+⎪  down
+⎪       ≤     g,t
+                 g=1
+                                                                                                                        The shadow prices λramp,up and λramp,down for ramping services are as
+                                                                                                                    follows:
+where Dup       down
+         t and Dt    are the ramping up and ramping down demands of                                                 λramp,up = λ4                                                          (54)
+the system at moment t. Rup         down
+                           g,t and Rg,t  are the ramping up and ramping
+down capacities provided by unit g at moment t, (respectively)                                                      λramp,down = λ5                                                        (55)
+   Flexible ramping capacity constraints:
+
+
+                                                                                                                8
+J. Deng et al.                                                                                                                           Applied Energy 390 (2025) 125892
+
+
+4.3. Intraday market patterns                                                    Table 2
+                                                                                 Parameters of energy storage.
+    The accuracy of the day-ahead scheduling plan cannot be fully                 Energy Storage No.                              1           2            3         4
+guaranteed because the day-ahead market clearing results are forecasts.
+                                                                                  Maximum charge/discharge power(MW)              100         100          100       100
+Considering the intraday contingencies and the uncertainty of renew­              Volume(MWh)                                     100         100          100       100
+able energy sources, there is a risk that the system may not have enough          Charge offer($/WMh)                             10          10           12        12
+inertia level or ramping, so the creation of an intraday market is                Discharge offer($/WMh)                          5           5            7         7
+necessary.                                                                        Virtual inertia offer ($/WMs)                   1.2         1.2          1.2       1.2
+                                                                                  Virtual inertia constant(s)                     11          11           11        11
+    Since the time from start-up to normal operation of thermal units is
+much larger than the time scale of intraday contingencies, thermal units
+are usually not considered for intraday contingencies, in favor of more
+flexible and rapid hydroelectric units. The implementation process is            Table 3
+described below:                                                                 Case Setting.
+    (1) Calculate the inertia and ramping shortage for intraday                   Case           Scenario                                     Maximum value of RoCoF
+contingencies.                                                                    1              Low penetration of renewable energy          0.5 Hz/s
+    (2) Turn on the corresponding hydroelectric units, and the new units          2              High penetration of renewable energy         0.5 Hz/s
+need to satisfy both the shortage demand constraint and the optimal               3              Low penetration of renewable energy          0.6 Hz/s
+                                                                                  4              High penetration of renewable energy         0.6 Hz/s
+economic constraint.
+    (3) Day-ahead scheduling plans are subject to change due to the
+presence of new units. This manifests itself in the form of unit output
+reductions as a means of meeting energy balance constraints and eco­
+nomic constraints.
+    For the adjustment of the intraday scheduling plan, it does not
+involve the starting and stopping of thermal units, so there is no need to
+carry out the SCUC process again, and it is only necessary to solve the
+SCED model only on the day-ahead unit combinations.
+
+5. Case study
+
+    In this section, data from a region in China are simplified and
+simulation experiments are conducted. The applicability and economy
+of joint clearing is demonstrated through experiments and comparisons
+to promote the development of a new electricity market.
+
+5.1. Basic parameter setting
+
+    The case of this paper uses 10 thermal power units, 4 energy storage
+and 1 wind turbine for the experiments, and the specific parameters are               Fig. 4. System renewable energy output forecast curve and load curve.
+shown in Table 1 and Table 2. The offer price of thermal units in the
+energy market and the offer price in the PFR market are set in reference         5.2. Considering the impact of renewable energy penetration on joint
+[32]. The initial SOC of the energy storage unit is 0.6, the upper and           clearing results
+lower SOC limits are 0.8 and 0.2, respectively, and the energy storage
+charge/discharge efficiency is 0.9. The offer price of energy storage in             Renewable energy penetration affects the system's demand for
+the energy market and PFR market is set in reference [45] and takes the          inertia and ramping, which leads to differences in the clearing prices for
+value of 5–12$/MWh. The energy storage virtual inertia bid price is set          inertia and ramping ancillary services. For this reason, two different
+to 0.2$/MWs based on literature [46]. Bid prices for ramping ancillary           renewable energy output scenarios are designed in Case 1 and Case 2 of
+services are set at 2–10$/MW in reference [47]. The system wind power            this paper, respectively, to analyze their impact on the joint clearing
+prediction curves and load curves are appropriately adjusted based on            results.
+the literature [48]. The system is nominal at 50 Hz with a maximum                   The wind power output under low renewable energy penetration
+frequency deviation of 1 Hz. The recovery factor for energy storage is 5.        accounts for about 30 % of the total system output. The system load
+    In order to analyze the effect of different conditions on the clearing       curve and renewable energy output curve of case 1 are shown in Fig. 4,
+results, four scenarios are designed in this paper. Different renewable          and the optimization results are shown in Fig. 5.
+energy penetration rates and RoCoF were selected as shown in Table 3.
+
+Table 1
+Parameters of synchronous units.
+  Unit No.                      1          2            3            4             5                6              7              8                 9            10
+
+  Minimum output(MW)            50         50           25           25            20               20             20             20                10           10
+  Maximum output(MW)            500        500          162          162           130              80             80             80                55           55
+  Inertia constant(s)           4          4            3            4             3                3              3              3                 3            3
+  Ramping offer
+                                9.7        9.7          9            9             8.6              8.3            8              7                 7            6
+    ($/MWh)
+  Coefficient a
+                                20.6       21.3         32.5         34.9          44.8             48.7           54.3           56.1              97.7         100.6
+    ($/MW)
+  Coefficient b
+                                2.3        2.6          3.1          2.9           4.4              5.1            4.8            5.3               9.6          9.7
+    ($/WM)
+
+
+
+                                                                             9
+J. Deng et al.                                                                                                                  Applied Energy 390 (2025) 125892
+
+
+
+
+Fig. 5. Results of case 1. (a) Unit output state (b) Inertia demand (c) Ramping demand (d) Shadow price of energy (e) Shadow price of inertia (f) Shadow price
+of ramping.
+
+
+
+
+                                                                              10
+J. Deng et al.                                                                                                                      Applied Energy 390 (2025) 125892
+
+
+    This can be seen through the Fig. 5: The clearing price of energy is             the operating cost of the synchronous unit, and the lower output of the
+higher in the 6–10 and 19–22 time periods due to the lower renewable                 synchronous unit makes it less expensive to operate, so the price of the
+energy output and the increased output of synchronous units in these                 synchronous inertia out of the gate will be reduced.
+time periods, which causes the marginal unit in the energy market to
+change and the marginal price to increase. The ramping demand is                     5.3. Impact of RoCoF on joint clearing results
+higher in hours 13 and 17, which is due to the higher values of variation
+in both renewable energy output and net system load in these hours. It is                Because of the coupling between energy, inertia and ramping, when
+worth noting that the system has only ramping up demand or ramping                   one parameter is changed it affects the clearing results of each of the
+down demand at certain times, and both ramping up and ramping down                   three at the same time. After considering the impact of the penetration
+demand at certain times. The price of ramping services is related to the             rate of the renewable energy sources on the clearing results, this paper
+demand for ramping, with high prices during periods of high ramping                  also considers another factor that affects the stability of the power sys­
+demand and low prices during periods of low ramping demand. The                      tem, RoCoF. The demand for inertia of the system is different in order to
+inertia demand is higher in the 10 and 21 time periods due to the higher             maintain the stability of the power system at different RoCoF during the
+system loads and the larger power shortage during disturbances in these              frequency response phase of the power system. Although RoCoF does
+two time periods, and therefore the inertia demand in these two time                 not directly affect the ramping demand of the system, the different
+periods is also high. The overall trend of inertia prices is positively              inertia demand affects the output situation of the unit during joint
+correlated with the demand for inertia, and inertia prices are high                  clearing. Thus different RoCoF thus directly or indirectly affect the
+during periods of high demand. Inertia prices are internally character­              shadow price of ramping and inertia.
+ized by slightly higher synchronous inertia prices than virtual inertia                  Cases 3 and 4 increased the RoCoF to 0.6 Hz/s, and the experimental
+prices, and most of the time synchronous inertia prices are similar to               results obtained were compared with cases 1 and 2 to analyze the effect
+virtual inertia prices, with only a few moments when there is a clear                of RoCoF on the clearing results. The optimization results for case 3 are
+distinction between the two prices. This is due to the effect of the RoCoF           shown in Fig. 8 and those for case 4 are shown in Fig. 9.
+constraints, since synchronous inertia is additionally constrained by                    In order to analyze the impact of RoCoF on the clearing results, a
+RoCoF compared to virtual inertia at the beginning of the perturbation,              common conclusion can be obtained by comparing Fig. 5 with Fig. 8,
+and the effect of the RoCoF constraints is more pronounced in certain                and Fig. 7 with Fig. 9: Increasing the maximum value of the RoCoF re­
+time periods, which results in the shadow price of synchronous inertia               duces the binding of the RoCoF on the system and narrows the price
+being significantly higher than that of virtual inertia.                             difference between the clearing price of the synchronous inertia and the
+    High renewable energy penetration with wind power accounting for                 virtual inertia. This is especially evident at certain moments, but the
+about 60 % of total system output. The system load curve and new en­                 price of inertia clearing will not change overall. This is due to the fact
+ergy output curve for case 2 are shown in Fig. 6, and the optimization               that even though the maximum value of RoCoF is changed, it does not
+results are shown in Fig. 7.                                                         change the inertia demand at that point. Since the inertia demand of the
+    The results of case 2 are generally similar to those of case 1, differing        system is related not only to RoCoF but also to the maximum value of the
+only in detail. A combined analysis of the experimental results in case 1            amount of frequency change, changing one of these parameters may not
+and case 2 shows that synchronous units with different renewable en­                 cause a change in demand.
+ergy penetration rates have different clearing results in each market.
+This is shown by the fact that the higher the penetration of renewable               5.4. Joint clearing compared to sequential clearing
+energy, the clearing capacity of synchronous units in the energy market
+decreases, and both system inertia and ramping requirements increase.                    For case 3, joint clearing and sequential clearing are used respec­
+On the price side, the price of electrical energy decreases as renewable             tively, and the results of joint clearing are shown in Fig. 8 and the results
+energy output increases. This is due to the fact that the cost of energy             of sequential clearing are shown in Fig. 10. The results of the comparison
+from wind power is almost zero during the clearing process, resulting in             between joint clearing and sequential clearing are shown in Table 4.
+a lower marginal cost in the energy market. The increase in the clearing                 As can be seen from Table 1, the total cost of joint clearing saves
+price of ramping is due to the fact that the shadow price of ramping is              10.45 % compared to sequential clearing. The costs of energy, inertia,
+identical to the amount of energy, and the clearing price increases after            and ramping are all lower overall in joint clearing than in sequential
+the demand for ramping increases. The price of synchronous inertia is                clearing, with the reduction in energy costs being the most significant.
+reduced due to the fact that the cost of synchronous inertia is implicit in          This is due to the fact that the sequential clearing is divided into two
+                                                                                     main phases, firstly the joint energy-inertia clearing (the strong coupled
+                                                                                     state of electric energy and synchronous inertia leads to the necessity of
+                                                                                     a joint clearing of the two), and secondly the clearing of the ramping
+                                                                                     market. It is possible that new synchronous units may be switched on
+                                                                                     when the second stage is carried out due to the lack of ramping capacity
+                                                                                     in the first stage, thus changing the marginal unit in the energy market
+                                                                                     and leading to a significant change in its cost.
+
+                                                                                     6. Conclusion and future work
+
+                                                                                        In this paper, we propose a medium and long-term inertia market
+                                                                                     and a day-ahead joint clearing market model of energy, inertia and
+                                                                                     ramping for the current stage of the structure of the new power system.
+                                                                                     The validity of the proposed model was verified through a case study.
+                                                                                     The following conclusions were obtained:
+
+                                                                                        (1) Synchronous inertia and virtual inertia are about the same price
+                                                                                            at the time of clearing, with the overall performance being that
+                                                                                            the price of synchronous inertia is constantly greater than the
+    Fig. 6. System renewable energy output forecast curve and load curve.                   shadow price of virtual inertia. This is due to the RoCoF
+
+                                                                                11
+J. Deng et al.                                                                                                                  Applied Energy 390 (2025) 125892
+
+
+
+
+Fig. 7. Results of case 2. (a) Unit output state (b) Inertia demand (c) Ramping demand (d) Shadow price of energy (e) Shadow price of inertia (f) Shadow price
+of ramping.
+
+
+
+
+                                                                              12
+J. Deng et al.                                                                                                                  Applied Energy 390 (2025) 125892
+
+
+
+
+Fig. 8. Results of case 3. (a) Unit output state (b) Inertia demand (c) Ramping demand (d) Shadow price of energy (e) Shadow price of inertia (f) Shadow price
+of ramping.
+
+
+
+
+                                                                              13
+J. Deng et al.                                                                                                                  Applied Energy 390 (2025) 125892
+
+
+
+
+Fig. 9. Results of case 4. (a) Unit output state (b) Inertia demand (c) Ramping demand (d) Shadow price of energy (e) Shadow price of inertia (f) Shadow price
+of ramping.
+
+
+
+
+                                                                              14
+J. Deng et al.                                                                                                                      Applied Energy 390 (2025) 125892
+
+
+
+
+         Fig. 10. Results of sequential clearing. (a) Unit output state (b) Shadow price of energy (c) Shadow price of inertia (d) Shadow price of ramping.
+
+
+                                                                                           ramping auxiliary services, the system in the process of clearing
+Table 4
+                                                                                           to meet the constraints of many aspects, while the energy, inertia
+Comparison of results.
+                                                                                           and ramping themselves present a multi-level coupling relation­
+                    energy cost   virtual inertia   ramping cost   total cost              ship will make the joint clearing results no longer the same as the
+                    ($)           cost($)           ($)            ($)
+                                                                                           conventional clearing results.
+  Sequential        810,994       5819.66           68,010.28      884,823.94          (5) Joint clearing is more economical than sequential clearing, with a
+    clearing
+                                                                                           total cost saving of 10.45 % under joint clearing.
+  Joint clearing    720,164       5283.12           66,938.28      792,385.4
+
+                                                                                        The discrete nature of the synchronous inertia makes it difficult to
+       constraint and the recovery effect of virtual inertia, but the price          obtain its clearing price, so this paper finds its clearing price from a
+       difference between the two is not significant.                                continuum perspective, realizing the joint clearing of multiple re­
+   (2) As the penetration of renewable energy increases, the perturba­               sources. However, this paper does not consider the case of virtual inertia
+       tions to the system increase, making the shadow price of inertia              provided by wind power, which can be taken into account in future
+       lower, due to the fact that the reduction in the operating cost of            studies to investigate its impact on the joint clearing results.
+       synchronous units also leads to a reduction in the cost of inertia.
+   (3) As the RoCoF maximum decreases, the binding of the RoCoF                      CRediT authorship contribution statement
+       constraint increases, resulting in a much higher clearing price for
+       synchronous inertia than for virtual inertia at some moments.                    Jianhua Deng: Writing – review & editing, Writing – original draft,
+   (4) It can be seen through the results of the clearing, the joint                 Visualization, Validation, Software, Resources, Methodology, Investi­
+       clearing mode unit will not be turned on strictly in accordance               gation, Formal analysis, Data curation, Conceptualization. Xu Li:
+       with the high and low levels of energy costs, there will be a low-            Writing – review & editing. Jichun Liu: Writing – review & editing,
+       priced units have not reached the upper limit of the case of                  Supervision, Project administration, Methodology, Funding acquisition.
+       turning on the high-priced units, the overall performance of the
+       complex start and stop state. This is due to the joint inertia and
+
+
+                                                                                15
+J. Deng et al.                                                                                                                                           Applied Energy 390 (2025) 125892
+
+
+Declaration of competing interest                                                                 Acknowledgments
+
+    The authors declare that they have no known competing financial                                   This study was supported by the National Natural Science Founda­
+interests or personal relationships that could have appeared to influence                         tion of China ‘Basic Theory and Key Technology of Competitive Elec­
+the work reported in this paper.                                                                  tricity Sales Service Market’ under Grant U2066209.
+
+
+
+Appendix A. Appendix
+
+     The original form of the frequency nadir constraint is as follows:
+(                          ) PFR (                 )2
+    Htb + Hxn PPFR   ⋅TeiFR Pgall   Ploss − PPFR
+                                             eiall
+             − eiall              ≥                                                                                                                                                   (A1)
+        f0     4Δfmax       TgFR       4Δfmax
+
+     Transform Eq. (A1) into Eq. (A2):
+(                          )         ((                 ) )2
+    Htb + Hxn PPFR   ⋅TeiFR PPFR
+                              gall      Ploss − PPFR
+                                                  eiall
+             − eiall               ≥      √̅̅̅̅̅̅̅̅̅̅̅                                                                                                                                (A2)
+        f0     4Δfmax        TgFR       2 Δfmax
+
+      After replacing each term in Eq. (2) with A, B, and C, respectively, as follows:
+       Htb + Hxn PPFR   ⋅TeiFR
+A=              − eiall                                                                                                                                                               (A3)
+           f0     4Δfmax
+
+       PPFR
+        gall
+B=                                                                                                                                                                                    (A4)
+       TgFR
+       (                      )
+           Ploss − PPFR
+                      eiall
+C=            √̅̅̅̅̅̅̅̅̅̅̅                                                                                                                                                            (A5)
+            2 Δfmax
+
+      Thus Eq. (A2) can be written in the following form:
+AB > C2                                                                                                                                                                               (A6)
+      Write Eq. (6) in the form of 2-Norm:
+
+(A + B)2 − (A − B)2 ≥ 4C2                                                                                                                                                             (A7)
+
+(A − B)2 + 4C2 ≤ (A + B)2                                                                                                                                                             (A8)
+
+(                                 )1
+                                   2
+    (A − B)2 + (2C)2                   ≤ (A + B)                                                                                                                                      (A9)
+⃦     ⃦
+⃦A − B⃦
+⃦ 2C ⃦ ≤ A + B                                                                                                                                                                      (A10)
+⃦     ⃦
+
+   The original nonlinear constraint is transformed into the second-order cone constraint shown in Eq. (A10), and the standard form is shown in Eq.
+(44) in the text.
+
+
+
+Data availability                                                                                  [8] Papavasiliou A. Reserve requirements for wind power integration: a scenario-based
+                                                                                                       stochastic programming framework. IEEE Trans Power System 2011;26(4):
+                                                                                                       2197–206.
+      The authors do not have permission to share data.                                            [9] Wu H. Thermal generation flexibility with ramping costs and hourly demand
+                                                                                                       response in stochastic security-constrained scheduling of variable energy sources.
+                                                                                                       IEEE Trans Power Syst 2015;30(6):2955–64.
+References
+                                                                                                  [10] Makarov YV, Loutan C, Ma J, de Mello P. Operational impacts of wind generation
+                                                                                                       on California power systems. IEEE Trans Power Syst 2009;24(2):1039–50.
+ [1] Sun X. Design of a joint electricity-heat spot market clearing model based on spatial        [11] Best RJ, Brogan PV, Morrow DJ. Power system inertia estimation using HVDC
+     offer. Power Syst Technol 2022;46(12):4740–51.                                                    power perturbations. IEEE Trans Power Syst 2021;36(3):1890–9.
+ [2] Hu G. Quantification method of power system frequency performance considering                [12] Zhang C, Dou X, Zhang Z, Lou G, Yang F, Li G. Inertia-enhanced distributed voltage
+     inertial modal characteristics. Chinese J Electrical Eng 2023;43(22):8559–69.                     and frequency control of low-inertia microgrids. IEEE Trans Power Syst 2021;36
+ [3] Lu G. A market pricing method for generating capacity taking into account system                  (5):4270–80.
+     inertia demand. Power Syst Automation 2023;47(14):12–20.                                     [13] Tuo M, Li X. Security-constrained unit commitment considering locational
+ [4] Huang Y. Flexible ramping optimal scheduling of integrated energy systems based                   frequency stability in low-inertia power grids. IEEE Trans Power Syst 2023;38(5):
+     on C vine copula and conditional value-at-risk. Chinese J Electrical Eng 2023;43                  4134–247.
+     (24):9411–23.                                                                                [14] Hu Z, Yan X, Xu S. Chen, inertia market: mechanism design and its impact on
+ [5] Shen J. High-ratio wind power system unit combinations taking into account                        generation mix. J Mod Power Syst Clean Energy 2023;11(3):744–56.
+     primary frequency regulation dead zones and limits. Power Syst Technol 2022;46               [15] Liang Z, Mieth R, Dvorkin Y. Inertia pricing in stochastic electricity markets. IEEE
+     (4):1326–37.                                                                                      Trans Power Syst 2023;38(3):2071–84.
+ [6] Wang Q. Quantifying the economic and grid reliability impacts of improved wind               [16] Matamala C, Badesa L, Moreno R, Strbac G. Cost allocation for inertia and
+     power forecasting. IEEE Trans Sustainable Energy 2016;7(4):1525–37.                               frequency response ancillary services. IEEE Trans Energy Markets, Policy
+ [7] Cui M, Zhang J, Wu H, Hodge B-M. Wind power ramping product for increasing                        Regulation 2024;2(3):328–38.
+     power system flexibility IEEE/PES. Trans Distribution Conf Exposition (T&D)                  [17] Domínguez R, Oggioni G, Smeers Y. Reserve procurement and flexibility services in
+     2016:1–5.                                                                                         power systems with high renewable capacity: effects of integration on different
+                                                                                                       market designs. Int J Electr Power Energy Syst 2019;113:1014–34.
+
+
+                                                                                             16
+J. Deng et al.                                                                                                                                        Applied Energy 390 (2025) 125892
+
+[18] Su C. Multi-source coordinated scheduling method for wind-containing power                 [33] Wen Y. Frequency dynamics constrained unit commitment with battery energy
+     system based on power source flexibility margin. Power Syst Automation 2018;42                  storage. IEEE Trans Power Syst 2016;31(6):5115–25.
+     (17):111–9.                                                                                [34] Belderbos A. Accounting for flexibility in power system planning with renewables.
+[19] Ghaljehei M, Khorsand M. Day-ahead operational scheduling with enhanced                         Int J Electr Power Energy Syst 2015;71:33–41.
+     flexible ramping product: design and analysis. IEEE Trans Power Syst 2022;37(3):           [35] Cutter E. Utility scale energy storage and the need for flexible capacity metrics.
+     1842–56.                                                                                        Appl Energy 2014;127:274–82.
+[20] Yurdakul O, Ela E, Billimoria F. Flexible ramping product procurement in day-              [36] Goudarzi H, Hesamzadeh MR, Bunn D, Fotuhi-Firuzabad M, Shahidehpour M.
+     ahead markets. Policy and Regulation: IEEE Transactions on Energy Markets; 2024.                A strengthened primal-dual decomposition algorithm for solving electricity market
+[21] Chen H, Huang J, Lin Z, Huang F, Li M. Stochastic economic dispatch based                       pricing with revenue-adequacy and FFR constraints. IEEE Trans Energy Markets
+     optimal market clearing strategy considering flexible ramping products under wind               2024;2(3):379–91.
+     power uncertainties. CSEE J Power Energy Syst 2024;10(4):1525–35.                          [37] Paturet M. Economic valuation and pricing of inertia in inverter-dominated power
+[22] Gu H, Yan R, Saha T. Review of system strength and inertia requirements for the                 systems. arXiv preprint arXiv:2005.11029. 2020.
+     national electricity market of Australia. CSEE J Power Energy Syst 2019;5(3):              [38] Wei L. Impact of renewable energy integration on market-clearing results in spot
+     295–305.                                                                                        market environment. J Shanghai Jiao Tong Univ 2021;55(12):1631–9.
+[23] Gu H, Yan R, Saha T. Minimum synchronous inertia requirement of renewable                  [39] E. ELA, Market designs for the primary frequency response ancillary service—part
+     power systems. IEEE Trans Power Syst 2018;33(2):1533–43.                                        I: motivation and design. IEEE Trans Power Syst 2014; 29 (1): 421–431.
+[24] Ahmadyar AS, Riaz S, Verbič G, Riesz J, Chapman A. Assessment of minimum                  [40] Xie X. Discussion on new issues and classification of stability of ‘double-high’
+     inertia requirement for system frequency stability. IEEE Int Conf Power Syst                    power system. Chinese J Electrical Eng 2021;41(2):461–75.
+     Technol (POWERCON) 2016:1–6.                                                               [41] Zhang Y. Introducing an equilibrium analysis of power capacity market for
+[25] Daly P, Flynn D, Cunniffe N. Inertia considerations within unit commitment and                  investment decision making. Power system automation 2020;44(20):11–8.
+     economic dispatch for systems with high non-synchronous penetrations. IEEE                 [42] Polajzer EB. Estimation of area’s frequency response characteristic during large
+     Eindhoven PowerTech: Eindhoven, Netherlands; 2015. p. 1–6.                                      frequency changes using local correlation. IEEE Trans Power Syst 2016;31(4):
+[26] Wen Y. Frequency dynamics constrained unit commitment with battery energy                       3160–8.
+     storage. IEEE Trans Power Syst 2016;31(6):5115–25.                                         [43] Zhang X. Study on intra-month fusion trading model and unified limit price
+[27] Badesa L, Teng F, Strbac G. Pricing inertia and frequency response with diverse                 considering medium and long-term and spot market connection of power market.
+     dynamics in a mixed integer second-order cone programming formulation. Appl                     Powe Syst Technol 2024;48(4):1418–30.
+     Energy 2019;2020(260):114334.                                                              [44] Badesa L. Assigning shadow prices to synthetic inertia and frequency response
+[28] Ghaemi S, Salehi J. Assessment of flexibility index integration into the expansion              reserves from renewable energy sources. IEEE Trans Sustainable Energy 2023;14
+     planning of clean power resources and energy storage systems in modern                          (1):12–26.
+     distribution network using benders decomposition. IET Renewable Power                      [45] Wang X. Joint optimization model for primary and secondary frequency regulation
+     Generation 2020;14(2):231–42.                                                                   considering dynamic frequency constraint. Power Syst Technol 2020;44(81):
+[29] Li W, Wang Q. A linked swing contract market design with high renewable                         2858–67.
+     penetration and battery firming. IEEE Trans Power Syst 2024;39(2):2723–34.                 [46] Xuan Z. New energy market mechanism considering flexible state of energy in
+[30] Ghaemi S, Salehi J, Moeini-Aghtaie M. Developing a market-oriented approach for                 energy storage. Power Syst Technol 2022;46(10):3810–23.
+     supplying flexibility ramping products in a multi microgrid distribution system.           [47] Chen Y. Development and recommendation of fast frequency response market for
+     IEEE Trans Industr Inform 2021;17(10):6765–75.                                                  power system with high proportion of renewable energy. Automation Electric
+[31] Sreekumar S, Sharma KC, Bhakar R. Multi-interval solar ramp product to enhance                  Power Syst 2021;45(10):174–83.
+     power system flexibility. IEEE Syst J 2021;15(1):170–9.                                    [48] Daniel F. Fast frequency control services in Europe. Int Conf Eur Energy Market
+[32] Zhu L. Joint clearing model of electric energy, inertia and PFR taking into account             (EEM)IEEE 2018:1–5.
+     emergency interruptible load. J Shanghai Jiao Tong Univ 2024;36(1):1–15.
+
+
+
+
+                                                                                           17
+

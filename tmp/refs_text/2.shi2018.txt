@@ -1,0 +1,1075 @@
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             1
+
+
+
+
+                     Analytical Method to Aggregate Multi-Machine
+                     SFR Model with Applications in Power System
+                                   Dynamic Studies
+                       Qingxin Shi, Student Member, IEEE; Fangxing Li, Fellow, IEEE; Hantao Cui, Student Member, IEEE
+
+
+                                                                                                               identification (SI) is a useful approach if the high-resolution
+              Abstract—The system frequency response (SFR) model                                               frequency response data is available; also, numerical
+           describes the average network frequency response after a                                            simulation studies and operators’ experience can be applied to
+           disturbance and has been applied to a wide variety of dynamic
+           studies. However, the traditional literature does not provide a                                     obtain the parameters [3]-[4]. However, since the number of
+           generic, analytical method for obtaining the SFR model                                              integrated generators is always changing due to unit-
+           parameters when the system contains multiple generators;                                            commitment, the computation workload will be extremely
+           instead, a numerical simulation-based approach or the operators’                                    high if we use the system identification method many times.
+           experience are the common practice to obtain an aggregated                                          In other words, there is a lack of analytical method for
+           model. In this paper, an analytical method is proposed for                                          aggregating multi-machines to a single-machine SFR model
+           aggregating the multi-machine SFR model into a single-machine
+           model. The verification study indicates that the proposed                                           with high accuracy, which is the initial motivation of this
+           aggregated SFR model can accurately represent the multi-                                            research work.
+           machine SFR model. Furthermore, the detailed system                                                    On the other hand, the SFR model can be applied to a wide
+           simulation illustrates that the SFR model can also accurately                                       variety of studies related to power system dynamics.
+           represent the average frequency response of large systems for                                       1) Demand response for frequency control: Reference [5]-[6]
+           power system dynamic studies. Finally, three applications of the                                         evaluated the impact of under-frequency load shedding
+           proposed method are explored, with system frequency control,
+           frequency stability, and dynamic model reduction. The results                                            (UFLS) on the frequency response based on a multi-
+           show the method is promising with broad potential applications.                                          machine SFR (MM-SFR) model. Compared with a severe
+                                                                                                                    disturbance that triggers the UFLS, frequency control
+              Index Terms--System frequency response (SFR), multi-                                                  strategies deal with smaller frequency disturbances. It was
+           machine, frequency control, demand response, renewable energy                                            proposed that demand response (DR) participate in
+           penetration, model reduction.                                                                            frequency regulation [7]-[13]. Based on the MM-SFR
+                                             I. INTRODUCTION                                                        model, a state-space equation was established and a
+                                                                                                                    robust control algorithm was adopted to optimize the
+           P    ower system frequency stability can be challenged by such
+                significant disturbances as a generator unit trip, a sudden
+           heavy load change, or a system islanding event that is caused
+                                                                                                                    frequency response [11]. In a system with many
+                                                                                                                    generators, however, the state-space equation is of high
+           by a tie-line trip [1]. Following such disturbances, the system                                          order due to a large number of machines. This situation
+           frequency experiences a drop, reaches the nadir and then                                                 challenges the implementation of the frequency regulation
+           enters a new equilibrium point (fnep) below the nominal value                                            algorithms because online computation is required.
+           (i.e., 60Hz). During this process, there are several indices for                                    2) Frequency stability analysis: In recent years, some
+           describing the dynamic performance of a system, including                                                conventional generators are replaced by renewable energy
+           the frequency nadir (fnadir), time to reach frequency nadir                                              sources, which lower the system mechanical inertia and
+           (tnadir), and rate of change of frequency (RoCoF).                                                       capability of frequency regulation [14]-[17]. In particular,
+               A low-order system frequency response (SFR) model was                                                with the same amount of generation outage, fnadir will be
+           proposed in [2]. The model represents the average response of                                            lower and closer to the UFLS threshold [18]. The
+           all generators following a load-generation unbalance.                                                    maximum renewable energy source (RES) penetration
+           However, it is not clarified how to compute the equivalent                                               should be determined based on the system frequency
+           model parameters if the system consists of multiple machines                                             security criterion [19]. The SFR model can provide a fast
+           with heterogeneous parameters. It is true that system                                                    and straightforward tool for conducting this study.
+                                                                                                               3) Coherency-based dynamic model reduction: In the
+                                                                                                                    industry application, the power utilities usually employ
+               This work was supported by the Engineering Research Center Program of
+           the National Science Foundation and the Department of Energy of USA under                                the reduced model instead of the full model for dynamic
+           NSF Award Number EEC-1041877 and the CURENT Industry Partnership                                         security assessment. For instance, the widely-used 179-
+           Program.                                                                                                 bus Western Electricity Coordinating Council (WECC)
+               Q. Shi, F. Li, and H. Cui are with Department of Electrical Engineering
+           and Computer Science, the University of Tennessee, Knoxville. TN 37996,                                  system is reduced from the original 10,000+ bus
+           USA (Emails: qshi1@vols.utk.edu; fli6@utk.edu; hcui7@vols.utk.edu.                                       transmission system based on the concept of coherency
+           Corresponding author: F. Li).                                                                            and generator aggregation. The dynamic model reduction
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             2
+
+                involves the aggregation of turbine governors. The                                             where Pm(t) is the generator mechanical power, Pd(t) is the
+                proposed method is an effective tool for this task.                                            load demand, and Δf(t) is the system frequency deviation
+              To summarize, we desire to aggregate the MM-SFR model                                            (=f(t)–frated), all at time t. Here, the power and frequency
+           into a single-machine model, which is called an aggregated                                          variables are in per-unit values. H is the inertia constant,
+           SFR (ASFR) model. Then, it is very convenient for us to                                             representing the kinetic energy at the rated speed divided by
+           implement the above studies.                                                                        the rated power base. If we assume the pre-disturbance state as
+              In addition, SFR is a simplification of the detailed power                                       the steady state, then the accelerating power (Pm–Pd) equals to
+           system model, which consists of exciters, synchronous                                               the difference between the generation and demand power
+           generators, network topology, and ZIP loads. Therefore, it is                                       deviations from the steady state (∆Pm–∆Pd).
+           reasonable that the frequency output of the SFR model has
+                                                                                                               B. Equivalent Parameter of Multi-machine System
+           some error. First, the inter-machine frequency oscillation
+           exists in the multi-machine system [20]. Second, the exciter’s                                          In the multi-machine system, the frequency response of
+           voltage control and voltage-dependent loads can also affect                                         each generator is not necessarily identical. Therefore, to derive
+           frequency response [21]. Due to these factors, the frequency                                        a swing equation for the system, we should define an
+           response of the SFR model has some error if compared with                                           equivalent generator that reflects the average behavior of all
+           that of the detailed system model, which has not been                                               the generators. This generator is called the center of inertia
+           thoroughly discussed in the previous works such as [2] and                                          (COI) [23]. According to the definition of the inertia constant,
+           [22]. It is necessary to conduct a comprehensive analysis on                                        the individual inertia constant w.r.t. the system rated power is
+                                                                                                                                                         
+                                                                                                                             H i , sys  H i   Si  S j   H i   Si S sys 
+                                                                                                                                                     N
+           the accuracy of the SFR model for representing the detailed                                                                                                           (2)
+           system. This also provides the theoretical foundation for the                                                                           j 1  
+           aforementioned research topics.                                                                     where Si is the rated apparent power of the generator #i, and
+              Based on the above discussions and motivations, this paper                                       Ssys is the sum of the system installed generation capacity:
+           proposes an ASFR model and verifies it by large-scale system                                                                                           N
+           simulation. The model is an extension of [2] and helpful in                                                                                    S sys   S j                                     (3)
+           power system dynamic studies.                                                                                                                         j 1
+
+              The remaining parts of this paper are organized as follows.                                      By applying the procedure that is given in [20], the COI
+           Section II reviews the problem of inter-machine oscillation,                                        frequency (fCOI) is given as follows [23]-[24]:
+           which affects the local bus frequency response. Section III                                                                         N                          N           
+                                                                                                                                       fCOI    fi H i , sys              H i , sys                   (4)
+           describes the time-domain response of the SFR model. Section                                                                        i 1                       i 1        
+           IV proposes the ASFR model and proves it mathematically.
+           Section V verifies the model by transfer function simulation                                        C. Power Unbalance at t = 0+
+           and detailed system simulation, respectively. Section VI                                               Immediately after the moment of the disturbance (at t=0+),
+           provides three examples to illustrate the application of the                                        the turbine governor control has not yet taken effect. The
+           model. Finally, a conclusion is made in Section VII.                                                power unbalance is distributed among the generators
+                                                                                                               according to their synchronizing power coefficients (Psij) [20].
+                    II. DESCRIPTION OF INTER-MACHINE OSCILLATION                                               As is shown in Fig. 1, at t = 0, the disturbance ∆PL at Bus k
+              This section provides an overview of the inter-machine                                           causes a change of the voltage phasor at Bus i. Then,
+           oscillation, which describes the dynamic behaviors of multiple                                                              Ps1k 1
+           generators that are caused by a sudden system’s power
+                                                                                                                                                ... ...
+
+
+
+
+                                                                                                                       E1    Pi  jQi P                                              k
+                                                                                                                                        sik i
+           unbalance. The theory is described in [20]. An understanding                                                                                      n+1 network
+
+           of this theory is helpful to evaluate the accuracy of the ASFR                                                    Ei        Psnk n
+                                                                                                                                                                                             Close at t=0
+
+           model that is proposed in later Sections.                                                                                                                                         PL
+              At any instant, the electric power produced by the                                                                  En
+
+           generators should be equal to the power consumed by the
+           load. When a disturbance (e.g., a large generator outage)                                           Fig. 1. Network with power unbalance at bus k [20].
+           occurs, the power unbalance is formed between generation                                                                                       N     
+           and network consumption. However, the RoCoF of each                                                                    Pdi (0 )   Psik  Psjk   PL           (5)
+           generator is not identical because each one covers different                                                                                  j 1   
+           portions of the power unbalance.                                                                    where ΔPdi(0+) is the power unbalance share of generator i.
+                                                                                                               Psik is defined as
+           A. Swing Equation of a Single Machine
+                                                                                                                              Psik  VVi k ( Bik cos  ik 0  Gik sin  ik 0 ) (6)
+              Consider a single-machine system in which the exciter is
+                                                                                                               where Vi and Vk are the voltage magnitude of bus i and k,
+           neglected. The rotating speed of the generator follows the 2nd                                      respectively. Bik and Gik are the real and imaginary parts of the
+           Newton Law. Applying small deviations around the nominal                                            admittance between bus i and k. δik0 is the pre-disturbance
+           frequency, we have [1]:
+                                                                                                               angle difference between bus i and k. For each generator,
+                        d f (t )
+                    2H             Pm (t )  Pd (t )  Pm (t )  Pd (t ) (1)                                substituting (5) into (1), we can find the initial RoCoF [20]:
+                           dt
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             3
+
+                                 d fi (0 )                                                                   calculated from the SFR model parameters, which can be
+                                        2Hi   Pdi (0 )             (7)                                     found in [2]. Then, the frequency derivative is obtained:
+                                     dt
+                                                                                                                                 d f (t )    RP
+           According to (6), the machines that have smaller electrical                                                f ' (t )                     n ent sin r t  1  (10)
+           distance from the point of disturbance will pick up the greater                                                          dt        DR  1
+           share of the power unbalance ΔPL. Consequently, the closer                                          At the frequency nadir, the derivative of the frequency curve
+           generators will have larger RoCoF at the instant the                                                should be 0, as shown in Fig. 3. In other words, at fnadir, we
+           disturbance occurs.                                                                                 should have the very first instance of f’(t) = 0. Therefore, tnadir
+                                                                                                               can be solved by
+           D. Oscillation and Power Unbalance after t = 0+
+                                                                                                                                                 0                     Time (s)
+              During a very short period after t=0+, the impact of the
+           turbine governor control is negligible. Each generator shares
+
+
+
+
+                                                                                                                                Frequency (Hz)
+           ΔPsys according to its inertia. Then, the share of power
+           unbalance is determined by (8) [20]:                                                                                                      f nadir
+
+                                                 N
+                                                       
+                               Pdi (t )   H i  H i   PL            (8)
+                                                i 1  
+               For a generator, ΔPdi(t) is not necessarily equal to ΔPdi (0+)                       tnadir
+           because its Psik and Hi may take different portions of the entire Fig. 3. Frequency response after step disturbance.
+           system parameter. Thus, right after 0+, the power unbalance
+           share of generator i gradually changes from ΔPdi(0+) to ΔPdi(t).                                  1          r TR 
+                                                                                                    tnadir     tan 1                      (11)
+           In this process, the generators may exchange real power with                                      r         nTR  1 
+           each other, which is called inter-machine oscillation [25]. Thus, substituting (11) to (9) gives the frequency deviation.
+           After several seconds, the oscillation decays and the frequency Since ∆fnadir = fnadir – frated, we have
+           at all buses gradually becomes identical [20].
+                                                                                                           RP 
+                                                                                            f nadir            1  1   2  entnadir  (12)
+                          III. SINGLE-MACHINE SFR MODEL                                                  DR  1                            
+                                                                              Therefore, the frequency nadir can be calculated by (12)
+              The complete SFR model is presented in Fig. 2 (a). The
+                                                                              instead of performing the time-domain simulation. It clearly
+           parameters are listed in TABLE I. Since TG and TC are much
+                                                                              indicates that ∆fnadir is proportional to ∆P. In a practical
+           smaller than TR, we can simplify the SFR model by neglecting
+                                                                              system, however, the premise of making use of (10)-(12) is
+           these two parts [2]. Then, the low-order SFR model is shown
+                                                                              that the multiple machines with various parameters can be
+           in Fig. 2 (b). The frequency deviation, ∆f (= f – frated), in the
+                                                                              aggregated to a single machine.
+           time domain is given by (9) [2]:
+                   Pd          P                             1                                   f
+                                                                                                                    IV. ANALYTICAL METHOD TO AGGREGATE SFR MODEL
+                                                              2Hs  D
+                          
+                         Pm                                                          Speed     1                 Based on the works in [2], this section demonstrates how to
+                                                                                              
+                                              Reheater                  Turbine      governor   R              aggregate the MM-SFR model to the ASFR model. The
+                                              1  FH TR s                   1               1
+                                  Km                                                                           method is validated by the mathematical proof.
+                                                1  TR s                 1  TC s        1  TG s
+
+                                                    (a) Full-order model                                       A. Formulation of ASFR Model
+                                  Pd        P                1
+                                                                                    f                            In Fig. 4 (a), the droop value Ri is correlated to Si (after
+                                                             2Hs  D                                          reaching the steady state, ∆Pmi=Si·∆f/Ri ). Also, the multiple
+                                        Pm                                                                    turbine governors are summed up with a constant gain
+                                                            K m (1  FH TR s )
+                                                      
+                                                              R(1  TR s )
+                                                                                                               Kmi=Si/Ssys, which represents the portion of rated power of
+                                                                                                               machine i w.r.t. the whole system. The equivalent droop value
+                                                    (b) Low-order model
+           Fig. 2. Single-machine SFR transfer function model.
+                                                                                                               R is given by (13) [1]:
+                                                                                                                                          N         N
+                                                                                                                                      1      K
+               TABLE I: TYPICAL RANGES OF FR MODEL PARAMETERS [1], [2], [26].                                                             mi    i                    (13)
+                                Parameter             Typical value                                                                   R i 1 Ri    i 1
+                        Governor time constant TG      0.15~0.3 s                                              where the equivalent gain is defined as κi=Kmi/Ri. In the ASFR
+                       Steam chest time constant TC     0.2~0.5 s
+                          Reheat time constant TR        6~14 s                                                model (shown in Fig. 4 (b)), the four equivalent parameters
+                    High-pressure turbine fraction FH   0.15~0.4                                               (TG, TC, TR and FH) represent the combined effect of N turbine
+                            Inertia constant H            3~9 s                                                governors. To simplify the description, we define the
+                       Governor speed regulation R      0.04~0.1
+                          Load damping factor D           0~2%                                                 normalized gain λi of each branch in Fig. 4 (a).
+                                                                                                                                                                            N
+
+                                          RP                                                                                                               i   i                                  (14)
+                                                  1   ent sin r t   
+                                                                                                                                                                                   i
+                              f (t )                                                                   (9)                                                                i 1
+                                          DR  1                                                                                                                N
+
+           where the natural oscillation frequency ωn, the damping ratio                                                                                         1
+                                                                                                                                                                i 1
+                                                                                                                                                                        i                               (15)
+           ζ, the damped frequency ωr, and coefficients α, φ are
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             4
+
+               Pd        P                                                                              f            B. Mathematical Validation
+                                                            1
+                                                          2Hs  D
+                                                                                                                           In this paper, (19) and (20) are proven by the mathematical
+                   Pm
+                         Pm1            1  FH 1TR1 s          1           1                1                           induction method, which consists of two steps.
+                                  K m1                                                                Generator #1
+                                           1  TR1 s        1  TC1 s   1  TG1 s            R1                             1) Two-machine case: The first step is to consider the
+                         Pm 2           1  FH 2TR 2 s        1            1                1
+                                                                                                                         simplest case, N=2. The problem is formulated as: proving the
+                                  Km2                                                                 Generator #2
+                                           1  TR 2 s      1  TC 2 s   1  TG 2 s           R2                          magnitudes of the error function eR(s) and eG(s) are negligible,
+                                                            ...                                                          where eR(s) is defined as
+                         Pmi            1  FHiTRi s                                        1                                           1  FH 1TR1s       1  FH 2TR 2 s 1  FH TR s PR (s)
+                                                                                                                            eR ( s)  1                2
+                                                                1           1
+                                  K mi
+                                           1  TRi s        1  TCi s   1  TGi s
+                                                                                         
+                                                                                             Ri        Generator #i                                                                      
+                                                            ...                                                                            1  TR1s           1  TR 2 s        1  TR s     QR (s)
+                                                 (a) Muti-machine model
+                                                                                                                                                                                                  (21)
+                    Pd           P                                                                 f                 where
+                                                             1
+
+                          
+                                                           2Hs  D                                                                             PR ( s) a3 s 3  a2 s 2  a1s  a0
+                         Pm                                                                                                                                                                     (22)
+                                         1  FH TR s           1           1
+                                                                                         
+                                                                                             1                                                QR ( s) b3 s 3  b2 s 2  b1s  b0
+                                           1  TR s         1  TC s    1  TG s             R
+                                                                                                                         Similarly, eG(s) is defined as
+                                         (b) Aggregated single-machine model
+                                                                                                                                                    1              1           1        P ( s)
+           Fig. 4. Aggregation of SFR model.                                                                                      eG ( s)  1            2                        G          (23)
+                                                                                                                                               1  TG1 s      1  TG 2 s 1  TG s QG (s)
+               According to the red dashed blanket in Fig. 4, the transfer
+                                                                                                                         where
+           function of a single machine can represent that of multiple
+                                                                                                                                               PG ( s)       c2 s 2  c1s  c0
+           machines. Then, (16) can be deducted (the detail is presented                                                                                                                         (24)
+           in Appendix A).                                                                                                                    QG ( s) d3 s3  d 2 s 2  d1s  d 0
+               N
+                                1  FHiTRi s                     1  FH TR s
+              
+                                                                                                                            First, we analyze the frequency characteristic of eR(s).
+                   i                                  
+              i 1    (1  TGi s)(1  TCi s)(1  TRi s) (1  TG s)(1  TC s)(1  TR s)                                   Expanding PR(s) gives the expression of polynomial
+                                                                                    (16)                                 coefficients ai (i = 0, 1, 2, 3). Based on (15) and (17) in N = 2
+           Traditionally, the parameters X={TG, TC, FH, TR} can be                                                       case, we can simplify the expression of ai . The detailed
+           obtained by SI [3]. The principle of SI is to find the optimal X,                                             deduction is presented in Appendix C. Then, we have
+           with the objective that the equivalent machine output                                                                                          a0  a3  0                             (25)
+           approximates the output of all machines as closely as possible,                                               Two non-zero terms are a1 and a2. Although they depend on
+           if the same ∆f is input [3]. This paper, however, proposes an                                                 the turbine governor parameters, we can determine their upper
+           analytical method for calculating X. Since a larger λi value                                                  bound and compare them with b1 and b2.
+           means that generator #i has a larger rated power and more                                                                         a1  12 ( FH 1  FH 2 )(TR1  TR 2 )               (26)
+           sensitive frequency droop, it has a larger impact on the                                                      Obviously, |a1| is proportional to two terms |FH1–FH2| and
+           equivalent X. Therefore, it is reasonable to guess that the                                                   |TR1–TR2|. Since
+           ASFR model parameters equal to the weighted average of                                                                                          
+                                                                                                                                                                     2
+
+           those of each machine:                                                                                                               12   1 2   0.25
+                                                                N                                                                                         2 
+                                                        X   i X i                                              (17)   The upper bound of |a1| is determined:
+                                                               i 1
+                                                                                                                                             a1  12 ( FH 1  FH 2 )(TR1  TR 2 )
+           The following sections will prove that the ASFR model
+           parameters can be calculated by (17) with high accuracy.                                                                             0.25  0.4  0.15  14  6                             (27)
+               To simplify the proof work, the transfer function is split                                                                      0.5
+           into two parts with proper coefficients AR and AG. It can be                                                  The expression of a2 is the most complex one. We can
+           verified in Appendix B that any error of this representation is                                               determine its upper-bound by amplifying the expression:
+           not significant:                                                                                                        a2  0.25  (TR1  TR 2 )2  0.25  (14  6) 2  16 (28)
+                       1  FHiTRi s                A (1  FHiTRi s)               AG
+                                                  R                                                                    Expanding QR(s) gives the expression of polynomial
+             (1  TGi s)(1  TCi s)(1  TRi s)          1  TRi s       (1  TGi s)(1  TCi s)                           coefficients bi (i = 0, 1, 2, 3).
+                                                                                          (18)                                               b3  TR1TR 2TR
+           Therefore, (16) is also split into equations, given by (19) and                                                                     b2  TR1TR  TR 2TR  TR1TR 2
+           (20). We only need to prove that both of the two equations are                                                                                                                               (29)
+           valid.                                                                                                                              b1  TR1  TR 2  TR
+                                     N
+                                            1  FHiTRi s 1  FH TR s                                                                       b0  1
+                                   i 1
+                                         i
+                                              1  TRi s
+                                                          
+                                                              1  TR s
+                                                                                          (19)
+                                                                                                                            Equations (27)-(29) indicate that a1, a2 are more sensitive
+                              N
+                                                                                                                         with |FH1–FH2| and |TR1–TR2| than b1, b2. Therefore, the “worst
+                                                   1                                     1
+                             (1  T s)(1  T s)  (1  T s)(1  T s)
+                                    i                                                                             (20)   case” that maximizes the ratios |a1/b1| and |a2/b2| is: λ1=λ2=0.5,
+                           i 1             Gi               Ci                      G            C                      meanwhile |FH1–FH2| and |TR1–TR2| reaches the maximum. For
+                                                                                                                         example, TR1=14, TR2=6, and FH1=0.4, FH2=0.15. Then, we
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                                    5
+
+           have TR=10 and FH=0.28. The ratios can be estimated.                                                “N=2” case.
+                            a1       0.5                                                                         2) Multi-machine case: The second step is to prove the
+                                             0.025                                                (30)       multiple-machine case. The main idea is to “merge” the
+                            b1   6  14  10
+                                                                                                               machines one by one. Here we take the parameter TR as an
+                                 a2             16                                                             example for illustrating the method. As is shown in Fig. 6,
+                                                             0.056                                (31)
+                                 b2   6 14  6 10  14 10                                                   assume the former k machines can be aggregated into an
+               Equations (30) and (31) indicate that the magnitude of the                                      equivalent machine:
+                                                                                                                                       S1 , TR1               S2 , TR 2
+           error function is much smaller than 1. Define the per-unit error
+           function eR,pu(s), which means the error of ∆Pm when the
+           ASFR model is applied.
+                                                                                                                          2-subsystem             S sys , 2 , TR12           S3 , TR 3
+                                 e (s)                    eR ( s)
+                  eR , pu ( s)  R                                              (32)
+                                Pm ( s)      1  FH 1TR1 s       1  FH 2TR 2 s
+                                           1                2
+                                                1  TR1 s           1  TR 2 s
+                                                                                                                                                      ...
+           Let s=jω, where ω is the oscillation frequency in rad/s. The
+                                                                                                                                     k-subsystem                S sys ,k , TRk             Sk 1 , TR ( k 1)
+           frequency characteristic of eR,pu(s) is calculated for discrete
+           values of frequency from 0.01-1Hz, as presented in Fig. 5. The
+           damped frequency ωr of the SFR model is usually less than
+           0.5rad/s (≈0.08Hz) [2]. Therefore, the magnitude of eR,pu(s) is                                                                  (k+1)-subsystem                   S sys , ( k 1) , TR ( k 1)
+           less than 5.5% according to Fig. 5. However, the magnitude of                                                                                              ...
+           eR,pu(s) will significantly decrease if |FH1–FH2| and |TR1–TR2|
+           become smaller. Therefore, the “N=2” case of (19) is proven.
+                                                                                                                                                                               S sys , TR
+
+                                                                                                               Fig. 6. Flowchart of aggregating the time constant.
+                                                                                                                                                          k
+                                                                                                                                                             i               k
+                                                                                                                                          TR ,k   iTRi        TRi (37)
+                                                                                                                                             i 1      i 1  k
+
+                                                                                                               Then, we aim to prove that the (k+1)-th machine can also be
+                                                                                                               merged into this equivalent machine:
+                                                                                                                                             k 1        k
+                                                                                                                                                               
+                                                                                                                              TR, ( k 1)   iTRi   i TRi          (38)
+           Fig. 5. Frequency characteristic of eR,pu(s).                                                                                     i 1      i 1   ( k 1)
+
+              Second, we analyze the frequency characteristic of eG(s) in                                         If a system consists of N machines, we assume having
+           a similar way. In PG(s), the only non-zeros term is c2. The                                         merged k (k<N) machines as a k-th equivalent machine. If we
+           upper bound is                                                                                      consider this as the “k-subsystem” of the entire system, then
+                      c2      0.25(TG1  TG 2 ) 2                                                              the subsystem base power is defined as
+                                                                                                                                                                         k
+                      d 2 TG1TG 2  TG1TG  TG 2TG                                                                                                        k    i                                             (39)
+                                                                                                                                                                      i 1
+                                            0.25  (0.15  0.3)            2
+                                                                                                   (33)       If the (k+1)-th machine is merged, the resulting “(k+1)-
+                                   0.15  0.3  0.15  0.225  0.3  0.225                                     subsystem” consists of two parts: the previous k-subsystem
+                                  0.038                                                                       and the (k+1)-th machine, shown in the red dashed circle of
+           Therefore, we can approximate the upper bound of the error                                          Fig. 6. Then, the base power of the (k+1)-subsystem is
+           function |eG(s)| is determined by |TG1–TG2|. Then, the following                                    updated. The equivalent gain κi w.r.t. the (k+1)-subsystem is
+           equation is proven:                                                                                 determined as
+                                   1              1         1                                                                                           k
+                            1            2                          (34)                                                    k  k 
+                               1  TG1 s      1  TG 2 s 1  TG s                                                                         ( k 1)  k   k 1
+                                                                                                                                                                        (40)
+           Similarly, we have                                                                                                              k 1         k 1
+                                                                                                                                k 1              
+                            1
+                                   1
+                                          2
+                                                  1
+                                                        
+                                                            1
+                                                                        (35)                                                              ( k 1)  k   k 1
+                               1  TC1 s      1  TC 2 s 1  TC s                                              Based on (40), the equivalent reheat time constant of the
+           Since the transfer function of two series-connected inertia                                         (k+1)-subsystem can be deducted:
+           elements is a linear combination of them, given by (36),
+           equation (20) is also proven.
+                             1                 1  TG             TC 
+                                                                    (36)
+                   (1  TG s)(1  TC s) TG  TC  1  TG s 1  TC s 
+           Based on the above analysis, (17) is finally proven for the
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             6
+
+                   TR , ( k 1)  k TR ,k  k 1TR ( k 1)                                                      oscillation depends on both the network topology and
+                                                                                                                     each generator’s inertia constant.
+                                        k        k
+                                                                   k 1
+                                                
+                                    k   k 1 i 1
+                                                      iTRi               T
+                                                               k   k 1 R ( k 1)
+                                                                                                    (41)        The impact of a voltage-dependent load: The power
+                                                                                                                     unbalance causes not only a frequency deviation but also
+                                        k        k
+                                                       i             k 1                                        a voltage deviation. These two deviations in turn affect
+                                                    
+                                    k   k 1 i 1   k
+                                                             TRi               TR ( k 1)                          the power consumption of frequency- and voltage-
+                                                                   k   k 1                                     dependent loads. Therefore, neglecting the voltage-
+                                   k
+                                              i                 k 1                                             dependent load brings a little error to the frequency [21].
+                                                     TRi               TR ( k 1)                          The impact of network loss variation: The network loss
+                                 i 1   k   k 1         k   k 1                                          may also change after a disturbance. Then, ΔPL slightly
+                                 k 1                  
+                                           i                                                                        differs from the generator outage or load increase amount.
+                                                 TRi 
+                                      
+                                 i 1    ( k 1)
+                                                                                                                    Consequently, fnep value output by the SFR model is
+                                                                                                                    slightly different from fnep output by detailed system
+                                   k 1
+                                 iTRi                                                                             model.
+                                   i 1                                                                            Based on the above limitations, it can be expected that the
+           Follow similar steps until k+1=N, and all the machines are                                          dynamic frequency generated by the SFR model may have a
+           merged into one equivalent machine. Therefore, (17) is proven                                       little error from the detailed system model, both in a dynamic
+           for any N value because it can satisfy (16) with considerable                                       state and in a steady state. The next section will evaluate
+           accuracy. In the same way, other parameters FH, TG and TC in                                        through simulation studies whether the errors are significant.
+           the ASFR model can be proven.
+              Admittedly, each merging step can cause some error. After                                                                      V. SIMULATION STUDY
+           many steps of merging, we have λΣk>>λk+1. According to (27)                                            The performance of the proposed model is verified in this
+           and (28), a1 and a2 will be very small and XR(k+1) will not                                         section. The simulation study will compare three dynamic
+           fluctuate much in each merging step. Then, the accumulative                                         models, which are named Level 1, 2 and 3, according to the
+           error will finally converge. Although it is impossible to                                           degree of simplification:
+           accurately estimate the upper-bound of the error, this section                                       ASFR model (Level 1): includes an aggregated turbine
+           provides a method to illustrate which is the “worst case” that                                         governor element and the total inertia;
+           results in the maximal ∆Pm error. In the next section, the
+                                                                                                                MM-SFR model (Level 2): includes turbine governor
+           maximal error can be simulated to verify the accuracy of the
+                                                                                                                  element and the total inertia;
+           proposed model.
+                                                                                                                Detailed system model (Level 3): includes network
+           C. Discussions on the SFR Model                                                                        topology, turbine governor, exciter, and synchronous
+              The SFR model is mainly based on the turbine governor                                               generator.
+           control, which modifies the mechanical power output of the                                          The SFR model is simulated by the Matlab-Simulink with a
+           prime mover according to the rotor-angle speed deviation.                                           time step of 0.01s, while the detailed system is simulated by
+           Overall, the SFR model extracts the turbine governor and                                            the Matlab-based PSAT software package [29].
+           frequency-dependent load from the detailed power system. It                                         A. ASFR Model v.s. MM-SFR Model
+           neglects those elements that do not directly affect the
+                                                                                                                   The MM-SFR and ASFR model are shown in Fig. 4 (a) and
+           generator mechanical power output, including the exciter,
+                                                                                                               Fig. 4 (b), respectively. In this subsection, we verify the
+           synchronous generator, and voltage-dependent loads. The SFR
+                                                                                                               proposed aggregation method by simulating a 6-machine
+           model can be used to analyze the dynamic behavior of multi-
+                                                                                                               system. Since the model parameters X can be any values
+           machine systems. However, it should be noticed that there are
+                                                                                                               within the normal range (listed in TABLE I), we should
+           some intrinsic limitations in the SFR model because the
+                                                                                                               simulate the worst case that maximizes the frequency nadir
+           following factors are neglected:
+                                                                                                               error. If a system contains a large number of generators, the
+            The turbine governor nonlinearity: The traditional SFR
+                                                                                                               distribution pattern of X can be classified into three cases:
+                model is an idealized model which ignores the frequency
+                deadband and maximal turbine governor response. In                                                 Case 1 (Parameter evenly distributed): The parameters are
+                North America, the frequency deadband is ±0.03 or                                              listed in Table II.
+                ±0.04Hz and the maximal response is usually 6% of the                                              Case 2 (Parameter saddleback-shaped distributed): The X
+                generator rated power [27]. For some generators, the                                           value of most machines are close to its upper bound or lower
+                percentage of maximal response can be higher due to the                                        bound. The parameters of a 6-machine system are listed in
+                operators’ setting [28]. Thus, we can add a limiter to the                                     Table III. For example, the TR value is either close to 6s or to
+                SFR model at the ∆Pm output terminal if a more accurate                                        14s.
+                simulation result is needed.                                                                       Case 3 (Parameter olive-shaped distributed): The X value
+            The inter-machine oscillation: In the MM-SFR model, all                                           of most machines is close to the average value. According to
+                the turbine governors are preserved while the inertia                                          the analysis in Section IV(B), Case 3 is not the worst case
+                constants are aggregated [2]. Also, the network model is                                       because X is in a more narrow range than the other two cases.
+                ignored. Therefore, the SFR can only represent the                                             Thus, the simulation of Case 3 is neglected.
+                average system frequency because the frequency                                                     In the bottom row of TABLE II and Table III, the equivalent
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             7
+
+           parameters are calculated by equations (13), (14), (17). In                                         of ∆fnadir and tnadir are defined as
+           addition, the practical prime movers are classified as a “with                                                                    fˆ  f nadir
+           reheater” type and a “no reheater” type, which are adopted by                                                              errf  nadir           100                                       (42)
+                                                                                                                                                f nadir
+           different literatures [11], [13]. In this subsection, we set all TR
+           and FH to 0 when simulating the “no reheater” type.                                                                              tˆ  t
+                                                                                                                                      errt  nadir nadir  100           (43)
+              In simulation Case 1, we apply a step disturbance of ∆P=                                                                           tnadir
+           0.05Ssys to the 6-machine system and obtain the frequency
+                                                                                                               where the head sign means the value is estimated by the ASFR
+           deviation and mechanical power deviation. Note: the ∆Pm
+                                                                                                               model. It should be noticed that the above relative error
+           curve of MM-SFR model is the sum of 6 generators. Fig. 7 is
+                                                                                                               remains constant when ∆P changes because of the linearity of
+           the comparison of “with reheater” SFR models. Fig. 8 is the
+                                                                                                               inverse Laplace Transformation [30]. The frequency nadir
+           comparison of “no reheater” SFR models.
+                                                                                                               errors are summarized in Table IV, which indicates that the
+                  TABLE II. PARAMETERS OF 6-MACHINE SFR MODEL-CASE 1*.                                         error in Case 2 is slightly higher than in Case 1. However, the
+             Gen.    Km      TG (s)  TC (s)   TR (s) FH      1/R     λ
+                                                                                                               frequency nadir errors are generally very small even for the
+             No.                                     (pu)
+             1       0.14    0.20    0.37     10.5   0.28    13.33 0.113                                       two worst cases (|errf|<1% and |errt|<2%). Then, we can
+             2       0.18    0.12    0.24     9      0.17    10      0.109                                     conclude that the errors of all other cases are almost within
+             3       0.19    0.27    0.41     6      0.23    20      0.230                                     this threshold. Based on the mathematical proof in Section IV
+             4       0.22    0.30    0.48     14     0.32    16.67 0.222
+                                                                                                               and the simulation study of a “bad” case, we can conclude that
+             5       0.14    0.22    0.36     12     0.39    20      0.169
+             6       0.13    0.19    0.21     8.5    0.24    20      0.157                                     the ASFR model can replace the MM-SFR model with high
+             Equ.    1.00    0.231   0.363    10.0   0.278   16.5    1.00                                      accuracy.
+           * H=4.96s, D=1.2.
+                                                                                                                             TABLE IV. ERROR SUMMARY OF SIMULATION CASES.
+                  TABLE III. PARAMETERS OF 6-MACHINE SFR MODEL-CASE 2*.                                                    Types      With reheater      Non-reheater
+             Gen.    Km       TG (s) TC (s)   TR (s)  FH      1/R     λ                                                               errf        errt   errf       errt
+             No.                                      (pu)                                                                 Case 1     -0.77%      1.26%  -0.75%     -0.33%
+             1       0.14     0.16   0.27     6       0.19    13.33   0.113                                                Case 2     -0.89%      1.71%  -0.95%     -0.36%
+             2       0.18     0.19   0.23     7.5     0.17    10      0.109
+             3       0.19     0.17   0.22     6.5     0.22    20      0.230                                       In addition, some references [2], [22] claim that TG and TC
+             4       0.22     0.24   0.42     12      0.39    16.67   0.222                                    can be neglected in the SFR model (“with reheater” type) due
+             5       0.14     0.26   0.49     14      0.36    20      0.169
+             6       0.13     0.29   0.46     13.5    0.35    20      0.157
+                                                                                                               to their small values. A simulation study between low-order
+             Equ.    1.00     0.221  0.355    10.1    0.293   16.5    1.00                                     and full-order SFR model is done with the parameters in
+           * H=4.96s, D=1.2.                                                                                   TABLE II. As is shown in Fig. 9, the low-order model results in
+                                                                                                               a errf of more than 10%. Therefore, the low-order SFR model
+                                                                                                               is more suitable for analytical and qualitative studies.
+
+
+
+
+                                                                                                               Fig. 9. Frequency response of full-order and low-order SFR model.
+           Fig. 7. Frequency & generation response of ASFR model of Case 1 (with                               B. ASFR Model vs. Small-Scale Detailed System Model
+           reheater model).
+                                                                                                                  The SFR model is compared with an IEEE 14-bus, 5
+                                                                                                               machine system, as shown in Fig. 10. The turbine governor
+                                                                                                               parameters are listed in TABLE V. We still apply a sudden load
+                                                                                                               increase of ∆P=0.05Ssys to both models. The computation time
+                                                                                                               of the ASFR model is less than 0.5s, while that of the detailed
+                                                                                                               model is 33s.
+                                                                                                                  Scenario 1: As is presented in Fig. 11 (a), the frequency
+                                                                                                               response curves obtained by the two models are quite close.
+                                                                                                               The relative errors are errf = -4.41% and errt = 5.27%,
+                                                                                                               respectively. Right after the disturbance, the frequency
+                                                                                                               responses of the separate buses are slightly different (shown in
+                                                                                                               the dashed green blanket), which is caused by the inter-
+           Fig. 8. Frequency & generation responses of ASFR model of Case 1 (non-
+           reheater model).
+                                                                                                               machine oscillation. Besides, there is a 3.35% (0.0028Hz)
+                                                                                                               error with ∆fnep. According to the discussion in Subsection
+               The same simulation is done for Case 2. The relative errors                                     IV.C, the system power loss can increase slightly after the
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                             8
+
+           sudden load increase of 0.05Ssys, and the equivalent ∆P in the                                      WECC system is simulated. The geographic diagram of the
+           ASFR model should be slightly larger than “0.05p.u.”. Since                                         testing system is shown in Fig. 12. In this system, the system
+           we still take ∆P=0.05p.u. in the ASFR model, the resulting fnep                                     base power Ssys is 130.5GVA, and the total loading level is
+           is slightly higher than fnep in the detailed system model.                                          60.9GW. The distribution of two parameters (TR, FH) of 29
+               Scenario 2: We further verify the accuracy of ASFR model                                        machines is plotted in Fig. 13. In this large system, we can
+           by including DR. The first case shows a load reduction of                                           divide the TR-FH plane into nine sub-regions. In each sub-
+           0.03Ssys is activated at 2.8s, while the second case shows the                                      region, since TR and FH are within a narrow range of 3s and
+           same load reduction is activated at 4.0s. The results of both                                       0.1 (as the dashed line shows), respectively, the merging error
+           cases are presented in Fig. 11 (b). Based on the two scenarios,                                     is negligible according to (27) and (28). Then, we can expect
+           the factors (discussed in Subsection IV.C) do not have                                              that no matter how many machines are aggregated, the indices
+           significant impact on the accuracy of the ASFR model.                                               errf and errt will not be obviously larger than the 6-machine
+                                                                              Disturbance
+                                                                              point
+                                                                                                               system.
+                                    12            13            14
+
+
+
+                                                  11       10
+
+                                         6                                    9
+                                   C6                                                       C8
+                              G1                                         7
+                                                                                   8
+
+                          1                       5                      4
+
+
+
+                                                   2
+
+                                                                          3
+                                             G2             C3
+
+           Fig. 10. IEEE 14-bus testing system.
+                           TABLE V. PARAMETERS OF 5 TURBINE GOVERNORS .
+             Gen.         Km     TG (s)  TC (s)   TR      FH      1/R                            λ
+             No.                                  (s)     (pu)
+             1            0.469 0.2      0.33     10      0.23    25                             0.564
+             2            0.25   0.13    0.25     12      0.21    20                             0.240
+             3            0.188 0.22     0.26     14      0.35    12.5                           0.113
+             4            0.047 0.24     0.37     8       0.29    16.7                           0.038
+             5            0.047 0.18     0.25     9       0.2     20                             0.045
+             Equiv.       1.00   0.186   0.301    10.8    0.240   20.8                           1.00
+                                                                                                               Fig. 12. WECC 179-bus testing system.
+
+
+
+
+                                                         (a)
+                                                                                                               Fig. 13. Distribution of turbine governor parameters.
+
+                                                                                                                  We apply a sudden load increase of 0.2%Ssys at a bus near
+                                                                                                               Los Angeles and observe the frequency response of three
+                                                                                                               representative load buses according to their distance from Los
+                                                                                                               Angeles: Los Angeles (nearby), Phoenix (medium), and
+                                                                                                               Portland (far). Meanwhile, the equivalent parameters are fed
+                                                                                                               into the ASFR model. The frequency responses of two models
+                                                                                                               are presented in Fig. 14. We have the following observations.
+                                                                                                                As is shown in Fig. 14 (a), the frequency responses at
+                                                (b)
+           Fig. 11. Frequency response of ASFR model and IEEE 14-bus detailed
+                                                                                                                   different buses have significant difference. At further
+           system: (a) without DR; (b) with DR.                                                                    buses, the frequency drops more slowly after the
+                                                                                                                   disturbance, because the remote generators have a smaller
+           C. ASFR Model v.s. Large-scale Detailed System Model
+                                                                                                                   share of power unbalance at the time instant t=0+,
+              In this subsection, a 179-bus, 29-machine U.S. simplified                                            according to the discussion in Subsection II.C. Therefore,
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                                                                  9
+
+             the large system has more significant inter-machine                                               fnadir w.r.t. a specified ∆P. Then, the detailed system
+             oscillations.                                                                                     simulation is conducted to figure out the accurate value.
+            In a large-scale system, fCOI (calculated by (4)) is an                                           Therefore, the ASFR model and detailed system model are
+             essential index for evaluating the overall frequency                                              complementary.
+                                                                                                                                                    Weighted averaging
+             response [18]. Fig. 14 (b) indicates that the ASFR model                                                                                the parameters                       Neglecting the exciter, synchronous
+                                                                                                                                                                                            generator and network model
+             can also simulate fCOI of a large-scale system with high
+                                                                                                                                           Aggregated                     Multi-machine
+             accuracy. The relative errors are errf = -4.69% and errt =
+                                                                                                                                                                      Low-order multi-
+             1.75%, respectively. Furthermore, the authors in [31]                                                                   Low-order ASFR
+
+
+
+
+                                                                                                                                                                                                                                Model simplification
+                                                                                                                     Low-order                                          machine SFR
+                                                                                                                                   (shown in Fig. 2(b))
+             proposed a frequency-propagation-based method to
+                                                                                                                    Neglecting two small
+             estimate the local bus frequency from on COI frequency.                                                   time constant                                                                      Detailed system
+                                                                                                                                                                                                         model (small-scale)
+                                                                                                                                                                       Full-order multi-
+                                                                                                                                     Full-order ASFR
+                                                                                                                     Full-order                                          machine SFR
+                                                                                                                                   (shown in Fig. 4(b))
+                                                                                                                                                                     (shown in Fig. 4(a))                  Detailed system
+                                                                                                                                                                                                          model (large-scale)
+
+                                                                                                                                                               Model simplification
+                                                                                                                                              The two models are equivalent with negligible error
+                                                                                                                                              The two models are equivalent with considerable error
+                                                                                                               Fig. 15. Summary of different models for studying the frequency dynamic.
+
+                                                                                                                                      VI. APPLICATIONS OF ASFR MODEL
+                                                         (a)                                                     This section introduces three applications of the ASFR
+                                                                                                               model.
+                                                                                                               A. Demand Response for Frequency Regulation
+                                                                                                                  Subsection V.A concludes that the ASFR model (both
+                                                                                                               “with reheater” and “no reheater” type) can replace the MM-
+                                                                                                               SFR model with high accuracy. An enhanced version of the
+                                                                                                               SFR model is called the “load frequency control” (LFC)
+                                                                                                               model, which includes an automatic generation control (AGC)
+                                                                                                               element K(s). Many studies have been done on DR for
+                                                 (b)
+                                                                                                               frequency regulation [7]-[11]. Fig. 16 shows a single-area, 5-
+           Fig. 14. Frequency response of ASFR model and 179-bus detailed system: (a)                          machine system, where αi is the share of regulation amount.
+           three typical bus frequency; (b) COI frequency.                                                     The state-space model for frequency control is given by (44)
+           D. A Summary of the ASFR Model                                                                      [7]:
+              The SFR model extracts the turbine governor from the
+                                                                                                       1      1
+           detailed power system and simulates its average frequency                                  R       R                                 5       1
+
+           response. Based on the above analytical and simulation studies,                                                  P         P
+                                                                                                                                                                               g1            m1
+                                                                                                           
+           different frequency response models and their relations are                         
+                                                                                                                       1           1          P
+                                                                                                                    1 T s      1 T s1
+                                                                                                                                                                     G1              C1
+                                                                                                                                                               f
+           summarized in Fig. 15. The green arrow means this model
+                                                                                    K (s)                                  ...                           1
+           simplification brings negligible error in frequency response,                                                   P         P   
+                                                                                                                                                     2Hs  D
+                                                                                                                                                                            g5                m5
+                                                                                                                                              P
+           while the orange arrow means this model simplification                                                     1           1
+                                                                                                                                      5
+                                                                                                                                                                                                         C
+                                                                                                                    1 T s      1 T s                               G5              C5
+           perhaps brings considerable error. Among the six models, only                                                                                DR
+
+           the low-order ASFR model can give an analytical expression                                                      (a)
+           of the frequency nadir. This model is mainly applicable to two
+           aspects of current studies: one is a qualitative analysis on                              1
+                                                                                                                                       P
+           frequency response features; the other is security-based unit                             R
+                                                                                                                   P          P                          f
+           commitment [22]. The full-order ASFR model can replace                         K (s)
+                                                                                                               1           1                      1
+                                                                                                                                                                 g                   m
+
+
+                                                                                                             1 T s      1 T s                     
+           small-scale systems for quantitative study with an acceptable                                                                      2Hs    D     G               C
+
+
+                                                                                                                                         P
+           error, although it ignores the inter-machine oscillation. Also, it                                                                                                                      C
+                                                                                                                                                  DR
+           can represent the average frequency response of large-scale
+                                                                                                                           (b)
+           systems, which is critical in industry applications [18].          Fig. 16. Multi-machine LFC model with secondary frequency regulation:
+              As is discussed in Section I, the ASFR model has original model; (b) aggregated model.
+           applications in several research areas. When the size of the
+                                                                                                              x  Ax  Bu   w
+           target system is not large, we can replace the detailed system                                                                                         (44)
+           with an ASFR model to obtain the parameters fnadir and tnadir                                      y  Cx
+           with very low computation workload and satisfactory In a conventional approach, the state vector x is 11-order:
+           accuracy. For a large-scale system, however, the ASFR model x=[∆f, ∆Pm1, … ∆Pm5, ∆Pg1, … ∆Pg5]T. The expressions of A,
+           is a fast tool for the researchers to find a rough estimate of B, C and Γ are also 11-order and omitted here due to space
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                            10
+
+           limitations. Based on the ASFR model, we can merge the five                                         Besides, the equivalent turbine parameters should also be
+           machines into one machine and x is reduced to 3-order:                                              recalculated by (13), (14), and (17) because part of the
+                 D         1                                                                                 synchronous generators are replaced by wind generators. This
+                                0           1       1                                                 model can also be extended to multi-area system. The system
+                 2H 2H                      2H        2H                                               frequency response can be simulated after substituting the new
+                            1    1                                                                       parameters to the SFR or LFC model. For instance, the authors
+            A 0                    , B   0  ,    0 
+                           TC   TC                     0                                                 in [15] concluded that the frequency deviation, the tie-line
+                 1                            1 
+                                   1                                                                         power flow and the area control error tend to increase.
+                          0               TG            
+                 TG R           TG                                                                         C. Coherency-based Power System Model Reduction
+                                                                                                                  The system dynamic model reduction technique is based on
+           C  1, 0, 0 , x  f , Pm , Pg  , u  PS , w  P ,
+                                                             T
+
+                                                                                                               coherency. Coherency means that some synchronous
+            y  f .                                                                                           generators, which are usually close to each other, exhibit
+           where μ (0<μ<1) is the share of DR in total frequency                                               similar frequency responses and rotor angle swings after a
+           regulation effort, and μ=0.1 in this case. The turbine governor                                     disturbance. The overall procedure for forming coherency-
+           parameters are shown in Table II. The linear quadratic                                              based dynamic equivalents can be divided into two main steps.
+           regulator (LQR) algorithm is applied to optimize the                                                The first step is to identify groups of coherent generators in
+           frequency response. After a disturbance of ∆P=0.025p.u., the                                        the study area. The second is to aggregate each coherent group
+           control strategies based on the ASFR and MM-SFR models                                              of machines into a single equivalent machine, followed by
+           achieve very close frequency responses, as shown in Fig. 17.                                        eliminating unnecessary generator/load buses. The machine
+           Furthermore, the ASFR model is also applicable to multi-area                                        aggregation includes turbine governors, exciters and
+           frequency regulation problems [11], in which each area can be                                       synchronous generators. The detail of the model reduction
+           aggregated to a single machine.                                                                     technique is discussed in [3].
+                                                                                                                  Based on the accuracy of the ASFR model that is verified
+                                                                                                               in Section V, the proposed weighted-average method can be
+                                                                                                               used to aggregate multiple turbine governors that are
+                                                                                                               identified as coherent. Therefore, this method is an essential
+                                                                                                               addition to the existing technique of power system model
+                                                                                                               reduction. For instance, the full WECC system consists of
+                                                                                                               about 18,000 buses. The aforementioned WECC 179-bus
+                                                                                                               system is an example of the reduced order model, which is
+                                                                                                               normally used in online dynamic security assessment [3].
+           Fig. 17. Comparison between MM-SFR model and ASFR model.
+                                                                                                                                                VII. CONCLUSIONS
+           B. Estimation of Maximal Renewable Energy Penetration                                                  This paper proposes an analytical method for obtaining the
+              The maximal RES penetration is generally determined                                              ASFR model parameters based on individual generator
+           based on several frequency security criteria, such as fnadir, fnep                                  parameters.
+           and a 15-second rolling window [19]. The ASFR model                                                  The first contribution is to propose an analytical method
+           provides a fast technique for this study, which is useful in                                           by which we can aggregate the MM-SFR model with high
+           power planning and generation dispatch [17]-[18], [32].                                                accuracy. The model is proven by a mathematical
+              The RES penetration mainly affects the system total inertia                                         induction method and further verified by simulation
+           and frequency regulation reserve. Traditional wind generators                                          studies.
+           contribute much less to the system inertia and frequency droop                                       The second contribution is the investigation of the
+           than the same capacity of synchronous generators [15], [33]-                                           accuracy of the ASFR model for replacing the detailed
+           [34]. In recent years, however, it is proposed that wind                                               system model. It can be concluded from dynamic
+           turbines can utilize the DC-link capacitor energy and rotor                                            simulation studies that the ASFR model can accurately
+           kinetic energy to provide system inertia support [35]. With                                            represent the bus frequency response of a small-scale
+           this control scheme, wind generators can contribute more to                                            system. In a large-scale system, the ASFR model is less
+           the system inertia. Assuming that the fraction of inertia that                                         accurate for the bus frequency but can still represent the
+           wind power contributes to the system is kw, the fraction of                                            COI frequency accurately. Therefore, as a fast calculation
+           synchronous generator inertia that is reduced in the presence                                          tool, the ASFR model can support the studies related to
+           of wind is ks (normally kw<ks). The new inertia constant and                                           power system dynamics.
+           speed droop is calculated by (45) and (46) [15]:                                                     Last but not least, the applications of the proposed method
+                            H sys , new  H sys ,old (1  kw  ks )     (45)                                      are demonstrated with three studies: frequency regulation
+                                                             Rsys ,old                                            via DR, maximal wind power penetration, and dynamic
+                                            Rsys , new                                             (46)          model reduction. This shows the promising potentials to
+                                                           1  kw  ks
+                                                                                                                  apply the proposed method in other related research.
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                            11
+
+                                               VIII. APPENDIX                                                  C. The Coefficients of the Error Function
+           A. The Formulation of ASFR Model                                                                       The coefficients of PR(s) are deducted as follows:
+              According to the definition of the ASFR model (shown in                                                                  a0  1  2  1  0                                             (53)
+           Fig. 4), we have                                                                                                      a3  (1 FH 1  2 FH 2  FH )TR1TR 2TR  0              (54)
+                          N
+                                     1             1                                                         The expression of a1 is simplified by substituting λ1+λ2=1 and
+                              K mi   Geni ( s)    Gen( s)
+                         i 1 
+                                                                 (47)                                          X=λ1X1+λ 2X2, respectively:
+                                      Ri            R
+                                                                                                                a1  1 ( FH 1TR1  TR 2  TR )  2 ( FH 2TR 2  TR1  TR )
+           where
+                                                 1  FH TR s                                                          ( FH TR  TR1  TR 2 )
+                                  Gen( s)                                                                         1 (1  1 ) FH 1TR1  12 ( FH 1TR 2  FH 2TR1 )  2 (1  2 ) FH 2TR 2
+                                       (1  TG s)(1  TC s)(1  TR s)
+           Substituting (13) to the right-hand side of (47) gives                                                  12 ( FH 1TR1  FH 1TR 2  FH 2TR1  FH 2TR 2 )
+                        N
+                             K mi               N K                                                            12 ( FH 1  FH 2 )(TR1  TR 2 )
+                           
+                       i 1  Ri
+                                    Geni ( s)     mi   Gen( s)                               (48)
+                                                                                                                                                                                          (55)
+                                                 i 1 Ri 
+                                                                                                               Similarly, the expression of a2 is simplified. a2 is amplified
+           Substituting (13) and (14) to (48) gives
+                                                                                                               twice as follows:
+                               N
+                                                         N 
+                              
+                              i 1
+                                    i  Geni ( s)      i   Gen( s)
+                                                         i 1 
+                                                                                                                   a2  1 ( FH 1TR1TR 2  FH 1TR1TR  TR 2TR )  2 ( FH 2TR1TR 2 
+                                                                                                                           FH 2TR 2TR  TR1TR )  ( FH TR1TR  FH TR 2TR  TR1TR 2 )
+                                                           
+                                                                                                                         (1TR 2  2TR1 )(1TR1  2TR 2 )  TR1TR 2 
+                         N               N
+
+                              i
+                        i 1  
+                                            i   Geni ( s)   Gen( s)
+                                                
+                                                                                                    (49)
+                                       i 1                                                                               12 ( FH 1TR 2  FH 2TR1 )(TR1  TR 2 )
+                                         N
+
+                                            Gen (s)   Gen(s)
+                                                i       i                                                                 1TR 2  2TR1  1TR1  2TR 2  2
+                                                                                                                        
+                                                                                                                                                                            
+                                                                                                                                                                   TR1TR 2 
+                                        i 1                                                                                                                                                           (56)
+                                                                                                                                         2                              
+           B. Linear Approximation of Turbine Governor Function
+                                                                                                                         12 ( FH 1TR 2  FH 2TR1 )(TR1  TR 2 )
+              The right side of (18) can be expressed as a polynomial
+                                                                                                                        0.25  (1  2 )(TR1  TR 2 )   TR1TR 2 
+                                                                                                                                                                  2
+           function:                                                                                                                                                
+             AR (1  FHiTRi s)             AG           p s 3  p s 2  p1s  p0                                         12 ( FH 1TR 2  FH 2TR1 )(TR1  TR 2 )
+                                                       3 3 2 2
+                 1  TRi s       (1  TGi s)(1  TCi s) q3 s  q2 s  q1s  q0                                          0.25 (TR1  TR 2 ) 2  ( FH 1TR 2  FH 2TR1 )(TR1  TR 2 ) 
+                                                                              (50)
+           The coefficients of the right side of (50) are shown in TABLE                                       We can observe that the second term of a2 reaches the
+           VI.                                                                                                 maximum when TR1=14s, TR2=6s, FH1=0.15s and FH2=0.4s:
+                                                                                                                            ( FH 1TR 2  FH 2TR1 )(TR1  TR 2 )
+                         TABLE VI. COEFFICIENTS OF THE TRANSFER FUNCTION.
+                  i                   pi                            qi                                                                     1     F     T     T
+                  3             AR FHiTRiTGiTCi                 TRiTGiTCi                                                                      ( H 1  R1 )( R1  1)
+                                                                                                                                        FH 2TR22 FH 2 TR 2 TR 2
+                  2      AG ( FHiTRiTGi  FHiTRiTCi  TGiTCi )         TRiTGi  TRiTCi  TCiTGi
+                                                                                                                                           1      0.15 14   14 
+                  1          AR ( FHiTRi  TGi  TCi )  AGTRi              TRi  TGi  TCi                                                              1
+                                                                                                                                        0.4  62  0.4 6   6    
+                  0                      AR  AG                                   1
+                                                                                                                             (TR1  TR 2 ) 2
+           Assume there exists a pair of AR and AG values that make the                                        Therefore, the upper bound of a2 can be approximated as
+           left and right side of (51) have an equal frequency                                                 0.25(TR1–TR2)2.
+           characteristic:
+                  p3 s3  p2 s 2  p1s  p0                FHiTRi s  1                                                                          IX. REFERENCES
+                                                                          (51)
+                  q3 s  q2 s  q1s  q0 (1  TGi s)(1  TCi s)(1  TRi s)
+                      3        2
+                                                                                                               [1]    P. Kundur, Power system stability and control, New York, NY, USA:
+                                                                                                                      McGraw-Hill, 1994.
+           Let p1 = FHiTRi and p0 = 1, and solve for                                                           [2]    P. M. Anderson and M. Mirheydar, “A low-order system frequency
+                                            (1  FHi )TRi                                                            response model,” IEEE Trans. Power Syst., vol. 5, pp. 720–729, Aug.
+                               AR                                 0.9                                              1990.
+                                      (1  FHi )TRi  TGi  TCi           (52)                                [3]    J. Chow, Power system coherency and model reduction, Springer, 2013,
+                               A  1  A  0.1                                                                       pp. 33-35.
+                               G           R
+                                                                                                               [4]    S. H. Jakobsen and K. Uhlen, "Vector fitting for estimation of turbine
+           Substituting (52) to the expression of other coefficients, we                                              governing system parameters," 2017 IEEE Manchester PowerTech,
+           can conclude p3/q3=ARFHi<0.36 and p2/q2≈AGFHi<0.1.                                                         Manchester, 2017, pp. 1-6.
+                                                                                                               [5]    Denis Lee Hau Aik, "A general-order system frequency response model
+           Therefore, at the low-frequency band, the coefficients p3 and                                              incorporating load shedding: analytic modeling and applications," IEEE
+           p2 can be neglected. Then, the approximated equation (18) is                                               Trans. Power Syst., vol. 21, no. 2, pp. 709-717, May 2006.
+           proved.                                                                                             [6]    L. Sigrist, I. Egido and L. Rouco, "A method for the design of UFLS
+                                                                                                                      schemes of small isolated power systems," IEEE Trans. Power Syst.,
+                                                                                                                      vol. 27, no. 2, pp. 951-958, May 2012.
+
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+This article has been accepted for publication in a future issue of this journal, but has not been fully edited. Content may change prior to final publication. Citation information: DOI 10.1109/TPWRS.2018.2824823, IEEE
+                                                                                                 Transactions on Power Systems
+                                                                                                                                                                                                            12
+
+           [7]  S. A. Pourmousavi and M. H. Nehrir, “Introducing dynamic demand                                [33] Y. Zhang, K. Tomsovic, et al., "Hybrid controller for wind turbine
+                response in the LFC model,” IEEE Trans. Power Syst., vol. 29, no. 4,                                generators to ensure adequate frequency response in power networks,"
+                pp. 1562-1572, Jul. 2014.                                                                           IEEE J. Emerging and Selected Topics in Circ. and Syst., vol. 7, no. 3,
+           [8] Y. J. Kim, L. K. Norford and J. L. Kirtley, "Modeling and analysis of a                              pp. 359-370, Sept. 2017.
+                variable speed heat pump for frequency regulation through direct load                          [34] W. Ju, K. Sun, and J. Qi, “Multi-layer interaction graph for analysis and
+                control," IEEE Trans. Power Syst, vol. 30, no. 1, pp. 397-408, Jan. 2015.                           mitigation of cascading outages,” IEEE J. Emerging and Selected Topics
+           [9] L. Cai, Z. He and H. Hu, "A new load frequency control method of                                     in Circ. and Syst., vol. 7, no. 2, pp. 239-249, Jun. 2017.
+                multi-area power system via the viewpoints of Port-Hamiltonian system                          [35] Y. Li, Z. Xu, and K. P. Wong, "Advanced control strategies of PMSG-
+                and cascade system," IEEE Trans. Power Syst., vol. 32, no. 3, pp. 1689-                             based wind turbines for system inertia support," IEEE Trans. Power
+                1700, May 2017.                                                                                     Syst., vol. 32, no. 4, pp. 3027-3037, Jul. 2017.
+           [10] Q. Shi, H. Cui, F. Li, Y. Liu, W. Ju, and Y. Sun, “A hybrid dynamic
+                demand control strategy for power system frequency regulation,” CSEE
+                J. Power Energy Syst., vol. 3, no. 2, pp. 17-26, Jun. 2017.
+           [11] J. Hu, J. Cao, J. M. Guerrero, T. Yong and J. Yu, "Improving frequency                                                        Qingxin Shi (S’11), received the B.S. and
+                stability based on distributed control of multiple load aggregators,"                                                         M.S. degrees in Zhejiang University,
+                IEEE Trans. Smart Grid, vol. 8, no. 4, pp. 1553-1567, Jul. 2017.
+           [12] Q. Hu, F. Li, X. Fang, and L. Bai, "A framework of residential demand                                                         China, and University of Alberta, Canada,
+                aggregation with financial incentives," IEEE Trans. Smart Grid, vol. 9,                                                       in 2011 and 2014, respectively. He is
+                no. 1, pp. 497-505, Jan. 2018.                                                                                                currently pursuing the Ph.D. degree in
+           [13] Q. Shi, F. Li, Q. Hu, and Z. Wang, “Dynamic demand control for system
+                                                                                                                                              University of Tennessee, Knoxville, USA.
+                frequency regulation: concept review, algorithm comparison, and future
+                vision,” Electr. Power Syst. Res., vol. 154, pp. 75-87, Jan. 2018.                                                            His research interests include demand
+           [14] S. Liao, J. Xu, et al., "Load-damping characteristic control method in an                                                     response and dynamic demand control for
+                isolated power system with industrial voltage-sensitive load," IEEE                                                           system frequency regulation.
+                Trans. Power Syst., vol. 31, no. 2, pp. 1118-1128, Mar. 2016.
+           [15] N. Nguyen and J. Mitra, "An analysis of the effects and dependency of
+                wind power penetration on system frequency regulation," IEEE Trans.                                                Fangxing Li (S’98–M’01–SM’05-F’17)
+                Sustain. Energy, vol. 7, no. 1, pp. 354-363, Jan. 2016.                                                            also known as Fran Li, received the
+           [16] H. Pulgar-Painemal, Y. Wang, et al., "On inertia distribution, inter-area                                          B.S.E.E. and M.S.E.E. degrees from
+                oscillations and location of electronically-interfaced resources," IEEE                                            Southeast University, Nanjing, China, in
+                Trans. Power Syst., vol. 33, no. 1, pp. 995-1003, Jan. 2018.
+           [17] H. Yu, R. Bansal, and Z. Dong, “Fast computation of the maximum                                                    1994 and 1997, respectively, and the Ph.D.
+                wind penetration based on frequency response in small isolated power                                               degree from Virginia Polytechnic Institute
+                systems,” Applied Energy, vol. 113, pp. 648-659, Jan. 2014.                                                        and State University, Blacksburg, VA,
+           [18] N. W. Miller, M. Shao, and S. Venkataraman, “California iso (CAISO)
+                                                                                                                                   USA, in 2001. Currently, he is the James
+                frequency response study,” General Elect. Int., Schenectady, NY, USA,
+                Tech. Rep., 2011.                                                                              McConnell Professor at The University of Tennessee (UT),
+           [19] H. Golpîra, H. Seifi, et al., "Maximum penetration level of micro-grids                        Knoxville, TN, USA.
+                in large scale power systems: frequency stability viewpoint," IEEE                               His research interests include renewable energy integration,
+                Trans. Power Syst., vol. 31, pp. 5163-5171, 2016.
+           [20] P. M. Anderson and A. A. Fouad, Power System Control and Stability.
+                                                                                                               demand response, power markets, power system control, and
+                Ames, IA: Iowa State Univ. Press, 1977, pp. 70-73.                                             power system computing.
+           [21] U. Rudez and R. Mihalic, "Analysis of underfrequency load shedding
+                using a frequency gradient," IEEE Trans. Power Del., vol. 26, no. 2, pp.                                                      Hantao Cui (S’13) received the B.S. and
+                565-575, Apr. 2011.
+           [22] H. Ahmadi and H. Ghasemi, "Security-constrained unit commitment                                                               M.S. degrees in Southeast University,
+                with linearized system frequency limit constraints," IEEE Trans. Power                                                        China, in 2011 and 2013, respectively. He
+                Syst., vol. 29, no. 4, pp. 1536-1545, Jul. 2014.                                                                              is currently working as a Research
+           [23] U. Rudez and R. Mihalic, "Monitoring the first frequency derivative to                                                        Associate with CURENT, University of
+                improve adaptive underfrequency load-shedding schemes," IEEE Trans.
+                Power Syst., vol. 26, no. 2, pp. 839-846, May 2011.                                                                           Tennessee, Knoxville, where he is
+           [24] F. Milano and A. Ortega, “Frequency divider,” IEEE Trans. Power                                                               pursuing the Ph.D. degree. His research
+                Syst., vol. 32, no. 2, pp. 1493–1501, Mar. 2017.                                                                              interests include energy storage systems,
+           [25] B. Wang and K. Sun, "Formulation and characterization of power                                                                demand response, and large-scale power
+                system electromechanical oscillations," IEEE Trans. on Power Syst., vol.
+                31, no. 6, pp. 5082-5093, Nov. 2016.                                                           system simulations.
+           [26] H. Saadat, Power system analysis, McGraw-Hill, Boston, 1999, pp. 535.
+           [27] “Balancing and frequency control,” NERC Resources Subcommittee,
+                Princeton, NJ, USA, Tech. Rep. Jan. 2011, pp. 38.
+           [28] J. F. Restrepo and F. D. Galiana, "Unit commitment with primary
+                frequency regulation constraints," IEEE Trans. Power Syst., vol. 20, no.
+                4, pp. 1836-1842, Nov. 2005.
+           [29] F. Milano. (Mar. 2006). Power system analysis toolbox documentation
+                for PSAT version 2.0.0_1. [Online]. Available: http://faraday1.ucd.ie/
+                psat.html.
+           [30] H. Huang and F. Li, "Sensitivity analysis of load-damping characteristic
+                in power system frequency regulation," IEEE Trans. Power Syst., vol.
+                28, no. 2, pp. 1324-1335, May 2013.
+           [31] H. Golpira and A. R. Messina, "A center-of-gravity-based approach to
+                estimate slow power and frequency variations," IEEE Trans. Power
+                Syst., vol. 33, no. 1, pp. 1026-1035, Jan. 2018.
+           [32] X. Fang, Q. Hu, F. Li, B. Wang, and Y. Li, "Coupon-based demand
+                response considering wind power uncertainty: a strategic bidding model
+                for load serving entities," IEEE Trans. Power Syst., vol. 31, no. 2, pp.
+                1025-1037, Mar. 2016.
+
+
+
+
+  0885-8950 (c) 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+

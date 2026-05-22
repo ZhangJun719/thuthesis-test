@@ -1,0 +1,1062 @@
+                                                                          Energy 193 (2020) 116657
+
+
+
+                                                              Contents lists available at ScienceDirect
+
+
+                                                                                Energy
+                                               journal homepage: www.elsevier.com/locate/energy
+
+
+
+
+Two-stage stochastic programming model for optimal scheduling of
+the wind-thermal-hydropower-pumped storage system considering
+the ﬂexibility assessment
+Mohammadreza Daneshvar a, Behnam Mohammadi-Ivatloo a, c, *, Kazem Zare a, **,
+Somayeh Asadi b
+a
+    Faculty of Electrical and Computer Engineering, University of Tabriz, Tabriz, Iran
+b
+    Department of Architectural Engineering, Pennsylvania State University, PA, USA
+c
+    Institute of Research and Development, Duy Tan University, Da Nang, 550000, Vietnam
+
+
+
+
+a r t i c l e i n f o                                   a b s t r a c t
+
+Article history:                                        This paper presents a two-stage stochastic programming model for optimal scheduling of the wind-
+Received 8 April 2019                                   thermal-hydropower-pumped storage system considering the competitive interactions between the
+Received in revised form                                electrical generation units. The ﬁrst stage is focused on the day-ahead scheduling of the thermal power
+13 November 2019
+                                                        plants while the balancing market dispatch is considered in the second stage using the stochastic pro-
+Accepted 28 November 2019
+Available online 29 November 2019
+                                                        ducers and quick dispatch units. To capture the uncertainties associated with electricity demand and
+                                                        wind speed, Latin hyperbolic sampling and fast forward selection methods are applied for scenario
+                                                        generation and reduction processes, respectively. The ﬂexibility of the studied system is analyzed
+Keywords:
+Two-stage stochastic programming
+                                                        considering the variations of the key parameters of thermal units and the transmission line’s capacity.
+Wind-thermal-hydropower-pumped                          For this work, the modiﬁed IEEE 14-bus standard test system integrated with the components of the
+storage system                                          studied system is selected as the case study. After solving the problem, the maximum potential of clean
+Uncertainty modeling                                    energy production units is used in comparison with fossil fuel-based units through the optimal sched-
+Clean energy production                                 uling of the wind-thermal-hydropower-pumped storage system. Given the numerical results, reducing
+Flexibility assessment                                  the ﬂexibility of the system by reducing the ramp up/down parameters, increasing the minimum up/
+                                                        down parameters, and reducing the transmission line capacity has been led to increase of 6.47%, 7.3%, and
+                                                        9.77% in the total energy cost, respectively.
+                                                                                                                               © 2019 Published by Elsevier Ltd.
+
+
+
+
+1. Introduction                                                                           based smart grid’s issues including sustainable and clean energy
+                                                                                          resources, increasing electrical energy consumption, and devel-
+    Until recent years, non-renewable energy resources were                               oping the transmission system [2]. In this regard, various RERs
+responsible for supplying the high percentage of energy con-                              technologies especially wind turbines and PV panels have been
+sumption in all over the world. However, this tendency was grad-                          exploited at the large scales for producing clean energy and
+ually diminished due to their environmental and economic                                  decreasing the penetration of the conventional power plants [3].
+challenges. On the other hand, identifying the notable advantages                         The existence of the uncertainties in the wind speed and solar ra-
+of renewable energy resources (RERs) has led to an increase in in-                        diation have been led to ﬂuctuations in the outputs of the wind
+vestments for their optimal operation in the marketplace [1]. Based                       turbines and PV panels. The volatility of the mentioned energy
+on this mutation regarding the RERs technologies in recent years,                         resources has created signiﬁcant challenges in providing contin-
+most of the researches have been carried out on the renewable                             uous energy to the consumers. In this respect, hydropower plants
+                                                                                          and energy storage systems such as pumped energy storage are
+                                                                                          widely used accompanying with the wind turbines and PV panels
+  * Corresponding author.                                                                 to alleviate their undesirable effects related to their ﬂuctuations to
+ ** Corresponding author.                                                                 provide reliable energy supplying process. This strategy in opera-
+    E-mail addresses: m.r.daneshvar@ieee.org (M. Daneshvar), mohammadi@ieee.
+                                                                                          tion of energy production units has been accomplished not only to
+org, mohammadiivatloobehnam@duytan.edu.vn (B. Mohammadi-Ivatloo), kazem.
+zare@tabrizu.ac.ir (K. Zare), asadi@engr.psu.edu (S. Asadi).                              support the stochastic energy producers but also to mitigate the
+
+https://doi.org/10.1016/j.energy.2019.116657
+0360-5442/© 2019 Published by Elsevier Ltd.
+2                                                   M. Daneshvar et al. / Energy 193 (2020) 116657
+
+
+
+    Nomenclature                                                              P Pp;t              Power consumption of the pumped storage
+                                                                              P Li;t              The amount of electrical energy demand
+    Indices                                                                   P Tr
+                                                                                i;t               The transmission power for the bus i at time t
+    t         Index of time                                                   bij                 Susceptance of the line i-j
+    G         Index of thermal units                                          qi;t                Phase angle for the voltage at bus i at time t
+    h         Index of hydropower units                                         Tr
+                                                                              P ij =P Tr
+                                                                                      ij          Maximum and minimum limitations for the
+    p         Index for pumped storage
+    s         Index for scenarios                                                                 transmission power
+    i, j      Index for buses                                                 P Gen
+                                                                                i;t               Total power generation at bus i at time t
+                                                                                TH
+                                                                              P G =P TH
+                                                                                     G            The upper and lower bounds for the thermal unit’s
+    Parameters and variables                                                                      production
+    f         Objective function of the problem                                 HY
+                                                                              P h =P HY           The upper and lower bounds for the hydropower
+    aTH
+      1;2;3;G Coefﬁcients of the thermal unit’s production function                  h
+                                                                                                  unit’s production
+    P TH      Power production of the thermal units
+      G;t                                                                     P WindF
+                                                                                w;t               Power production of the wind turbines based on the
+    X TH
+      G;t     ON/OFF states of the thermal units                                                  forecasted wind speed
+    X TH;SU
+      G;t     Binary variable indicates the startup status of the             P WindSP
+                                                                                w;s;t             Power production of the wind turbine w at time t and
+              thermal units                                                                       scenario s
+    X TH;SD
+      G;t     Binary variable indicates the shutdown status of the            P Tr2
+                                                                                i;s;t             Power transmission at bus i at time t and scenario s
+              thermal units                                                               TH;Up
+                                                                              RampG               Ramp up parameter for the thermal unit
+    SUC TH
+        G;t   Startup cost of the thermal units                               RampTH;Down Ramp down parameter for the thermal unit
+                                                                                  G
+    SDC TH
+        G;t    Shutdown cost of the thermal units                             MUTG      Minimum up time of the thermal unit
+    CRUG       Reserve up price proposed by the thermal units in              MDTG      Minimum down time of the thermal unit
+               day-ahead market                                               THUðG; yÞ Auxiliary variable for computing the MUTG
+    CRDG       Reserve down price proposed by the thermal units in            THDðG; yÞ Auxiliary variable for computing the MDTG
+               day-ahead market                                               P Wind
+                                                                                max;w             Maximum amount of the wind production
+    RuG;t      The amount of reserve up for the thermal units in
+                                                                              V Forc
+                                                                                t                 The forecasted wind speed
+               day-ahead market
+                                                                              V Rated
+                                                                                w                 The rated wind speed
+    RdG;t      The amount of reserve down for the thermal units in
+               day-ahead market                                               V Cutin
+                                                                                w                 The cut in wind speed
+    RHYuh;t    The amount of reserve up for the hydropower units in           PrLs                The probability of the generated scenarios for the
+               day-ahead market                                                                   electrical load
+    RHYdh;t    The amount of reserve down for the hydropower                  PrW
+                                                                                s                 The probability of the generated scenarios for the
+               units in day-ahead market                                                          wind speed
+    CRHUh      Reserve up price proposed by the hydropower units              V Cutout
+                                                                                w                 The cut out wind speed
+               in day-ahead market                                            ah1;:::;6           Coefﬁcients related to the hydropower production
+    CRHDh      Reserve down price proposed by the hydropower
+                                                                                                  function
+               units in day-ahead market
+    CRHbUh     Reserve up price proposed by the hydropower units
+                                                                              yHY
+                                                                               h;t
+                                                                                                  The volume of water in the reservoir of the
+               in balancing market                                                                hydropower plants
+    CRHbDh     Reserve down price proposed by the hydropower                  6HY
+                                                                               h;t
+                                                                                                  The amount of discharging water in the hydropower
+               units in balancing market                                                          plants
+    CRbUG      Reserve up price proposed by the thermal units in              yInitial
+                                                                               h
+                                                                                       =yEnd
+                                                                                         h
+                                                                                             Initial and ﬁnal volume of water in the reservoir
+               balancing market
+                                                                              Q Tp;t =Q Pp;t      The amount of turbining/pumping ﬂow in the
+    CRbDG      Reserve down price proposed by the thermal units in
+               balancing market                                                                   pumped storage
+    RbuG;s;t   The amount of reserve up for the thermal units in              tTp =tPp            Conversion factors related to power production and
+               balancing market                                                                   consumption by the pumped storage
+    RbdG;s;t   The amount of reserve down for the thermal units in            V Ur     Lr
+                                                                                p;t =V p;t        The volume of water in the upper and lower
+               balancing market                                                                   reservoirs of the pumped storage
+    RHYbuh;s;t The amount of reserve up for the hydropower units in              Ur
+                                                                              V p =V Ur
+                                                                                     P            Upper and lower bounds for the volume of water in
+               balancing market                                                                   the upper reservoir
+    RHYbdh;s;t The amount of reserve down for the hydropower                     Lr
+                                                                              V p =V Lr
+                                                                                     P            Upper and lower bounds for the volume of water in
+               units in balancing market
+                                                                                                  the lower reservoir
+    C LS       Cost of load shedding
+    Lshedi;s;t The amount of load shedding                                    V Ur;Ini
+                                                                                p                 Initial volume of water in the upper reservoir
+    P HY      Power production of hydropower units                            V Lr;Ini
+                                                                                p                 Initial volume of water in the lower reservoir
+      h;t
+                                                                                T      P
+    P Wind
+       w;t    Power production of the wind turbines                           Q p =Q p            Maximum pumping/turbining water ﬂow in the
+    P Tp;t    Power production of the pumped storage                                              pumped storage
+                                                     M. Daneshvar et al. / Energy 193 (2020) 116657                                                3
+
+
+harmful effects of the conventional power plants. Hydropower                   evaluation of the complementary operation of the wind farm and
+plants as one of the large scale and clean energy resources can be             hydropower plant has been performed in Ref. [26] and coordinated
+operated for covering the electric power system in meeting the                 dispatch policy is also proposed for the two mentioned production
+consumer’s energy demand at the essential times [4]. Indeed, hy-               units in the remote area of Argentina. The authors in Ref. [27]
+dropower plants are taken into account as the fast startup and                 presented a logarithmic size mixed-integer linear programming
+shutdown units, which can be used for reducing the electricity                 model for solving the non-differentiable and non-convex charac-
+shortage in the emergency conditions [5]. In these units, one of the           teristics of the short term hydrothermal scheduling problem. An
+important issues in the actual operation of them is the modeling of            optimization model is proposed in Ref. [28] based on the decom-
+the power generation plan based on the forecasted runoff [6].                  position strategy for co-optimization of both energy and reserve
+However, demand-side energy management schemes will be                         markets considering the uncertainties in the short term scheduling
+necessary for the actual operation of them due to lack of reliable             of the hydrothermal units. The authors in Ref. [29] solved the short
+forecasting methods and errors in the forecasting process [7].                 term hydrothermal scheduling problem by presenting the opposi-
+Additionally, the ﬂexibility and storage capability at large scale are         tional real coded chemical reaction based technique. In addition to
+two special features of the hydropower plants that make them as                the mentioned works, the multi-objective optimization method is
+an appropriate choice for improvement of the power grid stability              also implemented in some studies with the aim of optimal sched-
+[8]. In this regard, applying a suitable operation rule as a key step          uling of the WTHP systems using different techniques including
+can be considered in the management of the hydropower reservoirs               quantum-behaved particle swarm optimization (PSO) [30], Criss-
+that enables the operators to make an approximately optimal de-                cross PSO algorithm [31], multi-objective hybrid grey wolf opti-
+cision [9]. Pumped storages take into account as the key compo-                mizer [32], and an improved multi-objective PSO algorithm [33].
+nents in the presence of the stochastic producers and play a vital             Moreover, the authors in Ref. [34] have employed the normal
+role in controlling the frequency of the power grid and peak                   boundary intersection method along with a lexicographic optimi-
+regulation [10]. In order to establish a dynamic balance between               zation approach for solving the short term scheduling of the hy-
+energy supply and demand, the effective potential of these systems             drothermal power plants.
+is used at peak times for generating energy and at valley hours for                Despite the numerous effective works have been accomplished
+consuming energy [11]. Many studies have been conducted                        regarding the optimal scheduling of the WTHP systems, some basic
+regarding the wind-thermal-hydropower-pumped storage (WTHP)                    drawbacks are found that need considerable assessments for
+systems from the various viewpoints and goals, which some of the               covering the existing research gaps. In most of the mentioned
+considerable ones are discussed here.                                          references, uncertainty modeling of the stochastic producers is
+    The optimal scheduling of the WTHP system is one of the                    extremely simpliﬁed without considering the electrical load un-
+attractive issues in the electric power system so that a lot of                certainty. Moreover, in none of the mentioned references, the
+attention have been paid for optimizing the operation of such                  optimization of the energy and reserve markets in the presence of
+systems in recent years. In this regard, the researches can be clas-           the stochastic producers are accomplished in the day-ahead and
+siﬁed into the two categories at all. In the ﬁrst category, many               balancing markets simultaneously. On the other hands, most of the
+effective approaches have been applied by focusing on their posi-              mentioned studies have posed the uncertainty modeling ap-
+tive features to model the scheduling of the WTHP system in a                  proaches for dealing with the intermittency of RERs uncertainties,
+reliable manner. However, in the second class, the optimal sched-              but in none of them, not the uncertainty of RERs and electrical load
+uling of the WTHP system has been carried out based on the                     simultaneously nor the energy and reserve markets are modeled
+different objectives and frameworks in which operational and                   together even the day-ahead and balancing markets are not
+technical constraints are effectively considered to achieve the most           intended effectively. In addition, the ﬂexibility of the system is an
+accurate results. To this end, many mathematical models have been              effective method to maintain acceptable stability of the system.
+proposed for optimal solving the scheduling problem based on the               However, in recent literature, the stability issue did not include
+new introduced techniques in the ﬁeld of optimization problems                 such important parameters of the thermal units or transmission
+[12]. For example, an improved merit order approach is proposed in             line capacity.
+Ref. [13] and integrated with the augmented Lagrangian Hopﬁeld                     This paper is structured to effectively ﬁll the mentioned
+network for modeling the WTHP system by providing the optimal                  research gaps considering the high penetration of clean energy
+scheduling of the generation units. The authors in Ref. [14] pre-              resources. Due to the ﬂuctuating behaviors of the wind turbines
+sented the uniform progressive optimality to effectively handle a              and electrical load, Latin hyperbolic sampling technique (LHS) is
+large scale hydropower-based system with the aim of maximizing                 applied to generate numerous scenarios considering the relatively
+the overall energy production beneﬁt based on the two-stage                    all occurrence states of the uncertain parameters. Because a large
+optimization mechanism. In Ref. [15], new nested benders                       number of scenarios can be led to increase of complexity and
+decomposition technique is proposed for optimal scheduling of the              computational burden of the problems in the practical cases, the
+hydrothermal power plants considering an appropriate feature of                fast forward selection approach (FFS) is also used for the scenario
+the proposed strategy in parallel processing. In addition to the               reduction process. Indeed, although stochastic programming is
+mentioned studies, many efforts are accomplished regarding the                 taken into account as an appropriate method for uncertainty
+optimal scheduling of the hydrothermal power plants integrated                 modeling, generating a large number of scenarios with the aim of
+with pumped storage using various algorithms including improved                considering the relatively all occurrence states of the uncertain
+multi-objective gravitational search algorithm [16], improved har-             parameters will lead to increase of computational burden,
+mony search algorithm [17], black hold algorithm [18], modiﬁed                 complexity and running time of the problem. In addition to the
+cuckoo search algorithm [19], hybrid search technique [20], novel              energy markets, reserve market optimization is also taken into
+ant lion optimization technique [21], a hybrid of real coded genetic           account as the key step to increase the system reliability in the
+algorithm and artiﬁcial ﬁsh swarm algorithm [22], a modiﬁed                    presence of the stochastic producers to provide the energy demand
+chaotic differential evolution algorithm [23], and a novel TVAC-PSO            of the consumers. Hence, in this research, the co-optimization of
+based mutation strategies algorithm [24]. The authors have                     the energy and reserve markets are conducted for better consid-
+developed the dynamic programming model to identify the                        eration of their conditions and reach the near-reality results. On the
+optimal dispatch of the hydroelectric units in Ref. [25]. The                  other hand, day-ahead market scheduling is accomplished based
+4                                                               M. Daneshvar et al. / Energy 193 (2020) 116657
+
+
+on the here and now decision making strategy (ﬁrst stage) for                             in (1) denotes the electricity production cost based on hydropower
+determining the ON/OFF status of the thermal units along with the                         energy units in the reserve market. The sum of the ﬁrst and second
+energy and reserve production of the hydrothermal power plants.                           terms of the objective function is considered as the day-ahead
+Moreover, balancing market scheduling is also solved considering                          dispatch cost of the thermal and hydropower units. Moreover, the
+the wait and see decision making strategy (second stage) to obtain                        third and fourth terms in the objective function present the
+the scenario-based variables. In this respect, the ﬂexibility of the                      deployed reserve costs for the thermal and hydropower units in the
+thermal units and transmission lines are also investigated to show                        balancing market. The ﬁfth term represents the load shedding cost
+the vital impacts of them in balancing the power in the energy and                        in the system. Indeed, the sum of the third, fourth, and ﬁfth terms of
+reserve markets. The mathematical model presented in this                                 the objective function is also intended as the expected balancing
+research is the mix-integer nonlinear problem (MINLP), which is                           cost. The ﬂowchart related to the solving process of the proposed
+taken into account as the non-convex problem due to the nonlinear                         model is shown in Fig. 1.
+equations as well as binary variables. In this regard, the General                            As seen in this ﬁgure, the solving process of the two-stage sto-
+Algebraic Modeling System (GAMS) with MINLP solvers is applied                            chastic programming problem is started by inputting the required
+for solving this problem. At ﬁrst, SBB solver is used for modeling                        data into the optimization process. In the second step, the day-
+this problem, but in order to ensure for reaching the suitable degree                     ahead market scheduling problem is formulated considering the
+of optimal solution from the proposed two-stage stochastic pro-                           scenario-independent variables such as ON/OFF status of the
+gramming model, the MINLP problem is solved again using the                               thermal units based on the here and now decision making. In the
+DICOPT solver. However, employing the mentioned solvers cannot                            next step, the scenario generation and reduction processes are
+guarantee the achieving of the global solution due to the type of                         carried out using the LHS and FFS techniques. After this, balancing
+this problem.                                                                             market scheduling has been conducted by considering the
+   The rest of this paper is organized as follows: the problem                            scenario-based variables in the second stage of the problem. This
+formulation is presented in Section 2. The simulation results are                         stage is known as the wait and see decision making due to the
+represented in Section 3. Section 4 expresses the ﬂexibility                              dependency of the variables to the generated scenarios. Finally, the
+assessment of this research. Finally, Section 5 describes the                             two-stage stochastic programming problem is built considering
+conclusion of this work.                                                                  both the day-ahead and balancing market restrictions. Given the
+                                                                                          solving process of the problem, at ﬁrst, the day-ahead market
+2. Problem formulation                                                                    problem is solved to determine some variables such as ON/OFF
+                                                                                          status of the thermal units and then these outputs are sent to the
+2.1. Objective function                                                                   balancing market clearing process for obtaining the optimal
+                                                                                          solutions.
+    Two-stage stochastic programming of the WTHP systems is
+generally investigated considering the energy production costs of                         2.2. Constraints
+the thermal units. Because RERs and hydropower units are taken
+into account as the fuel-free energy production units, their opera-                          All of the production units have some operational constraints,
+tion costs can be usually ignored [35]. Therefore, it is assumed that                     which should be modeled during the optimization problem. The
+the energy generation of the wind turbines, hydropower plants,                            energy and reserve markets constraints along with the limitations
+and pumped storage in discharging mode are assumed to be zero in                          of each generation unit are explained separately as follows.
+this assessment. Although the amount of proposed price for the
+hydropower plants is zero in the energy market, this unit along                           2.2.1. Day-ahead market constraints
+with the thermal power plants propose the positive amount of
+energy price in the reserve market. Thereby, the objective function                       X        X        X        X          X         X
+of the optimal scheduling problem consists of the day-ahead                                P HY
+                                                                                             h;t þ  P TH
+                                                                                                      G;t þ  P Wind
+                                                                                                               w;t þ   P Tp;t ¼  P Li;t þ  P Pp;t        ct
+dispatch cost along with expected balancing costs, which is given                          h           G         w          p          i        p
+as:                                                                                                                                                           (2)
+
+
+
+
+            T h
+           XX                        2                      
+minf ¼                  aTH     TH
+                         1G : P G;t        þ aTH
+                                              2G :P G;t þ a3G X G;t þ SUC G;t :X G;t
+                                                    TH     TH   TH        TH TH;SU
+                                                                                     þ SDC TH     TH;SD
+                                                                                           G;t :X G;t
+              G t¼1
+                                  #
+                                           XX
+                                            T                                       
+þCRUG :RuG;t þ CRDG :RdG;t þ                          CRHUh :RHYuh;t þ CRHDh :RHYdh;t þ
+                                            h   t¼1
+                                                                                                                                                              (1)
+X
+5                   XX
+                     T                                              
+      PrLs :PrW
+              s :             CRbUG :RbuG;s;t  CRbDG :RbdG;s;t
+s¼1                   G t¼1
+                                                                                               !
+ XX
+  T                                         XX
+                                               T
+þ    CRHbUh :RHYbuh;s;t þ CRHbDh :RHYbdh;s;t þ   C LS :Lshedi;s;t
+    h   t¼1                                                              i   t¼1
+
+
+
+
+where, the ﬁrst term states the electricity production cost based on
+thermal units in the energy and reserve markets. The second term
+                                                     M. Daneshvar et al. / Energy 193 (2020) 116657                                                                  5
+
+
+                         
+  i;t ¼ bij : qi;t  qj;t
+P Tr                                                                 (3)       RbdG;s;t  RdG;t                                                                   (18)
+
+                   Tr                                                          RHYbuh;s;t  RHYuh;t                                                               (19)
+P Tr     Tr
+  ij  P i;t  P ij                                                  (4)
+
+                                                                               RHYbdh;s;t  RHYdh;t                                                               (20)
+p  qi;t ; qj;t  p                                                 (5)
+
+                  X                                                            Lshedi;s;t  P Li;t                                                                (21)
+P Gen     Tr
+  i;t ¼ P i;t þ    P Li;t           ct;    ci                        (6)
+                      i                                                           Equation (12) states the energy balance constraint in the
+X                                                                             balancing market. Equations (13)e(15) denote the scenario-based
+                X                     X
+  RuG;t þ RdG;t þ  RHYuh;t þRHYdh;t ¼ 0:1 P Li;t ct                  (7)       DC power ﬂow formulations. Equations (17) and (18) bound the
+ G                                  h                i                         amount of up and down reserve for the thermal power plants while
+                                                                               equations (19) and (20) play the same role for the hydropower
+                          TH                                                   plants. Equation (21) presents the maximum amount of load
+P TH
+  G;t þ RuG;t  P G                ct; cG                            (8)
+                                                                               shedding limitation in the balancing market.
+
+P TH              TH
+  G;t  RdG;t  P G  ct; cG                                          (9)       2.2.3. Hydropower plant constraints
+
+                               HY
+P HY
+  h;t þ RHYuh;t  P h                   ct; ch                     (10)                            2              2                      2             
+                                                                               P HY
+                                                                                 h;t ¼ a h
+                                                                                         1 :   yHY
+                                                                                                h;t    þ ah
+                                                                                                          2 :   6HY
+                                                                                                                 h;t    þ ah
+                                                                                                                           3 :   y HY
+                                                                                                                                   h;t :6 HY
+                                                                                                                                          h;t    þ ah4 : yHY
+                                                                                                                                                          h;t
+                                                                                                
+P HY                HY
+  h;t  RHYdh;t  P h  ct; ch                                      (11)           þ ah5 : 6HY          h
+                                                                                              h;t þ a6
+    Equation (2) states the electricity balance constraint in the day-                                                                                            (22)
+ahead market. Equation (3) presents the amount of transmission
+power in feeder i-j based on the DC power ﬂow formulations, which                                 HY
+its upper and lower bounds are intended in equation (4). The lim-              P HY    HY
+                                                                                 h  P h;t  P h                                                                  (23)
+itation of the phase angles is denoted in equation (5). The energy
+balance at each bus is considered by equation (6). Equation (7)
+                                                                                h  yh;t  yh
+                                                                               yHY   HY     HY
+                                                                                                                                                                  (24)
+expresses the amount of required reserve for the reserve market.
+Equations (8) and (9) impose up and down reserve regulations for
+the thermal power plants. Finally, equations (10) and (11) enforce             6HY   HY     HY
+                                                                                h  6h;t  6h                                                                     (25)
+the up and down reserve regulations for the hydropower plants.
+                                                                                                                            X                           
+2.2.2. Balancing market constraints                                             h;t ¼ yh;t1 þ Oh;t  6h;t  Sh;t þ
+                                                                               yHY     HY       HY     HY     HY
+                                                                                                                                    6HY        HY
+                                                                                                                                     R;tTR þ SR;tTR             (26)
+                                                                                                                           R2K UP
+                                                                                                                               h
+
+
+
+
+X                                  X                                        
+  CRbUG :RbuG;s;t  CRbDG :RbdG;s;t þ  CRHbUh :RHYbuh;s;t  CRHbDh :RHYbdh;s;t
+  G                                              h
+ X             X                                                                                                                                                (12)
+þ Lshedi;s;t þ    P Wind      WindF
+                    w;s;t  P w;t     P WindSP
+                                         w;s;t     ¼ P Tr2       Tr
+                                                       i;s;t  P i;t ct ; cs
+      i                        w
+
+
+
+
+                                                                              h;0 ¼ yh
+                                                                               yHY     Initial
+                                                                                                                                                                  (27)
+  i;s;t ¼ bij : qi;s;t  qj;s;t
+P Tr2                                                              (13)
+
+
+                      Tr                                                        h;24 ¼ yh
+                                                                               yHY      End
+                                                                                                                                                                  (28)
+P Tr     Tr2
+  ij  P i;s;t  P ij                                              (14)
+                                                                                  Equation (22) denotes the power production of the hydropower
+                                                                               plant. Equations (23)e(25) identify the upper and lower bounds of
+p  qi;s;t ; qj;s;t  p                                           (15)        the hydropower unit production, volume of water in the hydro-
+                                                                               power unit’s reservoir, and discharging water, respectively. Equa-
+                                                                               tion (26) presents the dynamic water balance in the hydropower
+P Gen       Tr2       L
+  i;s;t ¼ P i;s;t þ P i;t ct; ci; cs                               (16)        plant. Indeed, this equation states the water added to the reservoir
+                                                                               of hydropower unit by discharging and spillage of upstream res-
+RbuG;s;t  RuG;t                                                   (17)        ervoirs in the previous times [36]. Equations (27) and (28) repre-
+                                                                               sent the initial and ﬁnal amount of the volume of water in the
+                                                                               reservoir.
+6                                                        M. Daneshvar et al. / Energy 193 (2020) 116657
+
+
+
+
+                                                 Fig. 1. The ﬂowchart of solving process for the proposed model.
+
+
+
+2.2.4. Wind turbine constraints                                                                    
+    Generally, the amount of power production by the wind tur-                                         y y  MUTG
+                                                                                   THUðG; yÞ ¼                           cG                    (35)
+bines directly depends on the wind speed. Based on the various                                         0 y > MUTG
+amounts of wind speed, the wind turbine’s generation can be
+                                                                                                   
+modeled using equation (29) [37]:                                                                      y y  MDTG
+                                                                                   THDðG; yÞ ¼                           cG                    (36)
+                                                                                                       0 y > MDTG
+       8                                                               9
+       > 0                V Forc < V Cutin ; V Forc > V Cutout         >
+       >
+       >
+                            t        w         t         w             >
+                                                                       >
+       >
+       >                            !3                                 >
+                                                                       >                               TH;SU
+       >
+       <            Forc     Cutin                                     >
+                                                                       =           X TH      TH
+                                                                                     G;t  X G;t1  X G;t                                     (37)
+  Wind     Wind   Vt  Vw                 Cutin       Forc       Rated
+P w;t ¼ P max;w                       V           V         V
+       >
+       >           Rated
+                  Vw      Vw Cutin       w           t          w     >
+                                                                       >
+       >
+       >                                                               >
+                                                                       >                               TH;SD
+       >
+       >                                                               >
+                                                                       >           X TH        TH
+                                                                                     G;t1  X G;t  X G;t                                     (38)
+       : Wind                    Rated       Forc       Cutout
+                                                                       ;
+         P max;w               Vw       Vt  Vw
+                                                                                                       TH;SU
+                                                                        (29)       X TH      TH
+                                                                                     G;t  X G;t1  X G;t    X TH;SD
+                                                                                                                 G;t                           (39)
+
+                                                                                      Equation (30) presents the upper and lower bounds for the
+                                                                                   thermal unit’s production. Equations (31) and (32) represent the
+                                                                                   ramp up and down limitations of the thermal power plants.
+2.2.5. Thermal power plants constraints                                            Equations (33)e(36) state the minimum up and down times for-
+                                                                                   mulations for the thermal units. The ON/OFF states related to the
+                                                                                   startup and shut down constraints of the thermal units are indi-
+                             TH
+X TH     TH    TH      TH
+  G;t :P G  P G;t  X G;t :P G   cG2f3; 6g ; ct21 : T                  (30)       cated in equations (37)e(39).
+
+
+P TH      TH          TH;Up                                                        2.2.6. Pumped storage constraints
+  G;t  P G;t1  RampG                                                 (31)
+
+                      TH;Down
+P TH        TH
+  G;t1  P G;t  RampG                                                 (32)       P Tp;t ¼ tTp :Q Tp;t cp; ct                                 (40)
+
+
+X TH      TH        TH
+  G;t  X G;t1  X G;tþTHUðG;yÞ                                        (33)       P Pp;t ¼ tPp :Q Pp;t cp; ct                                 (41)
+
+                                                                                                                      Inflow
+X TH        TH      TH
+  G;t1  X G;t þ X G;tþTHDðG;yÞ  1                                    (34)       V Ur        Ur      P       T
+                                                                                     p;tþ1 ¼ V p;t þ Q p;t  Q p;t þ Sp;t      cp; ct          (42)
+                                                                     M. Daneshvar et al. / Energy 193 (2020) 116657                                               7
+
+
+                                                                                               Finally, Equations (48) and (49) represent the allowable amounts of
+                    T       P
+V Lr        Lr
+  p;tþ1 ¼ V p;t þ Q p;t  Q p;t cp; ct                                             (43)        the discharging water in the turbine and pump modes.
+
+                      Ur
+V Ur    Ur
+  P  V p;t  V p cp; ct                                                           (44)        3. Simulation results
+
+                      Lr                                                                          The two-stage stochastic programming model for optimal
+V Lr    Lr
+  P  V p;t  V p cp; ct                                                           (45)
+                                                                                               scheduling of the WTHP systems is one of the substantial issues
+                                                                                               that creates the possibility of the clean energy production at large
+V Ur;Ini
+  p       V Ur
+             p;t cp; t ¼ T                                                         (46)        scale by modeling both energy and reserve markets considering the
+                                                                                               uncertainty behaviors in the marketplace. For this aim, the modi-
+                                                                                               ﬁed IEEE 14-bus standard test system is intended by combining the
+V Lr;Ini
+  p       V Lr
+             p;t cp; t ¼ T                                                         (47)
+                                                                                               WTHP components throughout the case study. The basic data of the
+                                                                                               mentioned test system can be fully found in Ref. [38]. The sche-
+                  T
+0  Q Tp;t  Q p cp; ct                                                            (48)        matic of the modiﬁed IEEE 14-bus test system integrated with the
+                                                                                               WTHP components is shown in Fig. 2. As seen in this ﬁgure, the
+                                                                                               standard version of the IEEE 14-bus test system is modiﬁed by
+                  P
+0  Q Pp;t  Q p cp; ct                                                            (49)        adding wind turbines, hydropower units, and pumped storage with
+                                                                                               the aim of high usage of clean energy production in the system. The
+                                                                                               main effect of the modiﬁed system is to meet a high portion of
+  h;t ; P G;t ; P w;t ; P p;t ; P p;t ; P i;t ; yh;t ; 6h;t  0
+P HY      TH      Wind T          P       Gen HY        HY
+                                                                                   (50)
+                                                                                               energy demand from wind, solar and hydropower, all of which are
+                                                                                               carbon-free energy resources.
+            Inflow
+where, Sp;t          is the natural inﬂow of water into the upper reservoir.                      Two thermal units located at bus 3 and 6 are intended for this
+Equations (40) and (41) state the power production and con-                                    research to support the clean energy resources in meeting the
+sumption of the pumped storage in the turbine and pump modes.                                  electrical energy demand. The natural gas is used as the fuel for the
+Equations (42) and (43) denote the dynamic balance for the volume                              thermal plants and all parameters of the thermal power plants are
+of water in the upper and lower reservoirs. Equations (44) and (45)                            tabulated in Table 1 [39]. In addition, two hydropower plants are
+impose the volume of water in the upper and lower reservoirs to                                also added to the energy production process at buses 3 and 8, which
+the standard ranges. Equations (46) and (47) present the initial                               the required parameters for modeling them are listed in Table 2.
+volume of water limitations in the upper and lower reservoirs.                                    Other required data for the hydropower plant can be accessed
+
+
+
+
+                                                  Fig. 2. The schematic of the integrated WTHS with modiﬁed IEEE 14-bus test system.
+8                                                                      M. Daneshvar et al. / Energy 193 (2020) 116657
+
+Table 1
+Required parameters for the thermal power plants modeling.
+
+    Unit            aTH
+                     1G                aTH
+                                        2G                aTH
+                                                           3G               RampTH;Up
+                                                                                G
+                                                                                                  RampTH;Down
+                                                                                                      G
+                                                                                                                          MUTG    MDTG           TH
+                                                                                                                                                P G;t         P TH
+                                                                                                                                                                G;t
+                                                                            (MW/h)                (MW/h)                  (h)     (h)                         (MW)
+                                                                                                                                                (MW)
+
+    1               0.0015             13.218             6.780             30                    35                      3       3             50            10
+    2               0.002              16.6               18.4              60                    75                      2       2             100           15
+
+
+
+
+Table 2                                                                                          due to the low energy consumption. However, by growing the load
+Required parameters for the hydropower plants modeling.                                          consumption after passing the early morning hours, the production
+    Parameter       yHY         yHY          6HY     6HY        P HY       HY
+                                                                          Ph       yInitial      of the generation units has been increased to effectively respond to
+                     h           h            h       h           h                 h
+                    (m3)        (m3)         (m3)    (m3)       (MW)      (MW)     (m3)          the peak demand. The amount of power generation of the wind
+    Value (unit1)   60          25           5       15         0         100      30            turbines and thermal units is decreased at night so that the wind
+    Value (unit2)   90          35           10      25         0         150      45            turbines output has become nearly zero at some times. The output
+    Parameter       yEnd (m3)   ah1          ah2     ah3        ah4       ah5      ah6
+                     h                                                                           of the hydropower plant is almost constant during a day especially
+    Value (unit1)   30          0.0042      0.42   0.03       0.9       10       50
+                                                                                                 at peak times and only decreased at night and in the early morning
+    Value (unit2)   45          0.0040      0.30   0.015      1.14      9.5      70
+                                                                                                 hours. The portion of the outputs of the generation units is dedi-
+                                                                                                 cated to charging the pumped storage in the early morning and at
+                                                                                                 night. Because the main goal of this research is to minimize the
+from Ref. [40]. Pumped storage is another component of the studied
+                                                                                                 energy generation costs, the detailed fuel cost of thermal units is
+system that is considered to mitigate the undesirable effects of the
+                                                                                                 given in Fig. 4 for the 24-h period.
+volatilities in the output of the wind turbines. All of the required
+                                                                                                     As seen in Fig. 4, thermal units have the minimum amount of
+parameters for modeling the pumped storage can be fully obtained
+                                                                                                 energy production at the early morning times and at nights that
+from Ref. [39]. Due to the existence of some nonlinear equations
+                                                                                                 have been led to the minimum energy costs for them in comparison
+and binary variables related to the ON/OFF status of the thermal
+                                                                                                 with other hours. However, both of them have the maximum en-
+units, the optimal scheduling of the WTHS system is converted to
+                                                                                                 ergy generation in the afternoon to meet the high amount of energy
+the MINLP problem. At ﬁrst, the SBB solver [41] is used for modeling
+                                                                                                 demand at peak times. This has led to more energy costs due to a
+this problem in the GAMS software. In order to ensure for reaching
+                                                                                                 large amount of fuel cost in comparison with other times by
+the optimal solution from the proposed two-stage stochastic pro-
+                                                                                                 assuming the same coefﬁcients for the thermal units cost function
+gramming model, the MINLP problem is solved using the DICOPT
+                                                                                                 during a day. Because the more energy demand at bus 3, thermal
+solver [42]. The evaluation of the extracted results from running the
+                                                                                                 unit 1 is worked on the maximum level of energy production for
+two mentioned solvers indicated that all the obtained results are
+                                                                                                 the afternoon consecutive hours. Due to the irrefutable role of the
+same in two solvers, which prove the optimality (or near opti-
+                                                                                                 hydropower plants in establishing energy balance during a day, the
+mality) of the achieved results. It should be mentioned that for the
+                                                                                                 volume of water magnitude along with the discharging water
+large scale test systems, the problem can be solved using parallel
+                                                                                                 behavior is shown for two hydropower units in Fig. 5.
+computation [43] by implementing proper decomposition tech-
+                                                                                                     As indicated in Fig. 5, the volume of water in the hydropower’s
+niques such as optimality condition decomposition [44]. The run
+                                                                                                 reservoir and discharging water have the ﬂuctuating behaviors over
+time of this problem is 27.227 s and simulations of it were
+                                                                                                 the scheduling horizon. During the early morning hours (1e5 am),
+completed by a PC with Intel Core i7-6700HQ CPU @ 2.60 GHz with
+                                                                                                 the water in the reservoir of hydropower unit at bus 3 is relatively
+16.00 GB RAM.
+                                                                                                 increased due to the amount of inﬂow rate and low amount of
+    After the problem was solved, the value of the objective function
+                                                                                                 discharging water caused by low energy generation requirement.
+was equal to $22,098. This means that how much money is needed
+                                                                                                 However, when the time is getting closer to noon, a large amount of
+for the operation of the WTHP system during a day. Additionally,
+                                                                                                 energy demand at peak times forces the generation units especially
+the amounts of power productions for the different units are
+                                                                                                 hydropower units to produce a high percentage of energy, so an
+illustrated in Fig. 3 for the 24 h.
+                                                                                                 increasing discharging water can be seen at peak times (8e12 a.m.
+    As obvious from Fig. 3, the outputs of the thermal units are at the
+                                                                                                 and 12e16 p.m.) and a drop in water volume has also occurred at
+minimum amount at night and in the early morning (1 a.m.e6 a.m.)
+                                                                                                 peak times (11e12 a.m. and 12e14 p.m.). In accordance with the
+
+
+
+
+                                                                Fig. 3. The outputs of the generation units during the day.
+                                                     M. Daneshvar et al. / Energy 193 (2020) 116657                                                  9
+
+
+
+
+                                                     Fig. 4. The daily fuel cost for the thermal units.
+
+
+
+
+                                        Fig. 5. The volume of water and discharging water behaviors for the 24 h.
+
+
+
+electrical demand variations, the amount of discharging water is                 in the energy production process. Due to this, the amounts of
+also varied to create the possibility of energy production for the               determined variables related to the reserve market are shown in
+hydropower plant. Typically, energy storage systems with various                 Fig. 7 during a day.
+capacities are employed to provide suitable conditions for the high                  The amount of reserve production of the hydropower plants in
+operation of the stochastic producers. In this research, pumped                  the day-ahead and balancing markets is illustrated in Fig. 7. As seen
+storage is considered for this aim that the amount of its energy                 in this ﬁgure, the amount of determined reserve for peak hours is
+generation and consumption are demonstrated in Fig. 6.                           greater than other times due to the high energy consumption for
+    The accurate evaluation of Fig. 6 indicates that pumped storage              these times. However, the lower amount of created reserve is
+has the energy consumption and works on the pump mode from 1                     needed in the other times due to the low energy consumption.
+a.m. to 7 a.m. when the energy demand is less than its production                Furthermore, the required reserve in the balancing market is less
+in the system. However, because of growing the energy consump-                   than its determined capacity in the day-ahead market, which
+tion form 8 a.m. to 17 p.m., pumped storage switches to work on the              shows that the reserve market constraints are fully satisﬁed in the
+turbine mode for energy production to meet a portion of the energy               optimization process.
+demand at mentioned hours. In addition, since the wind speed is
+low at night and thermal units cannot also produce more energy
+due to its constraints and economic aspects, so pumped storage                   4. Flexibility assessment
+produces the energy at night to establish a dynamic balance be-
+tween energy supply and demand. As mentioned before, in this                        The penetration of the RERs is growing to their maximum
+research, the reserve market is cleared along with the energy                    portion of the energy production in the electric power system. Until
+market to support the high contribution of the stochastic produces               recently, some basic challenges are introduced regarding the high
+                                                                                 contribution of the RERs in generating electrical energy [45]. One of
+10                                                       M. Daneshvar et al. / Energy 193 (2020) 116657
+
+
+
+
+                                  Fig. 6. The amount of power production and consumption by the pumped storage for the 24 h.
+
+
+
+
+                                                       Fig. 7. The reserve market scheduling for the 24 h.
+
+
+
+the most important of them is that their outputs directly depend on                thermal power plant production along with the other units are
+the climate changes and high accurate forecasting methods are                      illustrated in Fig. 8.
+needed for this aim. Many approaches are proposed for mitigating                       As seen in this ﬁgure, thermal units cannot increase their out-
+the undesirable effects of the uncertainties associated with the                   puts in the morning (6 a.m.e8 a.m.) when the electricity load is
+RERs in recent years. One of the most effective of them is the                     growing to peak hours. On the other hand, the same condition
+ﬂexibility of the various units in generating energy, which is                     happens at evening (19 p.m.e22 p.m.) when the amount of demand
+investigated in this section. In this research, the ﬂexibility of the              is started to be decreased. Decreasing the value of the ramp-up can
+thermal units and transmission line capacity have been scrutinized                 be led to more costs for the system because the thermal units
+and their impacts on the objective function and operation of other                 cannot increase their production to the appropriate amount that
+units are also analyzed in two subsections, which are given as                     may have interrupted the load. In addition, the thermal units
+follows.                                                                           cannot reduce their output in accordance with the load reduction
+                                                                                   when their ramp down is decreased to the lower amounts. This
+4.1. Flexibility of the thermal units                                              condition imposes the thermal units to produce more energy
+                                                                                   sometimes that leads to the imposition of additional costs. There-
+   In this part, the ramp-up and down parameters along with                        fore, increasing the ramp up and down parameters will increase the
+minimum up and down times of the thermal units are changed, and                    thermal unit’s ﬂexibility in meeting the electricity demand with
+their impacts are evaluated in comparison with the base case.                      minimum operational costs. However, decreasing the mentioned
+                                                                                   parameters will limit the optimal operation of the thermal units
+4.1.1. Ramp up/down parameters                                                     and imposes the additional costs for the system.
+    Ramp up and down are two essential parameters that have a
+direct effect on the thermal unit’s operation. These parameters                    4.1.2. Minimum up/down times
+determine that the thermal units can how much increase or                              Similar to the ﬁrst step, the values of the minimum up and down
+decrease the amount of their productions. We reduced the values of                 times are increased from 3 to 4 h for a thermal unit at bus 3 and
+the ramp up and down from 30 to 35 MW to 10 and 15 MW for a                        from 2 to 3 h for a thermal unit at bus 6. After solving the problem,
+thermal unit at bus 3 and from 60 to 75 MW to the 30 and 45 MW                     the amount of the objective function is equal to $23,711, which is
+for the thermal unit at bus 6. After solving the problem, the amount               increased in comparison with the base case ($22,098). This incre-
+of the objective function is equal to $23,527, which is increased in               ment indicates that thermal units have more freedom when they
+comparison with the base case ($22,098). In this condition, the                    have the low values of minimum up and down times that can better
+                                                        M. Daneshvar et al. / Energy 193 (2020) 116657                                               11
+
+
+
+
+                                  Fig. 8. The outputs of the generation units due to the ramp up/down changes during a day.
+
+
+
+switch to the off or on modes. For larger values of the mentioned                 making) to determine the optimal amount of scenario-based vari-
+parameters, this is expected that the energy production cost of the               ables to create energy balance in both energy and reserve markets.
+thermal units is greater than the base case because thermal units                 In order to increase the penetration of the stochastic producers
+are imposed to work in the time intervals with low energy con-                    such as wind turbines, the pumped storage is adopted for the
+sumption. Consequently, increasing the minimum up and down                        system to facilitate the presence of the wind turbines and mitigate
+times will reduce the thermal unit’s ﬂexibility while decreasing                  the undesirable effects of the uncertainties. Therefore, uncertainty
+them will increase the system ﬂexibility with minimum operation                   modeling was investigated by considering the wind speed and
+costs.                                                                            electricity load as the uncertain parameters and Latin hyperbolic
+                                                                                  sampling and fast forward selection methods were respectively
+                                                                                  applied for scenario generation and the reduction process. To
+4.2. Transmission line capacity
+                                                                                  validate the results of this study, the modiﬁed IEEE 14-bus test
+                                                                                  system was selected and integrated with the WTHP system. To
+    Transmission lines are one of the key parts of the system for
+                                                                                  ensure the optimality of the extracted results, both the SBB and
+delivering energy to the consumption centers and are taken into
+                                                                                  DICOPT solvers were used to solve the mix-integer nonlinear
+account as the vital arteries of the power network. Their capacity in
+                                                                                  problem (MINLP) problem. After running the program, the ob-
+transmitting energy from one bus to the other ones has a direct
+                                                                                  tained results for the mentioned solvers were the same, which
+effect on the energy production of the generation units. In this
+                                                                                  prove the suitable rate of optimality for the simulation results. The
+respect, the transmission capacity is decreased from 50 to 49 MW
+                                                                                  detailed analysis of the numerical results indicated that the pro-
+and the problem resolve based on the new amount of parameter.
+                                                                                  posed model is an appropriate choice in terms of their economic
+After solving the problem, the amount of the objective function is
+                                                                                  and environmental impacts for the optimal scheduling of the en-
+equal to $24,257, which is increased in comparison with the base
+                                                                                  ergy and reserve markets in the presence of the WTHP system. The
+case ($22,098). This system is designed for high usage of the
+                                                                                  realistic conditions of the uncertain parameters by producing
+transmission line’s capacity in transmitting energy to the con-
+                                                                                  various scenarios in the stochastic modeling of the system was led
+sumers. Hence, decreasing the transmission line capacity has
+                                                                                  to increase of 12.5% in total cost in comparison with the base case.
+reduced the transmission of clean and free energy produced by the
+                                                                                  In the last step, the ﬂexibility assessment was also carried out to
+RERs to the other buses with thermal units. This is led to increase in
+                                                                                  evaluate the key role of the thermal units and transmission line
+thermal units’ production to response their loads, which has
+                                                                                  capacity in determining the optimal set points for all participated
+resulted to an increase in energy generation costs. Consequently,
+                                                                                  components in the system. The simulation results indicated the
+increasing the transmission line’s capacity can be led to an increase
+                                                                                  increase of 6.5%, 7.3%, and 9.8% in the total energy cost by reducing
+of the system ﬂexibility while decreasing the mentioned parameter
+                                                                                  the ramp up/down parameters, increasing the minimum up/down
+can be resulted to the reduction of the system ﬂexibility that im-
+                                                                                  parameters, and reducing the transmission line capacity.
+poses the additional energy production costs.
+                                                                                      As mentioned before, high computational burden and more
+                                                                                  complexity are the results of the generating numerous scenarios in
+5. Conclusion                                                                     the stochastic programming. This issue will be led to an increase in
+                                                                                  computation times, which is not acceptable for practical cases. On
+   This paper proposed the two-stage stochastic programming                       the other hand, nonlinear equations along with binary variables
+model for the optimal scheduling of the wind-thermal-                             convert the problem to an MINLP problem, which global solutions
+hydropower-pumped storage (WTHP) system with co-                                  are not expected due to the type of problem. Therefore, the
+optimization of the energy and reserve markets. In the ﬁrst stage,                appropriate linearization techniques can be used for converting the
+day-ahead scheduling of the energy and reserve markets (here and                  problem to the mixed integer linear problem with global solutions
+now decision making) was accomplished based on the technical                      and lower computation time. In addition, the ﬂexibility of the
+constraints of the thermal and hydropower units to determine the                  system can be increased by applying suitable demand-side energy
+ON/OFF status of the thermal units and the amount of their power                  management techniques such as demand response programs. Also,
+production. In the second stage, the scheduling of the WTHP sys-                  given the importance of reducing greenhouse gas emissions in the
+tem was performed in the balancing market (wait and see decision
+12                                                            M. Daneshvar et al. / Energy 193 (2020) 116657
+
+
+system, the multi-objective optimization model can be analyzed for                      the University of Tabriz research affairs ofﬁce.
+the WTHP system with the aim of ﬁnding an appropriate trade-off
+between reducing total energy costs and environmental problems,
+which all of them can be analyzed as the future research projects.
+                                                                                        Appendix
+
+Acknowledgments                                                                             The required electrical load data for modeling the WTHP system
+                                                                                        in the modiﬁed IEEE 14-bus test system are tabulated in Table 3.
+     This paper is published as part of research project supported by
+
+Table 3
+Electrical energy data
+
+ Hours                   Buses
+
+                         1                2                     3                          4                        5                 6              7
+
+ 1                       0                6.2053                26.9373                    13.6688                  2.1733            3.2027         0
+ 2                       0                5.4624                23.7125                    12.0325                  1.9131            2.8193         0
+ 3                       0                5.4624                23.7125                    12.0325                  1.9131            2.8193         0
+ 4                       0                5.6925                24.7112                    12.5392                  1.9937            2.9381         0
+ 5                       0                6.4905                28.1752                    14.297                   2.2732            3.3499         0
+ 6                       0                9.2954                40.3514                    20.4755                  3.2555            4.7976         0
+ 7                       0                11.488                49.8697                    25.3054                  4.0235            5.9293         0
+ 8                       0                21.7                  71.29998                   47.8                     7.6               11.2           0
+ 9                       0                21.1357               69.44573                   46.5569                  7.4024            10.9087        0
+ 10                      0                20.3449               66.84744                   44.815                   7.1254            10.5006        0
+ 11                      0                20.3676               66.92222                   44.8651                  7.1334            10.5123        0
+ 12                      0                19.3744               63.65862                   42.6772                  6.7855            9.9997         0
+ 13                      0                20.4275               67.11909                   44.9971                  7.1543            10.5432        0
+ 14                      0                20.4108               67.06391                   44.9601                  7.1485            10.5346        0
+ 15                      0                20.4527               67.20174                   45.0525                  7.1632            10.5562        0
+ 16                      0                21.3334               70.0953                    46.9924                  7.4716            11.0108        0
+ 17                      0                19.1251               72.22958                   42.1282                  6.6982            9.871          0
+ 18                      0                15.2682               66.2796                    33.6323                  5.3474            7.8804         0
+ 19                      0                14.7938               64.2199                    32.5872                  5.1812            7.6355         0
+ 20                      0                12.8983               55.9916                    28.4118                  4.5174            6.6572         0
+ 21                      0                12.431                53.9631                    27.3825                  4.3537            6.416          0
+ 22                      0                6.7684                29.3819                    14.9093                  2.3705            3.4934         0
+ 23                      0                6.6091                28.6901                    14.5583                  2.3147            3.4111         0
+ 24                      0                5.514                 23.9362                    12.146                   1.9312            2.8459         0
+ Hours                   8                9                     10                         11                       12                13             14
+
+ 1                       0                8.4358                2.5736                     1.0009                   1.7443            3.8604         4.2608
+ 2                       0                7.4259                2.2655                     0.881                    1.5355            3.3983         3.7507
+ 3                       0                7.4259                2.2655                     0.881                    1.5355            3.3983         3.7507
+ 4                       0                7.7386                2.3609                     0.9181                   1.6002            3.5414         3.9087
+ 5                       0                8.8234                2.6919                     1.0468                   1.8245            4.0378         4.4566
+ 6                       0                12.6366               3.8552                     1.4993                   2.613             5.7828         6.3825
+ 7                       0                15.6174               4.7646                     1.8529                   3.2294            7.1469         7.8881
+ 8                       0                29.5                  9                          3.5                      6.1               13.5           14.9
+ 9                       0                28.7328               8.7659                     3.409                    5.9414            13.1489        14.5125
+ 10                      0                27.6578               8.438                      3.2814                   5.7191            12.6569        13.9695
+ 11                      0                27.6887               8.4474                     3.2851                   5.7255            12.6711        13.9852
+ 12                      0                26.3384               8.0354                     3.1249                   5.4462            12.0532        13.3031
+ 13                      0                27.7702               8.4723                     3.2948                   5.7423            12.7084        14.0263
+ 14                      0                27.7474               8.4653                     3.2921                   5.7376            12.6979        14.0148
+ 15                      0                27.8044               8.4827                     3.2988                   5.7494            12.724         14.0436
+ 16                      0                29.0016               8.8479                     3.4409                   5.9969            13.2719        14.6483
+ 17                      0                25.9996               7.9321                     3.0847                   5.3762            11.8981        13.132
+ 18                      0                20.7564               6.3324                     2.4626                   4.292             9.4987         10.4837
+ 19                      0                20.1113               6.1357                     2.3861                   4.1586            9.2035         10.1579
+ 20                      0                17.5345               5.3495                     2.0804                   3.6258            8.0243         8.8564
+ 21                      0                16.8993               5.1557                     2.005                    3.4944            7.7336         8.5356
+ 22                      0                9.2013                2.8072                     1.0917                   1.9027            4.2108         4.6475
+ 23                      0                8.9847                2.7411                     1.066                    1.8579            4.1116         4.538
+ 24                      0                7.4959                2.2869                     0.8893                   1.55              3.4303         3.7861
+
+Wind speed data that are used for modeling the power output of the wind turbine are listed in.Table 4.
+
+
+Table 4
+Wind speed data
+
+ Hours                           1                  2               3                  4                   5                 6              7             8
+
+ Wind speed (m/s)                11.533             10.833          11.7               11.917              13.067            9.25           10.967        9.983
+ Hours                           9                  10              11                 12                  13                14             15            16
+ Wind speed (m/s)                10.05              15.283          14.367             16.767              17.9              18.217         18.583        18.25
+ Hours                           17                 18              19                 20                  21                22             23            24
+ Wind speed (m/s)                17.216             15.766          14.85              13.2                11.383            6.967          7.2           7.433
+                                                                  M. Daneshvar et al. / Energy 193 (2020) 116657                                                             13
+
+
+References                                                                                  [23] Zhang J, Lin S, Qiu W. A modiﬁed chaotic differential evolution algorithm for
+                                                                                                 short-term optimal hydrothermal scheduling. Int J Electr Power Energy Syst
+                                                                                                 2015;65:159e68.
+ [1] Daneshvar M, Pesaran M, Mohammadi-ivatloo B. Transactive energy inte-
+                                                                                            [24] Patwal RS, Narang N, Garg H. A novel TVAC-PSO based mutation strategies
+     gration in future smart rural network electriﬁcation. J Clean Prod 2018;190:
+                                                                                                 algorithm for generation scheduling of pumped storage hydrothermal system
+     645e54.
+                                                                                                 incorporating solar units. Energy 2018;142:822e37.
+ [2] Hossain E, Han Z, Poor HV. Smart grid communications and networking.
+                                                                                            [25] Arce A, Ohishi T, Soares S. Optimal dispatch of generating units of the Itaipú
+     Cambridge University Press; 2012.
+                                                                                                 hydroelectric plant. IEEE Trans Power Syst 2002;17(1):154e8.
+ [3] Graabak I, Korpås M, Jaehnert S, Belsnes M. Balancing future variable wind and
+                                                                                            [26] Levieux LI, Inthamoussou FA, De Battista H. Power dispatch assessment of a
+     solar power production in Central-West Europe with Norwegian hydropower.
+                                                                                                 wind farm and a hydropower plant: a case study in Argentina. Energy Convers
+     Energy 2019;168:870e82.
+                                                                                                 Manag 2019;180:391e400.
+ [4] Feng Z-k, Niu W-j, Cheng C-t, Wu X-y. Optimization of large-scale hydropower
+                                                                                            [27] Jian J, Pan S, Yang L. Solution for short-term hydrothermal scheduling with a
+     system peak operation with hybrid dynamic programming and domain
+                                                                                                 logarithmic size mixed-integer linear programming formulation. Energy
+     knowledge. J Clean Prod 2018;171:390e402.
+                                                                                                 2019;171:770e84.
+ [5] Niu W-j, Feng Z-k, Cheng C-t. Optimization of variable-head hydropower
+                                                                                            [28] Salgado CJL, An   O, Ojeda-Esteybar DM. Energy and reserve co-optimization
+                                                                                                                 ~o
+     system operation considering power shortage aspect with quadratic pro-
+                                                                                                 within the Short Term Hydrothermal Scheduling under uncertainty: a pro-
+     gramming and successive approximation. Energy 2018;143:1020e8.
+                                                                                                 posed model and decomposition strategy. Electr Power Syst Res 2016;140:
+ [6] Jiang Z, Li R, Li A, Ji C. Runoff forecast uncertainty considered load adjustment
+                                                                                                 539e51.
+     model of cascade hydropower stations and its application. Energy 2018;158:
+                                                                                            [29] Bhattacharjee K, Bhattacharya A, nee Dey SH. Oppositional real coded
+     693e708.
+                                                                                                 chemical reaction based optimization to solve short-term hydrothermal
+ [7] Li R, Jiang Z, Ji C, Li A, Yu S. An improved risk-beneﬁt collaborative grey target
+                                                                                                 scheduling problems. Int J Electr Power Energy Syst 2014;63:145e57.
+     decision model and its application in the decision making of load adjustment
+                                                                                            [30] Feng Z-k, Niu W-j, Cheng C-t. Multi-objective quantum-behaved particle
+     schemes. Energy 2018;156:387e400.
+                                                                                                 swarm optimization for economic environmental hydrothermal energy sys-
+ [8] Feng Z-k, Niu W-j, Wang W-c, Zhou J-z, Cheng C-t. A mixed integer linear
+                                                                                                 tem scheduling. Energy 2017;131:165e78.
+     programming model for unit commitment of thermal plants with peak
+                                                                                            [31] Patwal RS, Narang N. Crisscross PSO algorithm for multi-objective generation
+     shaving operation aspect in regional power grid lack of ﬂexible hydropower
+                                                                                                 scheduling of pumped storage hydrothermal system incorporating solar units.
+     energy. Energy 2019;175:618e29.
+                                                                                                 Energy Convers Manag 2018;169:238e54.
+ [9] Niu W-J, Feng Z-K, Feng B-F, Min Y-W, Cheng C-T, Zhou J-Z. Comparison of
+                                                                                            [32] Li C, Wang W, Chen D. Multi-objective complementary scheduling of Hydro-
+     multiple linear regression, artiﬁcial neural network, extreme learning ma-
+                                                                                                 Thermal-RE power system via a multi-objective hybrid grey wolf optimizer.
+     chine, and support vector machine in deriving operation rule of hydropower
+                                                                                                 Energy 2019;171:241e55.
+     reservoir. Water 2019;11(1):88.
+                                                                                            [33] Zhang Y, Le J, Liao X, Zheng F, Liu K, An X. Multi-objective hydro-thermal-
+[10] Zhang H, Chen D, Xu B, Patelli E, Tolo S. Dynamic analysis of a pumped-storage
+                                                                                                 wind coordination scheduling integrated with large-scale electric vehicles
+     hydropower plant with random power load. Mech Syst Signal Process
+                                                                                                 using IMOPSO. Renew Energy 2018;128:91e107.
+     2018;100:524e33.
+                                                                                            [34] Ahmadi A, Masouleh MS, Janghorbani M, Manjili NYG, Sharaf AM, Nezhad AE.
+[11] Ma T, Yang H, Lu L, Peng J. Optimal design of an autonomous solarewind-
+                                                                                                 Short term multi-objective hydrothermal scheduling. Electr Power Syst Res
+     pumped storage power supply system. Appl Energy 2015;160:728e36.
+                                                                                                 2015;121:357e67.
+[12] Nazari-Heris M, Mohammadi-Ivatloo B, Gharehpetian G. Short-term sched-
+                                                                                            [35] Wang W, Li C, Liao X, Qin H. Study on unit commitment problem considering
+     uling of hydro-based power plants considering application of heuristic algo-
+                                                                                                 pumped storage and renewable energy via a novel binary artiﬁcial sheep al-
+     rithms: a comprehensive review. Renew Sustain Energy Rev 2017;74:116e29.
+                                                                                                 gorithm. Appl Energy 2017;187:612e26.
+[13] Dieu VN, Ongsakul W. Improved merit order and augmented Lagrange Hop-
+                                                                                            [36] Haghrah A, Mohammadi-ivatloo B, Seyedmonir S. Real coded genetic algo-
+     ﬁeld network for short term hydrothermal scheduling. Energy Convers Manag
+                                                                                                 rithm approach with random transfer vectors-based mutation for short-term
+     2009;50(12):3015e23.
+                                                                                                 hydroethermal scheduling. IET Gener, Transm Distrib 2014;9(1):75e89.
+[14] Feng Z-k, Niu W-j, Cheng C-t. Optimizing electrical power production of hy-
+                                                                                            [37] Abbaspour M, Satkin M, Mohammadi-Ivatloo B, Lotﬁ FH, Noorollahi Y.
+     dropower system by uniform progressive optimality algorithm based on two-
+                                                                                                 Optimal operation scheduling of wind power integrated with compressed air
+     stage search mechanism and uniform design. J Clean Prod 2018;190:432e42.
+                                                                                                 energy storage (CAES). Renew Energy 2013;51:53e9.
+[15] Santos TN, Diniz AL, Borges CLT. A new nested benders decomposition
+                                                                                            [38] Conejo AJ, Galiana FD, Kockar I. Z-bus loss allocation. IEEE Trans Power Syst
+     strategy for parallel processing applied to the hydrothermal scheduling
+                                                                                                 2001;16(1):105e10.
+     problem. IEEE Transactions on Smart Grid 2017;8(3):1504e12.
+                                                                                            [39] Morales JM, Conejo AJ, Madsen H, Pinson P, Zugno M. Integrating renewables
+[16] Li C, Zhou J, Lu P, Wang C. Short-term economic environmental hydrothermal
+                                                                                                 in electricity markets: operational problems. Springer Science & Business
+     scheduling using improved multi-objective gravitational search algorithm.
+                                                                                                 Media; 2013.
+     Energy Convers Manag 2015;89:127e36.
+                                                                                            [40] Wang Y, Zhou J, Mo L, Zhang R, Zhang Y. Short-term hydrothermal generation
+[17] Nazari-Heris M, Babaei AF, Mohammadi-Ivatloo B, Asadi S. Improved harmony
+                                                                                                 scheduling using differential real-coded quantum-inspired evolutionary al-
+     search algorithm for the solution of non-linear non-convex short-term hy-
+                                                                                                 gorithm. Energy 2012;44(1):657e71.
+     drothermal scheduling. Energy 2018;151:226e37.
+                                                                                            [41] Bussieck MR, Drud A. SBB: a new solver for mixed integer nonlinear pro-
+[18] Azizipanah-Abarghooee R, Niknam T, Bavafa F, Zare M. Short-term scheduling
+                                                                                                 gramming. Talk: OR; 2001.
+     of thermal power systems using hybrid gradient based modiﬁed
+                                                                                            [42] Grossmann IE, Viswanathan J, Vecchietti A, Raman R, Kalvelagen E. GAMS/
+     teachingelearning optimizer with black hole algorithm. Electr Power Syst Res
+                                                                                                 DICOPT: a discrete continuous optimization package. GAMS Corporation Inc;
+     2014;108:16e34.
+                                                                                                 2002. p. 0885e8950.
+[19] Nguyen TT, Vo DN. Modiﬁed cuckoo search algorithm for short-term hydro-
+                                                                                            [43] Niu W-j, Feng Z-k, Cheng C-t, Wu X-y. A parallel multi-objective particle
+     thermal scheduling. Int J Electr Power Energy Syst 2015;65:271e81.
+                                                                                                 swarm optimization for cascade hydropower reservoir operation in south-
+[20] Narang N, Dhillon J, Kothari D. Weight pattern evaluation for multiobjective
+                                                                                                 west China. Appl Soft Comput 2018;70:562e75.
+     hydrothermal generation scheduling using hybrid search technique. Int J
+                                                                                            [44] Rabiee A, Mohammadi-Ivatloo B, Moradi-Dalvand M. Fast dynamic economic
+     Electr Power Energy Syst 2014;62:665e78.
+                                                                                                 power dispatch problems solution via optimality condition decomposition.
+[21] Dubey HM, Pandit M, Panigrahi B. Hydro-thermal-wind scheduling employing
+                                                                                                 IEEE Trans Power Syst 2013;29(2):982e3.
+     novel ant lion optimization technique with composite ranking index. Renew
+                                                                                            [45] Roth A, Boix M, Gerbaud V, Montastruc L, Etur P. A ﬂexible metamodel ar-
+     Energy 2016;99:18e34.
+                                                                                                 chitecture for optimal design of Hybrid Renewable Energy Systems (HRES)e
+[22] Fang N, Zhou J, Zhang R, Liu Y, Zhang Y. A hybrid of real coded genetic al-
+                                                                                                 Case study of a stand-alone HRES for a factory in tropical island. J Clean Prod
+     gorithm and artiﬁcial ﬁsh swarm algorithm for short-term optimal hydro-
+                                                                                                 2019;223:214e25.
+     thermal scheduling. Int J Electr Power Energy Syst 2014;62:617e29.
+

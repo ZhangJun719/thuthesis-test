@@ -1,0 +1,868 @@
+2748                                                                                        IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+
+Impedance-Based Online Estimation of Nodal Inertia
+   and Primary Frequency Regulation Capability
+                          Wuqi Zhang, Yunfeng Wen , Member, IEEE, and C.Y. Chung , Fellow, IEEE
+
+
+   Abstract—Accurate estimation of inertia and primary frequency                   Rg         Droop control gain of the governor.
+regulation (PFR) capability is important to ensure frequency sta-                  Tg         Governor time constant.
+bility in low-inertia power systems. This paper investigates how                   Fh         Turbine power fraction factor.
+the inertia and PFR capability of a power source node can be
+evaluated using a non-invasive online estimation method from the                   Tr         Reheat time constant.
+impedance perspective. Based on small perturbation injection, a                    ωN         Rated rotor speed.
+                                                                                     C
+novel approximate relationship between the impedance and corre-                    Jeq        Equivalent moment of inertia of a capacitor.
+sponding frequency response transfer function (FR(s)) is deduced.                  Eω         Kinetic energy of a rotating machine.
+The features of the FR(s)’s magnitude response curve, i.e., reso-                  EC         Electric energy of a capacitor.
+nance frequency and DC gain, are then used to develop an overall
+implementation framework for nodal inertia and PFR capability                      uC         Voltage of the capacitor.
+estimation in real time. This method provides new insights with                    uCN        Rated voltage of the capacitor.
+respect to obtain the synchronous and non-synchronous converter                    uC0        Initial voltage of the capacitor.
+interfaced generator’s inertia constant and PFR capability for                     ω0         Initial angular velocity of a rotating machine.
+grid operators via impedance calculation and measurements. Case                    Leq        Equivalent inductance of transmission lines.
+studies on a modified 9-bus system and NETS-NYPS 68-bus system                       H
+demonstrate the effectiveness of the proposed impedance-based                      Ceq        Equivalent capacitor of the nodal inertia.
+estimation approach.                                                               F          Fourier transform.
+                                                                                   k, n       Total nodes and node index, n ∈ {1, 2, . . . , k}.
+  Index Terms—Inertia estimation, primary frequency regulation
+capability, renewable energy sources, low-inertia power systems.
+                                                                                   Zn         Nodal impedance of node n.
+                                                                                   Zn(dq)     Nodal impedance of node n in dq reference frame.
+                                                                                   M, m       Total devices and device index, m ∈ {1, 2, . . . , M }.
+                           NOMENCLATURE                                            Zm         Terminal impedance of device m.
+J           Moment of inertia of a rotating generator.                             Z          Block-diagonal matrix, Z = diag(Z1 , Z2 , …, ZM ).
+H           Inertia constant.                                                      Ynet       Nodal admittance matrix of the network.
+D           Damping factor.                                                        I          Unit matrix.
+ψf          Field winding flux-linkage.                                            Znij       Coupling impedance of node n between i-axis and j-
+ψd          d-axis flux-linkage.                                                              axis, i, j ∈ {d, q}.
+                                                                                    p
+ψq          q-axis flux-linkage.                                                   kpll       Proportional gain of the PLL.
+ra          Stator resistance.                                                      i
+                                                                                   kpll       Integral gain of the PLL.
+La          Stator inductance.                                                     ωH         Series resonance frequency.
+Pe          Electrical active power.                                               Hn         Inertia constant of node n.
+Pm          Mechanical active power.                                               uN         Nominal voltage of node n.
+δ           Rotor angle.                                                           SN         Nominal power capacity.
+ω           Rotor speed.                                                           KnDC       DC gain of FR(s)’s magnitude response of node n.
+                                                                                   βn         Primary frequency response characteristics of node n.
+   Manuscript received 7 January 2022; revised 20 April 2022 and 8 June 2022;      Kn         Equivalent PFR capability of the node n.
+accepted 20 June 2022. Date of publication 27 June 2022; date of current version   Ts         Synchronizing torque.
+24 April 2023. This work was supported in part by the National Natural Science     Td         Damping torque (Td = Dω).
+Foundation of China under Grant 52077066, in part by the Hunan Provin-
+cial Natural Science Foundation for Excellent Young Scholars under Grant
+2020JJ3011, and in part by the Huxiang Young Talents Science and Technology
+Innovation Program under Grant 2020RC3015. Paper no. TPWRS-00035-2022.
+(Corresponding author: Yunfeng Wen.)                                                                           I. INTRODUCTION
+   Wuqi Zhang and Yunfeng Wen are with the College of Electrical and In-
+formation Engineering, Hunan University, Changsha 410082, China (e-mail:                 O ACCELERATE the shift towards a low-carbon or
+wuqi_zhang@126.com; yunfeng.8681@163.com).
+   C.Y. Chung is with the Department of Electrical Engineering, The Hong
+Kong Polytechnic University, Hong Kong 999077, Hong Kong (e-mail:
+                                                                                   T     carbon-neutral energy economy, many fossil fuel-fired
+                                                                                   units (FFUs) are being replaced by renewable generation units
+c.y.chung@usask.ca).                                                               (RGUs) [1]. Most RGUs are connected to the power system
+   Color versions of one or more figures in this article are available at
+https://doi.org/10.1109/TPWRS.2022.3186525.                                        through power electronic interfaces (i.e., inverters), and there-
+   Digital Object Identifier 10.1109/TPWRS.2022.3186525                            fore do not provide inherent inertia and effective frequency
+
+                         0885-8950 © 2022 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                       See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: IMPEDANCE-BASED ONLINE ESTIMATION OF NODAL INERTIA AND PRIMARY                                                                           2749
+
+
+
+support after a power disturbance [2]. The large-scale phase-                   stability challenges. When the frequency deviation surpasses a
+out of FFUs combined with the increasing adoption of non-                       dead-band, the primary frequency controllers will be activated
+synchronous converter-interfaced generators has led to notable                  to reduce the system power imbalance. Studies on the estimation
+challenges due to lower system inertia levels and reduced pri-                  of frequency response characteristics were reported in [22], [23]
+mary frequency regulation (PFR) capabilities. For a low-inertia                 with statistical analysis and regression approach. However, these
+power system, there is a much higher Rate-of-Change of Fre-                     methods cannot satisfy the real-time load-frequency control
+quency (RoCoF) and larger frequency deviation following a                       requirements. Online estimation approaches were developed in
+sudden power imbalance.                                                         [24], [25] using PMUs. A point estimation based probabilistic
+   Because the frequency dynamics management is becoming                        evaluation considering the time-varying characteristics of PFR
+a critical issue in power systems composed of more RGUs,                        was discussed in [26]. Online frequency regulation and damping
+auxiliary frequency enhanced control schemes have been de-                      coefficient estimation of synchronous/non-synchronous genera-
+veloped. These schemes aim to make inverters exhibit terminal                   tors was proposed in [27] with the concept of frequency divider.
+behavior that is similar to synchronous units in order to withstand                These efforts have made significant contributions to evaluat-
+contingencies. Relevant examples are virtual inertia emulation                  ing the inertia of a single unit and entire system; however, their
+control [3], virtual synchronous generator (VSG) control [4], and               dependence on large power imbalance events and lack of consid-
+droop control [5]. Unlike the constant parameters found in syn-                 eration of virtual inertia resources pose challenges. Moreover,
+chronous units, the synthetic inertia and frequency support from                previous works on PFR capability estimation requiring large
+RGUs may be uncertain, because they have a significant level of                 active power disturbances [23], [24], which are adequate only for
+variability that is dependent on weather conditions [6]. Hence,                 off-line adequacy and reliability studies, and the research on the
+the ability to accurately and quickly assess the available inertia              PFR capability estimation for converter-interfaced generators is
+and PFR capability of both synchronous and non-synchronous                      very limited.
+generators is crucial for the operators of low-inertia power                       Besides, recent studies [28], [29] have reported that the fre-
+systems.                                                                        quency dynamics response at different locations are notably non-
+   In recent years, extensive efforts have been devoted to evaluate             uniform, especially the RoCoF and frequency nadir. Consider-
+inertia and primary frequency response based on phasor mea-                     ing this viewpoint, the perception that the frequency dynamic
+surement units (PMUs) [7]–[10]. The inertia estimation of a total               response at different nodes is uniform for the same disturbance
+system or a single synchronous/non-synchronous equipment                        would cause the actual need for frequency ancillary services
+was conducted using several disturbance-based methods (i.e.,                    be underestimated, which may lead to unexpected tripping of
+polynomial fit [11], Kalman filter [12], dynamic regressor [13],                RoCoF and Under-Frequency Load Shedding (UFLS) relays
+and Koopman Mode Decomposition [14]) with large disturbance                     [28]. Hence, it is important to grasp the nodal inertia and PFR
+events information. However, as the variability of inertia con-                 for grid operators with local view of frequency changes in a
+tinues to increase, the post-event approaches with low temporal                 low-inertia power system. With identifying of the nodal inertia
+resolution are expected to become less reliable [8]. Also, the                  and PFR capability, grid operators would be able to decide on the
+large frequency disturbance events are relatively rare in real-                 nodes or areas needed to increase additional auxiliary frequency
+world power systems. These motivate the development of online                   support services to improve the frequency stability at particular
+estimation techniques to realize continuous real-time awareness                 operating conditions.
+of the inertia from PMUs measurements. System identification                       This paper introduces a novel impedance-based approach
+based on ARMAX [15] and the closed-loop identification model                    from the power-domain impedance thinking [21], [30], which
+[16] have been applied to track the effective inertia under normal              describes the relationship between the active and reactive power
+conditions. An energy-based estimation technique was deployed                   inputs of a network and the frequency and voltage magnitudes
+in [17], utilizing power perturbations caused by the flow switch                at its terminals, to accurately and feasibly track both inertia
+on an HVDC interconnector for inertia calculation. In [18] and                  and PFR capability of the power source node in real time.
+[19], the individual generators and the equivalent system inertia               Impedance models prove to preserve all information concerning
+were estimated via extracting modal information from the PMU                    dynamic behavior and can be measured in real time, therefore,
+measurements. However, these methods cannot be used to esti-                    considered to be a useful alternative to the frequency dynamic
+mate the inertia of non-synchronous units, and accurate models                  evaluation in the absence of a large disturbance. It can also
+should be known in advance. To avoid this limitation, Boon-Teck                 reveal the internal characteristics of frequency dynamics, which
+Ooi et al. [20] derived a data-driven method with the state-                    is useful for understanding the behavior of inertia and PFR in
+space model to estimate the inertia constants of synchronous                    a large power system. The main contributions of this paper are
+and non-synchronous generators using ambient measurements.                      summarized below:
+To the best knowledge of the authors, only [21] attempted                          1) Two important remarks are introduced with rigorous inter-
+to apply an impedance measurement-based method for fre-                                pretation and deduction from the energy perception. The
+quency response transfer function (FR(s)) to evaluate the system                       relationships between the resonance frequency of the FR
+inertia.                                                                               (s)’s magnitude response curve and the nodal inertia and
+   PFR is an essential solution to arrest the frequency deviation.                     between the DC gain of the FR(s)’s magnitude response
+Study of the PFR capability estimation is also important, espe-                        curve and the nodal PFR capability are investigated by
+cially in a low-inertia power system with more serious frequency                       injecting a small active power change.
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+2750                                                                                        IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+
+Fig. 1.   Block diagram of frequency control used in SGs.
+
+
+
+
+   2) A novel approximate relationship between the FR(s) and
+      nodal impedance is deduced based on the power-domain
+      impedance approach. The final equation of equivalent
+      FR(s) demonstrates that the shape of the FR(s) depends
+      on the impedance of the node, which is irrelevant to the                    Fig. 2. Block diagram of converters: (a) the overall control schedule of a
+      injection perturbation.                                                     grid-following converter; (b) Block diagram of the PLL.
+   3) The calculation expressions for nodal inertia and PFR ca-
+      pability estimation are derived based on the discussed re-
+      marks. The online implementation framework of nodal in-
+      ertia and PFR capability estimation for both synchronous
+      and non-synchronous generators with practical details us-
+      ing the impedance-based solution is established. This ap-
+      proach mainly depends on the impedance measurements
+      or calculations, thus avoids interrupting the system’s nor-
+      mal operation and is easily implementable in practical
+      power systems.
+   4) Considering the frequency dynamic response at different
+      nodes are no longer uniform for the same disturbance in a
+      low-inertia power system, the proposed impedance-based
+      method can track both the nodal inertia and PFR capability,
+      which provides a new solution for grid operators to access
+      the nodal frequency regulation capability by means of                       Fig. 3.   Block diagram of a grid-forming converter.
+      impedance response.
+
+
+                  II. POWER SOURCES MODELLING                                     B. Grid-Following Converter Model
+
+   The generation types of low-inertia power systems are more                        The general control structure of a grid-following converter
+diverse when compared to conventional FFU dominated power                         primarily includes two parts: the inner current control loop and
+systems. This section describes the power source models, includ-                  the outer power control loop [5]. The outer power loop provides
+ing synchronous and non-synchronous generators interfaced by                      dq-axis current references (isdr , isqr ) for the inner current loop
+grid-forming or grid-following converters.                                        based on the difference between measured signals (active power
+                                                                                  p0 , reactive power q0 , DC voltage udc , and AC voltage us , etc.)
+                                                                                  and corresponding set points. The inner current loop is used to
+A. Synchronous Generator Model                                                    maintain the output grid current (isd, isq ) while quickly tracking
+  For simplicity, the reduced order model of a synchronous                        its reference. The overall control scheme is depicted in Fig. 2(a).
+generator (SG) can be written as [31]:                                            The frequency measured at the point of common connection
+                                                                                  (PCC) of the grid-following converter is assumed to be obtained
+                     ⎧                                                            from the Phase-Locked Loop (PLL). The PLL structure is shown
+                     ⎪
+                     ⎪ ψ̇d = ud − ra id + ωψq
+                     ⎨                                                            in Fig. 2(b), where HPLL (s) is the PLL transfer function.
+                       ψ̇q = uq − ra iq − ωψd
+                                                                           (1)
+                     ⎪
+                     ⎪ ω̇ = (Pm − Pe − Dω)/J
+                     ⎩                                                            C. Grid-Forming Converter Model
+                       δ̇ = ω − 1
+                                                                                     The general control structure of a grid-forming converter
+where ψd = La id , ψq = La iq − ψf . The frequency control of                     consists of voltage control and power droop control as shown in
+SG [5], [31] used in this paper are shown in Fig. 1. ψf is assumed                Fig. 3. A droop control with a low-pass filter (LPF, ωc /(ωc + s))
+to be constant, which combines the total armature reaction in La .                is used to mimic the governor of a SG [5]. The angle of the
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: IMPEDANCE-BASED ONLINE ESTIMATION OF NODAL INERTIA AND PRIMARY                                                                           2751
+
+
+
+converter voltage (θor ) is the integral of the frequency determined               A capacitor is used to store the electric energy [32], which is
+by the active power droop gain (kp ), and the magnitude of the                  given by:
+converter voltage (|uro |) is set according to the reactive power                                                   1 2
+droop gain (kq ). Note that the droop control can also be replaced                                             EC =  Cu                            (3)
+                                                                                                                    2 C
+by VSG control or inertia emulation control [4].
+                                                                                where C (the constant of proportionality) is known as the capaci-
+                                                                                tance of the capacitor. Similarly, the capacitance of the capacitor
+   III. FEATURES OF THE FREQUENCY RESPONSE TRANSFER                             can also be regarded as a measure of the inertia of electric energy
+                        FUNCTION                                                stored in the capacitor, i.e., C denotes the inertia from the electric
+                                                                                energy.
+   Renewable units are increasingly required to provide the fast                   Combining (2) and (3), the equivalent relationship between
+frequency response (FFR) service. In general, control strate-                   different inertia forms based on the energy attribution can be
+gies of the FFR service include two types: emulated inertia                     established:
+control and P-f (active power-frequency) droop. Since differ-
+                                                                                                                      u2
+ent strategies of the FFR service provided by renewable units                                                   C
+                                                                                                               Jeq = C CN
+                                                                                                                        2                              (4)
+would have impacts on different frequency stability indices                                                            ωN
+(e.g., the inertia response mainly affects the RoCoF, while the                    Observing (2)–(4), one can find that the kinetic energy stored
+primary frequency response mainly determines the frequency                      in the rotating generator can be equivalent to the electric energy
+nadir and quasi-steady frequency deviation). Hence, for a future                stored in the capacitor from the energy perspective, namely,
+renewable-dominated power grid with FFR units, it is still es-                  the equivalent inertia of the node can be regarded with similar
+sential to estimate the inertia and primary frequency regulation                properties as a capacitor. The further elaborating of the deduction
+capability.                                                                     is given in the Appendix.
+   In this section, we analyze the characterizations of FR(s) to                   Remark 2: The DC gain of the FR(s)’s magnitude response
+estimate inertia and PFR capability at any power source node of                 curve can be utilized to represent the PFR capability.
+the system based on the general equation. Section III-A discusses                  For a synchronous generator (described in Fig. 1), the closed-
+the relationships between the features of FR(s)’s magnitude                     loop transfer function of the frequency response can be ex-
+response curve and the nodal inertia and PFR capability. Then, in               pressed as:
+Section III-B, a simple two-machine system is used to illustrate                                              Δf (s)       H(s)
+the derived relationships.                                                                       GB (s) =            =                                 (5)
+                                                                                                              ΔP (s)   1 + H(s)G(s)
+                                                                                in which
+A. Characterizations of FR(s)                                                                      1                   1 + sFh Tr
+                                                                                     H(s) =             , G(s) =                                       (6)
+   In order to clarify the roles of characterizations of FR(s) in in-                           2sJ + D          Rg (1 + sTr )(1 + sTg )
+ertia and PFR capability estimation, we elaborate two important                   By analyzing equation (5), when s→0, the magnitude of GB (s)
+remarks.                                                                        can be written as:
+   Remark 1: The equivalent inertia of the node has similar                                                          
+                                                                                                              Δf (s)       1
+properties as a capacitor.                                                               |GB (s)|s→0 = lim          =                  (7)
+                                                                                                        s→0 ΔP (s)      D + 1/Rg
+   According to the special theory of relativity, inertia is the
+inherent attribute of the energy. From the energy perspective, any                 According to the description in [25] and (7), the DC gain
+forms of inertia should be attributed to energy, which is mainly                of the FR(s)’s magnitude response can be used to estimate
+reflected in the capability of the object to resist any attempt                 the frequency response characteristics, i.e., the PFR capability.
+to change the current state. The form of energy can be kinetic                  Since the value of the damping factor D is much smaller than
+energy, chemical energy, electric energy, etc. Thus, for a machine              1/Rg (i.e., D1/Rg ) for synchronous generators, the DC gain
+with angular velocity ω, the kinetic energy Eω stored in the                    of the FR(s)’s magnitude response can be approximately equal
+rotating mass of the machine can be given by:                                   to the droop control gain of the governor.
+                                                                                   In the same vein, for RGUs with VSG control or virtual
+                                     1 2                                        droop control, where the damping factor may be very large,
+                             Eω =      Jω                                (2)    when s→0, the DC gain of the FR(s)’s magnitude response can
+                                     2
+                                                                                be approximately equal to the virtual damping factor or active
+   For a synchronous generator, the phase and amplitude of                      power droop gain of RGUs.
+internal voltage cannot change immediately following an active                     Hence, the DC gain of the FR(s)’s magnitude response can
+power disturbance [31], the kinetic energy stored in the rotor                  be used to representing the nodal equivalent PFR capability of
+would be transformed into electromagnetic power to reduce                       both SGs and RGUs.
+the imbalanced power through the power-angle characteristics,
+                                                                                B. Illustrative Example
+namely, the inertia support contribution from synchronous gen-
+erators to the system frequency. In (2), J denotes the inertia from               In order to measure the frequency response in the frequency-
+the kinetic energy.                                                             domain, a sinusoidal active power disturbance with different
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+2752                                                                                      IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+
+                                                                                 Fig. 5. The magnitude response curve of FR(s) at bus 1 with different values
+                                                                                 of inertia for SG1: (a) Inertia constant = 8 s; (b) Inertia constant = 4 s.
+
+
+
+Fig. 4. A simple two-machine system: (a) the structure with a battery energy
+storage injection; (b) the active power output at different frequencies.
+
+
+
+frequencies is required. Here, a battery energy storage coupled
+with grid-following converter is utilized to inject small sinu-
+soidal active power perturbation (SSAPP) in this example.
+   The SSAPP injected into the PCC is represented by:
+                                                                                 Fig. 6. The magnitude response curve of FR(s) at bus 2 with an active power
+            pdis (t) = p0 + pdis_m cos(2πfdis t + ϕp )                    (8)    droop setting of the grid-forming converter of (a) 2% and (b) 4%.
+
+where p0 is the steady-state active power output of the battery,
+pdis_m and ϕp are respectively the amplitude and initial phase
+angle of the small injected sinusoidal active power, and fdis                    to a series resonance in a circuit with inductance, capacitor,
+represents the corresponding frequency of the sinusoidal active                  and resistance. It also explains why SG inertia has the same
+power.                                                                           properties as a capacitor. Hence, the resonance feature of the
+   By manipulating equation (8), the corresponding frequency                     FR(s)’s magnitude response curve can be used to evaluate the
+at the PCC, fPCC , can be expressed as [31]:                                     inertia level of a power source node.
+                                                                                    2) DC Gain: The quasi-steady-state frequency of a system
+           fP CC (t) = fN + fdis_m cos(2πfdis t + ϕf )                    (9)    following a transient event is determined by the droop gain
+where fN is the rated frequency, fdis_m and ϕf are the ampli-                    of an SG equipped with frequency control or a grid-forming
+tude and initial phase angle of the sinusoidal parts of the PCC                  converter regulated by a power droop control. In the frequency
+frequency, respectively.                                                         domain, the droop gains of the frequency control or power droop
+   According to the principle of Fourier transformation, the                     control mainly affect the low-frequency gain of the FR(s)’s
+frequency response in the frequency domain at the PCC under                      magnitude response. Fig. 6 presents the FR(s)’s magnitude
+the given SSAPP can be defined by:                                               response curve at bus 2 under different active power droop
+                                                                                 gains of the grid-forming converter. The DC gains of the FR(s)’s
+                             F[fP CC ]   fdis_m .ejϕf
+                F R(s) =               =                                (10)     magnitude response in Fig. 6(a) and (b) are 57.0 and 60.8 dB for
+                              F[pdis ]   pdis_m .ejϕp                            active power droop settings of 2% and 4% in the grid-forming
+   To illustrate the features of FR(s) during active power injec-                converter, respectively. This indicates that the droop setting of a
+tion, a simple two-machine system (Fig. 4(a)) that includes an                   primary frequency auxiliary control is proportional to the DC
+SG, a grid-forming converter, and several loads is investigated.                 gains of the FR(s)’s magnitude response. This is reasonable
+The active power output of the SSAPP is presented in Fig. 4(b) at                because, when compared to the primary frequency regulation
+different frequencies, which is zero under steady-state operation                response time, the frequency corresponding to the DC gain is
+(i.e., p0 = 0), and pdis_m is less than 0.05 p.u. to guarantee the               very small. Hence, the DC gain of FR(s)’s magnitude response
+small-signal condition.                                                          can be regarded as the quasi-steady frequency deviation under a
+   1) Resonance Frequency: Using (10), the FR(s)’s magnitude                     constant active power perturbation. A similar result for the SG
+response curve at bus 1 using different SG inertia time constants                equipped with a primary frequency control is shown in Fig. 7.
+was drawn (see Fig. 5). A resonance point is evident in the                      The DC gains of the FR(s)’s magnitude response in Fig. 7(a) and
+FR(s)’s magnitude response curve. Comparing Fig. 5(a) and (b)                    (b) are -24.2 dB and -26.9 dB for active power droop settings of
+shows that, when the inertia constant of the SG is equal to 8 s,                 6% and 4.5%, respectively, in the primary frequency regulator
+the resonance frequency is approximately 5.9 Hz; the resonance                   of the SG.
+frequency increases to 8.3 Hz when the inertia constant is de-                      The two features (resonance frequency and DC gain) of the
+creased to 4 s. This indicates, because of the inductive behavior                magnitude response curve of FR(s) form the basis of the pro-
+caused by the network, a series resonance will occur at a specific               posed impedance-based online inertia and PFR capability esti-
+frequency between the equivalent capacitance of nodal inertia                    mation method for any power source node. The next section will
+   H
+Ceq   and the equivalent line inductance Leq , which is similar                  exclusively discuss the deduction of the relationship between
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: IMPEDANCE-BASED ONLINE ESTIMATION OF NODAL INERTIA AND PRIMARY                                                                                      2753
+
+
+
+
+Fig. 7. The magnitude response curve of FR(s) at bus 1 with a frequency
+regulator droop setting of the SG of 6% and 4.5%, respectively.
+                                                                                   Fig. 9.   Detailed block diagram of the disturbance from psr (s) to fsr (s).
+
+
+
+                                                                                   follows:
+                                                                                                              dd                        
+                                                                                                     usd (s)    Zn (s) Zndq (s)      isd (s)
+                                                                                                              =                                                   (11)
+                                                                                                     usq (s)    Znqd (s) Znqq (s)    isq (s)
+                                                                                   where impedance is a two-by-two matrix in the dq reference
+                                                                                   frame, whose elements Znij (s) representing the voltage response
+                                                                                   in the i (d or q)-axis to a j (d or q)-axis current perturbation.
+Fig. 8.   Flow of the disturbance from psr (t) to fsr (t).                         Hence, the impedance of the node n in the dq reference frame
+                                                                                   can be defined by:
+                                                                                                                  dd                
+                                                                                                                   Zn (s) Zndq (s)
+FR(s)’s magnitude response and the proposed impedance-based                                        Zn(dq) (s) =                                (12)
+                                                                                                                   Znqd (s) Znqq (s)
+estimation model for nodal inertia and PFR capability. It also
+covers ways to implement the model.                                                   Due to the perturbation of usabc , the PLL frame (local swing
+                                                                                   frame) is displaced from the global steady frame by an angle θ.
+                                                                                   Variables in the global steady frame and local swing frame are
+   IV. PROPOSED IMPEDANCE-BASED ESTIMATION METHOD                                  related as follows:
+   The features of FR(s)’s magnitude response can be used to                                                                 
+                                                                                                    yd ∗     cos(θ) − sin(θ)      yd
+estimate both the nodal inertia and PFR capability, while more                                            =                                    (13)
+                                                                                                    yq ∗     sin(θ) cos(θ)        yq
+detailed analysis is required to determine the FR(s) and imple-
+mentation procedures. The relationship between impedance and                       where yd∗ and yq∗ represent variables in the global steady frame,
+FR(s) based on virtual active power disturbance is established                     yd and yq represent variables in the local swing frame.
+in subsection IV-A, and the impact of PLL dynamics is dis-                            In general, the PLL takes voltage usq to obtain the angle
+cussed in subsection IV-B. Then, in subsection IV-C, a nodal                       difference through PI control, and changes the internal rotating
+impedance calculation method is introduced. Finally, the overall                   frequency and angle accordingly. Hence, the closed-loop gain
+impedance-based online estimation implementation framework                         of the PLL, TPLL (s), can be defined as:
+for nodal inertia and PFR capability is established in subsection                                                 Δθ(s)       Us HP LL (s)
+IV-D.                                                                                           TP LL (s) =               =                                       (14)
+                                                                                                                 Δusq (s)   s + Us HP LL (s)
+                                                                                      To simplify the derivation, we assume all variables shown
+A. Relationship Between Impedance and FR(s)                                        in Fig. 8 are defined in the dq reference frame. By combining
+   Assuming there is a virtual disturbance psr (t) at node n in                    the PLL diagram presented in Fig. 2(b) and (14), Fig. 8 can be
+a k-node meshed grid, the flow of the virtual disturbance from                     further transformed to Fig. 9.
+psr (t) to the corresponding frequency fsr (t), is depicted in Fig. 8,                From Fig. 9, the relationship between the impedance and
+where Gc (s) represents the closed-loop transfer function of                       FR(s) can be described as:
+current control, usd0 is the value of the voltage at node n. This
+                                                                                                      fsr (s)                               2    s
+figure shows that the perturbation voltage usabc (t) caused by the                    F R(s) =                = Gc (s).Znqd (s).Tpll (s).      .                  (15)
+                                                                                                      psr (s)                             3usd0 2π
+input current isabc (t) of the disturbance at node n depends on the
+impedance of node n (Zn ), control parameters of the disturbance,                     This equation indicates the FR(s) of the perturbation injected
+and PLL. Hence, the relationship between the virtual active                        at node n is largely shaped by the impedance of the injected node
+power disturbance and the corresponding frequency at node n                        n and the control parameters of the disturbance. If the control
+can be established via the impedance Zn .                                          parameters are known, the FR(s) are briefly determined by an
+   Converter control is implemented in a dq (rotating) reference                   off-diagonal element of the impedance, Znqd (s). We interpreted
+frame, and time-varying three-phase variables are transferred to                   this as coupling between the impedances in the dq frame. This
+the dq reference frame using a transformation technique. Thus,                     relationship between the impedance and FR(s) is reasonable,
+the current and voltage of node n in the dq frame are linked as                    because the d-axis current isd is proportional to the output active
+
+             Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+2754                                                                                       IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+power psr and the q-axis voltage usq is also proportional to the
+angle of the usabc .
+   When the frequency is less than the bandwidth of the PLL,
+fB˙PLL , the closed-loop transfer function TPLL (s) is approxi-
+mated with TPLL (s)≈1, equation (15) can be rewritten as:
+            fsr (s)      2     1 s
+F R(s) =             ≈       . . .Z qd (s).Gc (s), f < fB_P LL
+            psr (s) 3usd0 Us 2π n
+                                                               (16)             Fig. 10.    Time domain simulations of the PLL with different fB˙pll .
+   Furthermore, considering the bandwidth of the current control
+loop, fB˙C , is far larger than the fB˙pll (fB_C  fB_P LL ), the
+closed-loop transfer function of the current control also can be
+approximated as GC (s)≈1. Hence, (16) can be further simplified
+as:
+                fsr (s)      2     1 s
+    F R(s) =            ≈        . . .Znqd (s), f < fB_P LL
+                psr (s)    3usd0 Us 2π
+                                                               (17)
+   The FR(s) from (17) can be divided into four components:
+    r 2/(3usd0 ) is a constant that determines the d-axis current
+                                                                                Fig. 11. Illustration of the whole-system impedance model. Virtual current
+      reference value corresponding to the given active power                   injection iΔ excites voltage perturbation Δu.
+      reference.
+    r 1/Us is the gain from the d-axis voltage component to the
+      angle of the voltage.                                                     below the PLL bandwidth; A time domain simulation for a
+    r s/(2π) obtains the frequency of node n from the angle of
+                                                                                frequency fluctuation with 10 Hz is shown in Fig. 10(b), it can
+      the voltage.                                                              be seen that the PLL can track exactly the frequency fluctuation
+    r Znqd (s) is an off-diagonal element of the impedance
+                                                                                when fB_P LL > 10 Hz. This further demonstrates the simplifi-
+      Zn(dq) (s) that represents the electrical connection between              cation for (16) is reasonable. Hence, in order to avoid the effect
+      the output d-axis current component of the disturbance and                of the dynamics of the PLL, the fB˙pll is set less than 20 Hz in this
+      the q-axis voltage component of node n.                                   paper. Note that the upper bound of the fB˙pll is also determined
+   Equation (17) indicates the FR(s) can be obtained through                    by the whole bandwidth of the system.
+calculation or measurement of the impedance of the node.
+This means the equivalent FR(s) mainly depends on the nodal
+impedance calculation or measurement, which is irrelevant to                    C. Nodal Impedance Calculation
+the active power disturbance injection. Namely, it can effec-                      A whole-system impedance modeling method proposed in
+tively avoid the potential risk of jeopardizing the stability of                [33] is used to calculate nodal impedance in this paper. In an
+the power system under normal operation conditions. Besides,                    k-node composite network, as shown in Fig. 11, virtual current
+since the FR(s) is transformed to nodal impedance calculation                   injections Δi [iΔ1 , iΔ2 , …, iΔk ]T are introduced in parallel to
+or measurement, (17) is suitable for the node connecting with                   each node in the system to create the corresponding perturbation
+any type of devices (e.g., wind turbines, wind farms, and PV                    voltage Δu = [Δu1 , Δu2 , …, Δuk ]T . The transfer matrix from
+converters). Note that the converter control of disturbance is not              iΔ to Δu is defined as the whole impedance Zw :
+restricted to one certain type in the derivation of the equivalent
+FR(s), which just represents the relationship between psr and                                           Z w = Z(I + Y net Z)−1                           (20)
+isd .
+
+B. Impact of PLL Dynamics                                                          According to (20), the impedance of any node n, Zn can be
+                                                                                given by:
+   The PLL design has a considerable impact on the FR(s),
+especially the value of fB˙pll . Assuming the PLL with PI control,                                          Zn = Zm + Zgn −1                             (21)
+the PLL transform function, HPLL (s), can be expressed as [5]:
+                                         i
+                                       kpll                                       The FR(s)’s magnitude response was measured on the two-
+                                   p
+                      HP LL (s) = kpll +                               (18)     machine system presented in Section III, and the results were
+                                         s                                      compared with the proposed method in Fig. 12. The results from
+  Substituting expression (18) into (13), leads to:                             measurement using the signal injection simulation agree with the
+                         Δθ(s)
+                                         p
+                                    Us (kpll s + kpll
+                                                  i
+                                                      )                         proposed method in the low frequency domain, showing very
+         TP LL (s) =             = 2         p                         (19)     high accuracy of the presented impedance calculation method.
+                        Δusq (s)  s + Us kpll s + kplli
+                                                                                Additional information regarding the impedance calculation can
+  Fig. 10(a) presents the PLL response with PI control. As can                  be found in [33]. Note that the impedance measurement is also
+be seen, the gain of PLL is near to 0 dB, namely TPLL (s)≈1,                    conducted using a frequency sweep approach [34].
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: IMPEDANCE-BASED ONLINE ESTIMATION OF NODAL INERTIA AND PRIMARY                                                                            2755
+
+
+
+
+Fig. 12. Two-machine system with the magnitude response curve of FR(s) at
+bus 1 based on the proposed impedance-based method.
+
+
+
+D. Implementation Framework of the Proposed Method
+   Per Section III, the DC gain and resonance frequency of the
+FR(s)’s magnitude response curve can be utilized to estimate
+the inertia and PFR capability of both synchronous and non-
+synchronous generators as follows:
+   1) Application to Inertia Estimation: The resonance point
+implies a series resonant occurs between the equivalent capacitor
+caused by inertia and the equivalent inductance of transmission
+lines at the perturbation injection node. Therefore, the series
+resonance frequency ω H can be written as:
+
+                                          1                                      Fig. 13. Overall implementation framework of the proposed impedance-based
+                           ωH =             H
+                                                                        (22)     estimation method.
+                                       Leq Ceq
+
+  The inertia constant H in terms of the moment of inertia J is:
+                                        2                                           3) Overall Implementation Framework: The implementa-
+                                      JωN
+                               H=                                       (23)     tion framework of the proposed impedance-based estimation
+                                      2SN
+                                                                                 method is summarized in Fig. 13. The detailed steps are ex-
+   Based on the discussion in Section III, combining equations                   plained as follows:
+(3), (22), and (23), the nodal inertia Hn at bus n can be calculated
+by:                                                                              Step 1: Collect the steady-state operating conditions of node n
+                                        u2N                                         including u0n , i0n , and δn0 .
+                          Hn =             2                            (24)     Step 2: Eliminate the undesired noise of the collected data via
+                                  2SN Leq ωH
+                                                                                    anti-aliasing filters, and calculate a set of impedance values
+   2) Application to Primary Frequency Regulation Capability                                                  (1)   (2)
+                                                                                    function of node n, Zn , Zn , …, taken at the frequencies
+Estimation: Based on Section III, the DC gain of the FR(s)’s                          (1)   (2)
+                                                                                    fn , fn , …,.
+magnitude response can be used to represent the PFR capability                   Step 3: Obtain the impedance transform function of the node
+of the power source node. Therefore, the DC gain of the FR(s)’s                     with power sources based on equation (21) through the Matrix
+magnitude response curve at bus n can be expressed as:                              Fitting algorithm.
+                                                1                                Step 4: Get the coupling impedance between q-axi and d-axi,
+                       KnDC = 20log10                                   (25)        Znqd (s), via the obtained nodal impedance in step 3.
+                                               βn
+                                                                                 Step 5: Plot the equivalent FR(s)’s magnitude response curve
+  Thus, the equivalent PFR capability of the n-th power source                      using (17), and extract the resonance frequency, ω H , and
+node can be determined by:                                                          the DC gain, KnDC , from the equivalent FR(s)’s magnitude
+                                                                                    response curve.
+                           βn = 10−Kn /20
+                                          DC
+                                                                        (26)
+                                                                                 Step 6: Estimate the nodal equivalent inertia and PFR constant
+  Then, the equivalent PFR constant (in MW/Hz) of the power                         with known parameters using (24) and (27), respectively.
+source node is
+                          SN β n   SN −KnDC /20                                                              V. CASE STUDIES
+                  Kn =           =    10                                (27)
+                           fN      fN                                              To verify the performance and effectiveness of the proposed
+   It is important to note that Kn in equation (27) is suitable for              impedance-based online estimation approach, two test systems
+the node connecting with any type of generators equipped with                    with RGUs were used for simulation: a modified IEEE 9-bus
+different frequency control strategies, which just represents the                system and a modified NETS-NYPS 68-bus system. All exper-
+nodal equivalent PFR capability.                                                 iments were performed on a personal computer with a 4 Intel
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+2756                                                                                          IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+
+Fig. 14.    The modified IEEE 9-bus test system.
+
+
+
+                                TABLE I
+           NODAL INERTIA AND PFR CAPABILITY ESTIMATION RESULTS
+
+
+
+
+(R) Core (TM) i7-1080H (2.2 GHz) processor and 16 GB of
+memory using MATLAB/Simulink.
+
+
+A. Modified IEEE 9-Bus System
+   The standard IEEE 9-bus system [35] was modified to inter-
+connect with three RGUs as shown in Fig. 14. RGUs 1, 2, and                        Fig. 15.    Magnitude response of FR(s) at (a) Bus 1, (b) Bus 2, and (c) Bus 3.
+3 are connected to AC buses 3, 5, and 6, respectively.
+   In this section, the performance of impedance-based online
+estimation for evaluating the nodal inertia constants and PFR
+capability of SG1 (bus 1), SG2 (bus 2), and RGU1 (bus 3) are
+discussed. The actual inertia constants of SG1, SG2, and RGU1
+are 5, 2.5, and 10 s, respectively, the actual droop gains of SG1,
+SG2, and RGU1 are 0.04, 0.02, and 0.05, respectively. The VSG
+control strategy of RGU1 is described in [34]. RGU2, and RUG3
+were controlled as grid-following converter.                                       Fig. 16. Time-domain simulation results at bus 1 following a power increase
+   1) Scenario A1: Table I presents the estimated results for                      (0.22 p.u.) at 80 s: (a) Power curve, (b) Frequency curve.
+buses 1, 2, and 3. Hreal and Hest represent the actual and
+estimated nodal inertia, respectively. Kreal and Kest represent the
+actual and estimated nodal PFR constant, respectively. The nodal                      According to Fig. 15, the DC gain of the FR(s)’s magnitude
+inertia and PFR constant estimation results provide relative error                 response curve at bus 1, bus 2, and bus 3 are around -26.5, -30.3
+values that are both below 5%. Hence, the proposed method                          and -36.2 dB, respectively. Based on (27), the equivalent PFR
+can not only accurately estimate the node with synchronous                         constant of bus 1, bus 2, and bus 3 can be obtained, namely,
+generators but also accurately estimate the node with converter                    Kbus1 = 38.0 MW/Hz, Kbus2 = 47.8 MW/Hz, and Kbus3 =
+interfaced generators equipped with virtual inertia control.                       96.3 MW/Hz. These have a very high estimation accuracy, with
+   Fig. 15 shows the FR(s)’s magnitude response curve at bus                       the relative error being 5.0, 4.4, and 3.7%, respectively.
+1, bus 2, and bus3. Based on Fig. 15(a) and (b), the smallest                         To further validate the calculated inertia and PFR constants
+resonance frequency are around 4.631 and 6.477 Hz, respec-                         based on the proposed method, time-domain simulations fol-
+tively. According to the method proposed in subsection IV-B,                       lowing a power increase at buses 1, bus 2, and bus 3 at 80 s
+the equivalent inertia of bus 1 and bus 2 can be estimated based                   are presented in Figs. 16 –18. One can observe that the initial
+on (24), namely, Hbus1 = 4.8 s and Hbus2 = 2.4 s. These                            imbalance power at buses 1, 2, and 3 are 0.1139, 0.05705, and
+have a very high estimation accuracy, with the relative error                      0.08762 p.u., respectively; and the corresponding RoCoF are
+being 4.0%. Similarly, Fig. 15(c) shows the FR(s)’s magnitude                      0.011509, 0.011789, and 0.004387 p.u./s. Hence, the inertia at
+response curve at bus 3. In this scenario, the virtual inertia of                  buses 1, 2, and 3 can be calculated as 4.95, 2.41, and 9.98 s.
+RGU2 is set at HRGU2 = 10 s. Fig. 15(c) shows the smallest                         On the other hand, the quasi-steady-state frequency deviation
+resonance frequency of the FR(s)’s magnitude response curve                        in the time-domain simulation following a sudden load increase
+is around 2.069 Hz. Based on (24), the calculated virtual inertia                  at buses 1, 2, and 3 are respectively 0.00706, 0.002793, and
+value of bus 2 is 9.5 s, and the relative error is only 5.0%.                      0.002011 pu, so the equivalent PFR constant of buses 1, 2, and
+
+            Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: IMPEDANCE-BASED ONLINE ESTIMATION OF NODAL INERTIA AND PRIMARY                                                                              2757
+
+
+
+
+Fig. 17. Time-domain simulation results at bus 2 following a power increase
+(0.11p.u.) at 80 s: (a) Power curve, (b) Frequency curve.                        Fig. 19. Estimation and simulation results at bus 5 with different droop gains
+                                                                                 of RGU1: (a) Magnitude response curve of FR(s), (b) Frequency deviation curve
+                                                                                 following a power increase at 15 s.
+
+
+
+                                                                                                                TABLE IV
+                                                                                               NODAL INERTIA ESTIMATION RESULTS WITH NOISE
+
+
+
+
+Fig. 18. Time-domain simulation results at bus 3 following a power increase
+(0.17 p.u.) at 80 s: (a) Power curve, (b) Frequency curve.
+
+
+                             TABLE II
+     NODAL INERTIA ESTIMATION RESULTS WITH DIFFERENT METHODS                     we select RGU1 connected to AC bus 3 equipped with the power
+                                                                                 droop control. Fig. 19(a) shows the FR(s)’s magnitude response
+                                                                                 curve at bus 5 with active power droop gains of kp = 0.01 and
+                                                                                 kp = 0.035. This indicates the DC gain of the FR(s)’s magnitude
+                                                                                 response in the low-frequency domain is largely determined by
+                                                                                 the droop gain of the grid-forming converter. The DC gain of the
+                                                                                 FR(s)’s magnitude response determines the quasi-steady-state
+                            TABLE III                                            frequency following a transient event. Moreover, with the de-
+    PFR CAPABILITY ESTIMATION RESULTS WITH DIFFERENT METHODS                     crease of the droop setting of the grid-forming converter, the DC
+                                                                                 gain of the FR(s)’s magnitude response decreases accordingly.
+                                                                                 As shown in Fig. 19(a), the DC gain of the FR(s)’s magnitude
+                                                                                 response are 49.1 dB (285.10 mHz/MW) and 53.7 dB (483.13
+                                                                                 mHz/MW) with droop gains kp = 0.01 and kp = 0.035, respec-
+                                                                                 tively. Note that the reactive power droop gain of RGU1 is set to
+                                                                                 zero (kq = 0). And the quasi-steady-state frequency deviation in
+                                                                                 the time-domain simulation with different active power droop
+3 can be calculated as 38.54, 48.65 and 98.61 MW/Hz, respec-                     gains of RGU1 following a sudden load increase (0.2 p.u.) at
+tively. These simulation results further validate the calculated                 bus 5 at 15 s is recorded in Fig. 19(b). According to (27),
+inertia and PFR constants based on the proposed method have a                    the quasi-steady-state frequency deviation can be calculated as
+very high accuracy.                                                              −57.1809 and −96.6260 mHz for active power droop gains
+   Besides, the values of nodal inertia and PFR constants ob-                    kp = 0.01 and kp = 0.035, respectively. When compared to
+tained by different methods are compared. The nodal inertia                      the simulation results shown in Fig. 19(b), namely −52.5968
+estimation results with M1 (the proposed impedance-based                         and −89.5896 mHz with the active power droop gains kp =
+method) and M2 (frequency divider-based method) [27] are                         0.01 and kp = 0.035, the proposed impedance-based approach
+given in Table II. As shown in Table II, the proposed impedance-                 shows excellent performance for PFR capability estimation with
+based method achieves better accuracy without requiring large                    relative errors of only 8.72 and 7.85%, respectively.
+disturbance to interrupt the system’s normal operation. The                         3) Impact of System Noise: Since there might be always un-
+nodal PFR constant estimation results with M1 and M3 (offline                    desired noises and disturbances in a practical power system, the
+disturbance-based method) are listed in Table III. While the                     independent Gaussian random variables [36] with zeros means
+accuracy is less than the offline disturbance-based method, the                  and standard deviations equal to 5% of the largest state changes
+proposed impedance-based method can online track the nodal                       are used as noises. Again, the proposed impedance-based esti-
+PFR capability under the normal operation conditions with                        mation approach is applied to estimate the nodal inertia and PFR
+acceptable accuracy.                                                             constants in this test system, where the actual inertia constants
+   2) Scenario A2: Power droop control is one of the most pop-                   of SG1, SG2, and RGU1 are redefined at 6.5, 4.5, and 8.5 s, and
+ular and effective approaches to enhance frequency regulation                    the PFR constant are 100, 150, 200 MW/Hz, respectively. The
+capabilities in RGU-dominated power systems. In this scenario,                   comparison for the nodal inertia and PFR constants between the
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+2758                                                                                       IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+                             TABLE V
+           PFR CAPABILITY ESTIMATION RESULTS WITH NOISE
+
+
+
+
+                            TABLE VI
+             NODAL INERTIA ESTIMATION RESULT FOR BUS1
+
+
+
+                                                                                Fig. 21.    Modified NETS-NYPS 68-bus test system.
+
+
+
+                             TABLE VII                                                                         TABLE VIII
+             PFR CAPABILITY ESTIMATION RESULT FOR BUS1                                     NODAL INERTIA AND PFR CAPABILITY ESTIMATION RESULTS
+
+
+
+
+Fig. 20. Time domain simulations of the SG with or without AVR response
+to a disturbance.
+
+
+
+real and evaluated results are presented in Tables IV and V. It                 are controlled as grid-following converters. The original A2,
+shows that all the evaluated errors are still smaller than 6%.                  A4, A8, A11, A12 and A15 were replaced with RGU5, RGU6,
+   4) Impact of Automatic Voltage Regulator: Considering the                    RGU7, RGU8, RGU9, and RGU10, controlled as VSGs with
+operation of automatic voltage regulator (AVR) may affect the                   inertia and frequency regulation control.
+electrical torque of a SG, we assume SG1 is equipped with an                       Table VIII presents the nodal inertia and PFR capability esti-
+AVR (the detailed control structure of AVR can be found in [5]).                mation results for the buses with power sources (SG/VSG). The
+The comparison of inertia and PFR capability estimation results                 nodal inertia and PFR constant estimation results provide rela-
+of bus 1 with AVR or without AVR produced by the proposed                       tively small error values. This indicates the proposed impedance-
+method are presented respective in Tables VI and VII. These                     based estimation method is also well suited to large-scale power
+results indicate that the AVR has a very limited impact on the                  systems for nodal inertia and PFR capability monitoring in real
+proposed method for the inertia and PFR capability estimation of                time.
+a node with SG. Furthermore, to discuss the influence of the AVR
+over the frequency response of SG, time-domain simulations                                                   VI. CONCLUSION
+following a power increase are shown in Fig. 20. As observed,
+                                                                                   This paper proposed a novel online non-invasive estimation
+the AVR only has a slight effect on the electrical torque of a SG.
+                                                                                method for nodal inertia and frequency regulation capability
+Further discussion about the impacts of AVR on the proposed
+                                                                                from the impedance perspective. Based on impedance calcula-
+method will be conducted in future works.
+                                                                                tion or measurements, the DC gain and resonance frequency of
+                                                                                the FR(s)’s magnitude response curve were used to estimate both
+B. Modified NETS-NYPS 68-Bus System                                             the nodal inertia and PFR capability. Two numerical studies in
+  Having verified the accuracy and effectiveness of the proposed                the modified IEEE 9-bus and NETS-NYPS 68-bus systems show
+impedance-based estimation method in a simple modified 9-                       that the developed approach can provide accurate estimations for
+bus system, we extended the application to a modified NETS-                     both synchronous and non-synchronous generators. Identifying
+NYPS 68-bus system [37] as depicted in Fig. 21. RGU1, RGU2,                     the weakest nodes or areas of the inertia and PFR capability
+RGU3, and RUG4 connected to AC buses 21, 43, 48, and 59                         can provide a basic direction for preparing appropriate control
+
+         Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+ZHANG et al.: IMPEDANCE-BASED ONLINE ESTIMATION OF NODAL INERTIA AND PRIMARY                                                                                2759
+
+
+
+strategies to improve the frequency stability of low-inertia power                                                 REFERENCES
+systems.                                                                         [1] C. Lin, “Assessing the impacts of large-scale offshore wind power in
+   Future works can be conducted to explore the impact                               Southern China,” Energy Convers. Econ., vol. 1, no. 1, pp. 58–70, 2020.
+of converters’ current limits on the proposed impedance-                         [2] Y. Wen, R. Zhao, M. Huang, and C. Guo, “Data-driven transient frequency
+                                                                                     stability assessment: A deep learning method with combined estimation-
+based method. Further work is needed to apply the proposed                           correction framework,” Energy Convers. Econ., vol. 1, no. 3, pp. 198–209,
+impedance-based estimation approach into real-world grids.                           2020.
+Particularly, it is necessary to explore the impedance response                  [3] J. Fang, H. Li, Y. Tang, and F. Blaabjerg, “On the inertia of future more-
+                                                                                     electronics power systems,” IEEE J. Emerg. Sel. Top. Power Electron.,
+online calculation or measurement in the real large power system                     vol. 7, no. 4, pp. 2130–2146, Dec. 2019.
+where various undesired noises and disturbances are existed,                     [4] Q. Zhong and G. Weiss, “Synchronverters: Inverters that mimic syn-
+such as nonlinearities of converters and the variation of operating                  chronous generators,” IEEE Trans. Ind. Electron., vol. 58, no. 4,
+                                                                                     pp. 1259–1267, Apr. 2011.
+conditions. The advanced frequency coordinate control strategy                   [5] U. Markovic, O. Stanojev, P. Aristidou, E. Vrettos, D. Callaway, and G.
+between different nodes should be studied in depth by means of                       Hug, “Understanding small-signal stability of low-inertia systems,” IEEE
+the proposed impedance-based method. Finally, the application                        Trans. Power Syst., vol. 36, no. 5, pp. 3997–4017, Sep. 2021.
+                                                                                 [6] J. Zhao, X. Lyu, Y. Fu, X. Hu, and F. Li, “Coordinated microgrid frequency
+of the proposed method to estimate the inertia and PFR capability                    regulation based on DFIG variable coefficient using virtual inertia and
+on the system level will be investigated.                                            primary frequency control,” IEEE Trans. Energy Convers., vol. 31, no. 3,
+                                                                                     pp. 833–845, Sep. 2016.
+                                                                                 [7] P. Makolo, R. Zamora, and T. Lie, “The role of inertia for grid flexi-
+                               APPENDIX                                              bility under high penetration of variable renewables - A review of chal-
+                                                                                     lenges and solutions,” Renewable Sustain. Energy Rev., vol. 147, 2021,
+   In the inertial reference frame, assuming a machine with                          Art. no. 111223.
+angular velocity ω moves in a rotation, the equation of motion                   [8] B. Tan et al., “Power system inertia estimation: Review of methods and
+for the machine is:                                                                  the impacts of converter-interfaced generations opportunities,” Renewable
+                                                                                     Sustain. Energy Rev., vol. 134, 2022, Art. no. 107362.
+                              dω                                                 [9] P. Du and Y. Makarov, “Using disturbance data to monitor primary fre-
+                          J      = Ts − Td                             (28)          quency response for power system interconnections,” IEEE Trans. Power
+                              dt                                                     Syst., vol. 29, no. 3, pp. 1431–1432, May 2014.
+                                                                                [10] L. Saarinen, P. Norrlund, and U. Lundin, “Field measurements and system
+  By solving equation (28), one obtains:                                             identification of three frequency controlling hydropower plants,” IEEE
+                                                                                     Trans. Energy Convers., vol. 30, no. 3, pp. 1061–1068, Sep. 2015.
+                           Ts        Ts               J
+                ω(t) =        + ω0 −              e− D t               (29)     [11] T. Inoue, H. Taniguchi, Y. Ikeguchi, and K. Yoshida, “Estimation of
+                           D         D                                               power system inertia constant and capacity of spinning-reserve support
+                                                                                     generators using measured frequency transients,” IEEE Trans. Power Syst.,
+   Equation (29) indicates that the angular velocity of the rotating                 vol. 12, no. 1, pp. 136–143, Feb. 1997.
+                                                                                [12] A. Rouhani and A. Abur, “Constrained iterated unscented Kalman filter for
+machine cannot change immediately following an unbalanced                            dynamic state and parameter estimation,” IEEE Trans. Power Syst., vol. 33,
+torque because of its own inertia, which changes from ω0 to                          no. 3, pp. 2404–2414, May 2018, doi: 10.1109/TPWRS.2017.2764005.
+ω∞ in the principle of exponential function. The motion charac-                 [13] J. Schiffer, P. Aristidou, and R. Ortega, “Online estimation of power system
+                                                                                     inertia using dynamic regressor extension and mixing,” IEEE Trans. Power
+teristics of a rotating machine are closely related to the inertia,                  Syst., vol. 34, no. 6, pp. 4993–5001, Nov. 2019.
+namely, the greater the moment of inertia, the slower the angular               [14] Y. Susuki, R. Hamasaki, and A. Ishigame, “Estimation of power system
+velocity change, and vice versa.                                                     inertia using nonlinear Koopman modes,” in Proc. IEEE Power Energy
+                                                                                     Soc. Gen. Meeting, 2018, pp. 1–5.
+   For a RC series circuit, the voltage of a capacitor, under a                 [15] K. Tuttelberg, J. Kilter, D. Wilson, and K. Uhlen, “Estimation of power
+voltage step signal ust , has:                                                       system inertia from ambient wide area measurements,” IEEE Trans. Power
+                                                                                     Syst., vol. 33, no. 6, pp. 7249–7257, Nov. 2018.
+                             duC   ust − u                                      [16] J. Zhang and H. Xu, “Online identification of power system equivalent in-
+                         C       =                                     (30)          ertia constant,” IEEE Trans. Ind. Electron., vol. 64, no. 10, pp. 8098–8107,
+                              dt      R                                              Oct. 2017.
+  Similarly, by solving (30), one obtains:                                      [17] R. J. Best, P. V. Brogan, and D. J. Morrow, “Power system inertia estimation
+                                                                                     using HVDC power perturbations,” IEEE Trans. Power Syst., vol. 36, no. 3,
+                                                      1 1                            pp. 1890–1899, May 2021.
+               uC (t) = ust + (uC0 − ust )e− R C t                     (31)     [18] A. Gorbunov, A. Dymarsky, and J. Bialek, “Estimation of parameters of a
+                                                                                     dynamic generator model from modal PMU measurements,” IEEE Trans.
+   Equation (31) shows that the voltage of a capacitor is also                       Power Syst., vol. 35, no. 1, pp. 53–62, Jan. 2020.
+unable to change abruptly for a voltage step, and has similar                   [19] G. Cai, B. Wang, D. Yang, Z. Sun, and L. Wang, “Inertia estimation based
+                                                                                     on observed electromechanical oscillation response for power systems,”
+evolution principle to the angular velocity of a rotating machine.                   IEEE Trans. Power Syst., vol. 34, no. 6, pp. 4291–4299, Nov. 2019.
+Namely, the capacitor can resist an abrupt change in the volt-                  [20] J. Guo, X. Wang, and B. T. Ooi, “Estimation of inertia for synchronous
+age across it, and the capacitance of the capacitor reflects its                     and non-synchronous generators based on ambient measurements,” IEEE
+                                                                                     Trans. Power Syst., early access, Dec. 13, 2021, doi: 10.1109/TP-
+resistance capability to the variation of the voltage.                               WRS.2021.3134818.
+   Comparing (28)-(29) to (30)-(31), we can observe that both                   [21] S. Shah and V. Gevorgian, “Impedance-based characterization of power
+J and C can be used to represent the inertia response capability                     system frequency response,” in Proc. Power Energy Soc. Gen. Meeting,
+                                                                                     Atlanta, GA, 2019, pp. 1–5.
+from the energy perspective, namely, J denotes the inertia from                 [22] R.-F. Chang, C.-N. Lu, and T.-Y. Hsiao, “Prediction of frequency response
+the kinetic energy, while C denotes the inertia from the electric                    after generator outage using regression tree,” IEEE Trans. Power Syst.,
+energy. Hence, combining (2) and (3), the equivalent relationship                    vol. 20, no. 4, pp. 2146–2147, Nov. 2005.
+                                                                                [23] B. Polajžer, D. Dolinar, and J. Ritonja, “Estimation of area’s frequency
+between different inertia forms based on the energy attribution                      response characteristic during large frequency changes using local corre-
+can be given in (4).                                                                 lation,” IEEE Trans. Power Syst., vol. 31, no. 4, pp. 3160–3168, Jul. 2016.
+
+
+
+          Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+2760                                                                                        IEEE TRANSACTIONS ON POWER SYSTEMS, VOL. 38, NO. 3, MAY 2023
+
+
+
+[24] P. Bhui, N. Senroy, A. K. Singh, and B. C. Pal, “Estimation of inherent                                   Yunfeng Wen (Member, IEEE) received the B.S.
+     governor dead-band and regulation using unscented Kalman filter,” IEEE                                    degree from Sichuan University, Chengdu, China,
+     Trans. Power Syst., vol. 33, no. 4, pp. 3546–3558, Jul. 2018.                                             in 2010 and the Ph.D. degree from Zhejiang Uni-
+[25] L. Chang-Chien, Y. Lin, and C. Wu, “An online approach to allocate                                        versity, Hangzhou, China, in 2015. He is currently
+     operating reserve for an isolated power system,” IEEE Trans. Power Syst.,                                 an Associate Professor with the College of Electri-
+     vol. 22, no. 3, pp. 1314–1321, Aug. 2007.                                                                 cal and Information Engineering, Hunan University,
+[26] L. Liu, W. -d. Li, J. Shen, C. Jin, and K. Wen, “Probabilistic assessment                                 Changsha, China and the Deputy Director of New
+     of β for thermal unit using point estimate method adopted to a low-order                                  Technology Engineering Research Center for Power
+     primary frequency response model,” IEEE Trans. Power Syst., vol. 34,                                      Transmission and Transformation of the Ministry of
+     no. 3, pp. 1931–1941, May 2019.                                                                           Education, Changsha, China. During 2012–2013, he
+[27] M. Liu, J. Chen, and F. Milano, “Online inertia estimation for synchronous                                was a Visiting Ph.D. Student with the University of
+     and non-synchronous devices,” IEEE Trans. Power Syst., vol. 36, no. 3,         Washington, Seattle, WA, USA. During 2016–2017, he was a Postdoctoral Fel-
+     pp. 2693–2701, May 2021.                                                       low with the University of Saskatchewan, Saskatoon, SK, Canada. His research
+[28] L. Badesa, F. Teng, and G. Strbac, “Conditions for regional frequency          interests include expansion, operation, and control of low-inertia power systems.
+     stability in power system scheduling—Part I: Theory,” IEEE Trans. Power        He is an Associate Editor for IEEE TRANSACTIONS ON ENERGY MARKETS,
+     Syst., vol. 36, no. 6, pp. 5558–5566, Nov. 2021.                               POLICY AND REGULATION and IET Energy Conversion and Economics.
+[29] N. Ma and D. Wang, “Extracting spatial-temporal characteristics of fre-
+     quency dynamic in large-scale power grids,” IEEE Trans. Power Syst.,
+     vol. 34, no. 4, pp. 2654–2662, Jul. 2019.
+[30] S. Shah, W. Yan, V. Gevorgian, and W. Gao, “Power-domain impedance
+     theory for the analysis and mitigation of interarea oscillations,” in Proc.
+     IEEE Power Energy Soc. Gen. Meeting, 2020, pp. 1–5.
+[31] P. Kundur, Power System Stability and Control. London, U.K.: McGraw-
+     Hill, 1994.                                                                                               C.Y. Chung (Fellow, IEEE) received the B.Eng.
+[32] T. Floyd, Principles of Electric Circuits: Conventional Current Version.                                  (Hons.) and Ph.D. degrees in electrical engineering
+     London, U.K.: Pearson Education, 2009.                                                                    from the Hong Kong Polytechnic University, Hong
+[33] Y. Gu, Y. Li, Y. Zhu, and T. C. Green, “Impedance-based whole-system                                      Kong, China, in 1995 and 1999, respectively. He is
+     modeling for a composite grid via embedding of frame dynamics,” IEEE                                      currently the Head of Department and the Chair Pro-
+     Trans. Power Syst., vol. 36, no. 1, pp. 336–345, Jan. 2021.                                               fessor of power systems engineering with the Depart-
+[34] N. Cifuentes, M. Sun, R. Gupta, and B. C. Pal, “Black-box impedance-                                      ment of Electrical Engineering, Hong Kong Polytech-
+     based stability assessment of dynamic interactions between converters and                                 nic University. His research interests include smart
+     grid,” IEEE Trans. Power Syst., vol. 37, no. 4, pp. 2976–2987, Jul. 2022.                                 grid technologies, renewable energy, power system
+[35] P. Sauer and M. Pai, Power System Dynamics and Stability. Hoboken, NJ,                                    stability/control, planning and operation, computa-
+     USA: Prentice Hall, 1998.                                                                                 tional intelligence applications, power markets, and
+[36] G. Anagnostou and B. C. Pal, “Derivative-free Kalman filtering based           electric vehicle charging. He is the Senior Editor of IEEE TRANSACTIONS ON
+     approaches to dynamic state estimation for power systems with unknown          POWER SYSTEMS, the Consulting Editor of IEEE TRANSACTIONS ON SUSTAIN-
+     inputs,” IEEE Trans. Power Syst., vol. 33, no. 1, pp. 116–130, Jan. 2018.      ABLE ENERGY, and the Vice Editor-in-Chief of Journal of Modern Power Systems
+[37] A. K. Singh and B. Pal, “IEEE PES task force on benchmark systems for          and Clean Energy. He is an IEEE PES Distinguished Lecturer. He was the
+     stability controls: Report on the 68-bus, 16-machine, 5-area system,” IEEE     recipient of the 2021 IEEE Canada P. Ziogas Electric Power Award.
+     Power Energy Soc., vol. 3, 2013.
+
+
+
+
+                          Wuqi Zhang received the B.S. degree from the
+                          Changsha University of Science and Technology,
+                          Changsha, China, in 2015. He is currently working
+                          toward the Ph.D. degree with the College of Electri-
+                          cal and Information Engineering, Hunan University,
+                          Changsha, China. During 2015–2018, he was an En-
+                          gineer with China Southern Power Grid, Guangzhou,
+                          China. His research interests include frequency stabil-
+                          ity analysis and modeling and control of low-inertia
+                          power systems.
+
+
+
+
+           Authorized licensed use limited to: Tsinghua University. Downloaded on April 08,2026 at 08:42:17 UTC from IEEE Xplore. Restrictions apply.
+
