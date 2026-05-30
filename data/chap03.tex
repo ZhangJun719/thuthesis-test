@@ -121,7 +121,7 @@ G_{\mathrm{phs}}^W(s)
 发电工况下，抽水蓄能机组以同步发电电动机并网，其无功支撑主要通过同步机电磁暂态和励磁调节通道实现；
 
 机端电压发生跌落时，励磁调节器输出励磁电压增量 $\Delta E_{fd}$，并经 $d$ 轴暂态电势通道改变同步机无功功率输出。
-忽略限幅和初值偏置，调压器AVR的小扰动传递函数可写为
+忽略限幅和初值偏置，调压器 AVR 的小扰动传递函数可写为
 \begin{equation}
 G_A(s)
   = \frac{K_rK_a}{(1+sT_r)(1+sT_a)}
@@ -195,7 +195,7 @@ Q_{\max}^{E_{fd\max}}\left(P_e\right)
 频率支撑算例选取 BUS16 负荷突增和 Wind4 风电出力突降两类有功扰动，用于考察功率缺额下的系统频率响应及抽蓄有功支撑过程；电压支撑算例选取 AC10 线路三相短路故障，用于考察故障期间及故障切除后的节点电压响应及抽蓄无功支撑过程。
 为体现运行方式差异对支撑效果的影响，各类故障均设置三个典型日负荷场景：D1 为基准负荷场景，D2 为高峰谷差负荷场景，D3 为高爬坡风险负荷场景。
 
-\subsection{频率支撑算例}
+\subsection{频率支撑能力}
 
 在 BUS16 负荷突增和 Wind4 风电出力突降故障下，频率响应算例设置三组对照实验：抽蓄全响应、抽蓄仅惯性响应和抽蓄无动态响应。
 其中，抽蓄全响应保留同步机惯量和调速器一次调频环节；抽蓄仅惯性响应保留同步机转子运动方程，但退出调速器有功调节；抽蓄无动态响应则不计抽蓄机组对频率扰动的动态支撑。
@@ -216,9 +216,12 @@ BUS16 负荷突增故障用于表征配用电侧有功需求快速增加造成�
   \subcaptionbox{D3 高爬坡风险负荷场景\label{fig:ch03-frequency-d3}}{
     \includegraphics[width=0.95\linewidth]{ch03-frequency-d3.pdf}
   }
-  \caption{BUS16负荷突增故障下不同抽蓄响应方式的频率响应}
+  \caption{BUS16 负荷突增故障下不同抽蓄响应方式的频率响应}
   \label{fig:ch03-frequency-response-results}
 \end{figure}
+
+由图~\ref{fig:ch03-frequency-response-results} 可见，在负荷突增扰动下，抽蓄全响应能够抬升频率最低点并改善故障后的准稳态频率。
+D2 和 D3 场景下，负荷峰谷差和爬坡压力增大，若抽蓄不提供动态响应或仅保留惯性响应时，故障后的持续有功缺额仍难以补偿，系统频率下降幅度和准稳态偏差均更为明显。
 
 \begin{figure}[H]
   \centering
@@ -231,13 +234,13 @@ BUS16 负荷突增故障用于表征配用电侧有功需求快速增加造成�
   \subcaptionbox{D3 高爬坡风险负荷场景\label{fig:ch03-bus16-phs-active-d3}}{
     \includegraphics[width=0.95\linewidth]{ch03-bus16-phs-active-d3.pdf}
   }
-  \caption{BUS16负荷突增故障下抽蓄有功出力响应}
+  \caption{BUS16 负荷突增故障下抽蓄有功出力响应}
   \label{fig:ch03-bus16-phs-active-response-results}
 \end{figure}
 
-由图~\ref{fig:ch03-frequency-response-results} 可见，在负荷突增扰动下，抽蓄全响应能够抬升频率最低点并改善故障后的准稳态频率。
-D2 和 D3 场景下，负荷峰谷差和爬坡压力增大，若抽蓄不提供动态响应或仅保留惯性响应时，故障后的持续有功缺额仍难以补偿，系统频率下降幅度和准稳态偏差均更为明显。
 由图~\ref{fig:ch03-bus16-phs-active-response-results} 可见，抽蓄全响应工况下 3 号抽蓄机组在故障发生后快速增加有功出力，并在随后调速器和水轮机动态作用下持续提供有功支撑。
+从不同负荷场景的对比看，D2 和 D3 工况下抽蓄有功出力的调节幅度更为突出，说明在负荷波动加剧和系统运行压力增大的条件下，抽蓄机组能够通过持续有功补偿削弱功率缺额对频率恢复过程的影响。
+该有功响应过程与图~\ref{fig:ch03-frequency-response-results} 中频率最低点抬升和准稳态偏差减小的现象相互对应，进一步验证了抽蓄一次调频环节对系统频率支撑的有效性。
 
 \textbf{（2）Wind4 风电出力突降故障}
 
@@ -255,7 +258,7 @@ Wind4 风电出力突降故障用于表征新能源出力快速下降造成的�
   \subcaptionbox{D3 高爬坡风险负荷场景\label{fig:ch03-wind4-frequency-d3}}{
     \includegraphics[width=0.95\linewidth]{ch03-wind4-frequency-d3.pdf}
   }
-  \caption{Wind4风电出力突降故障下不同抽蓄响应方式的频率响应}
+  \caption{Wind4 风电出力突降故障下不同抽蓄响应方式的频率响应}
   \label{fig:ch03-wind4-frequency-response-results}
 \end{figure}
 
@@ -270,7 +273,7 @@ Wind4 风电出力突降故障用于表征新能源出力快速下降造成的�
   \subcaptionbox{D3 高爬坡风险负荷场景\label{fig:ch03-wind4-phs-active-d3}}{
     \includegraphics[width=0.95\linewidth]{ch03-wind4-phs-active-d3.pdf}
   }
-  \caption{Wind4风电出力突降故障下抽蓄有功出力响应}
+  \caption{Wind4 风电出力突降故障下抽蓄有功出力响应}
   \label{fig:ch03-wind4-phs-active-response-results}
 \end{figure}
 
@@ -279,7 +282,7 @@ Wind4 风电出力突降故障用于表征新能源出力快速下降造成的�
 两类故障下的有功响应过程均与式~\eqref{eq:phs-swing-linear} 所描述的惯量响应以及式~\eqref{eq:phs-frequency-response-transfer} 所描述的一次调频传递关系一致。
 因此，规模化抽蓄的频率支撑能力不仅来自扰动初期的同步惯量支撑，还依赖水轮机调速系统在扰动后的持续有功调节能力。
 
-\subsection{电压支撑算例}
+\subsection{电压支撑能力}
 
 在线路短路故障下，电压响应算例设置抽蓄全响应和抽蓄无电压响应两组对照实验。
 前者保留抽蓄同步机及励磁调节器对机端电压偏差的动态响应，后者不计抽蓄励磁无功调节对故障电压恢复的支撑作用。
@@ -289,13 +292,13 @@ Wind4 风电出力突降故障用于表征新能源出力快速下降造成的�
 \begin{figure}[H]
   \centering
   \subcaptionbox{D1 基准负荷场景\label{fig:ch03-voltage-d1}}{
-    \includegraphics[width=0.95\linewidth]{ch03-voltage-d1.pdf}
+    \includegraphics[width=0.84\linewidth]{ch03-voltage-d1.pdf}
   }
   \subcaptionbox{D2 高峰谷差负荷场景\label{fig:ch03-voltage-d2}}{
-    \includegraphics[width=0.95\linewidth]{ch03-voltage-d2.pdf}
+    \includegraphics[width=0.84\linewidth]{ch03-voltage-d2.pdf}
   }
   \subcaptionbox{D3 高爬坡风险负荷场景\label{fig:ch03-voltage-d3}}{
-    \includegraphics[width=0.95\linewidth]{ch03-voltage-d3.pdf}
+    \includegraphics[width=0.84\linewidth]{ch03-voltage-d3.pdf}
   }
   \caption{线路短路故障下不同抽蓄电压响应方式的节点电压响应}
   \label{fig:ch03-voltage-response-results}
@@ -304,15 +307,15 @@ Wind4 风电出力突降故障用于表征新能源出力快速下降造成的�
 \begin{figure}[H]
   \centering
   \subcaptionbox{D1 基准负荷场景\label{fig:ch03-ac10-phs-reactive-d1}}{
-    \includegraphics[width=0.95\linewidth]{ch03-ac10-phs-reactive-d1.pdf}
+    \includegraphics[width=0.84\linewidth]{ch03-ac10-phs-reactive-d1.pdf}
   }
   \subcaptionbox{D2 高峰谷差负荷场景\label{fig:ch03-ac10-phs-reactive-d2}}{
-    \includegraphics[width=0.95\linewidth]{ch03-ac10-phs-reactive-d2.pdf}
+    \includegraphics[width=0.84\linewidth]{ch03-ac10-phs-reactive-d2.pdf}
   }
   \subcaptionbox{D3 高爬坡风险负荷场景\label{fig:ch03-ac10-phs-reactive-d3}}{
-    \includegraphics[width=0.95\linewidth]{ch03-ac10-phs-reactive-d3.pdf}
+    \includegraphics[width=0.84\linewidth]{ch03-ac10-phs-reactive-d3.pdf}
   }
-  \caption{AC10线路短路故障下抽蓄无功出力响应}
+  \caption{AC10 线路短路故障下抽蓄无功出力响应}
   \label{fig:ch03-ac10-phs-reactive-response-results}
 \end{figure}
 

@@ -10,6 +10,7 @@
 其次，结合系统潮流断面和典型运行方式，构建适用于暂态稳定分析的测试系统；
 最后，通过典型算例对搭建的仿真系统有效性进行验证，重点考察系统在扰动后的频率、电压响应是否符合物理规律。
 上述建模工作为后续多场景下抽水蓄能稳定支撑能力分析以及面向系统惯量需求的评估研究提供统一的仿真基础。
+含规模化抽水蓄能的高比例新能源测试系统示意图如图~\ref{fig:ch02-test-system} 所示。
 
 \begin{figure}[H]
   \centering
@@ -284,16 +285,16 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
 
 \textbf{（1）风电机组整体模型}
 
-本文在 PSASP 中采用 2 型双馈式风电机组模型，其整体结构如图~\ref{fig:ch02-wind-type2-framework} 所示。
-该模型包含桨距角控制、转矩控制、变流器控制、电流限制及高低电压穿越控制等环节。
-其中，变流器有功电流指令 $I_{pcmd}$ 和无功电流指令 $I_{qcmd}$ 是决定风电机组电网侧响应的关键控制量。
-
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.76\linewidth]{ch02-wind-type2-framework.pdf}
+  \includegraphics[width=0.83\linewidth]{ch02-wind-type2-framework.pdf}
   \caption{2 型双馈式风电机组整体模型结构}
   \label{fig:ch02-wind-type2-framework}
 \end{figure}
+
+本文在 PSASP 中采用 2 型双馈式风电机组模型，其整体结构如图~\ref{fig:ch02-wind-type2-framework} 所示。
+该模型包含桨距角控制、转矩控制、变流器控制、电流限制及高低电压穿越控制等环节。
+其中，变流器有功电流指令 $I_{pcmd}$ 和无功电流指令 $I_{qcmd}$ 是决定风电机组电网侧响应的关键控制量。
 
 本文采用该模型的默认参数，单机额定容量为 $1.5~\mathrm{MW}$，并保留发电机转动惯量、风轮惯量和传动轴动态。
 
@@ -311,7 +312,7 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{ch02-wind-voltage-ride-through.pdf}
+  \includegraphics[width=0.75\linewidth]{ch02-wind-voltage-ride-through.pdf}
   \caption{风电机组电压穿越运行状态切换示意图}
   \label{fig:ch02-wind-voltage-ride-through}
 \end{figure}
@@ -327,23 +328,38 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\linewidth]{ch02-test-system-single-line.pdf}
+  \includegraphics[width=0.9\linewidth]{ch02-test-system-single-line.pdf}
   \caption{8 机 36 节点测试系统单线图}
   \label{fig:ch02-test-system-single-line}
 \end{figure}
 
+各电源类型的容量汇总如表~\ref{tab:ch02-test-system-source} 所示。
 测试系统中 8 台机组的类型及容量参数如表~\ref{tab:ch02-test-system-generator} 所示。
 其中，1、2、6 号机组为火电机组，
 3 号机组为抽水蓄能机组，
 7 号机组为常规水电机组，
-4、5、8 号机组为风电机组，
-各电源类型的容量汇总如表~\ref{tab:ch02-test-system-source} 所示。
+4、5、8 号机组为风电机组。
+
+\begin{table}[H]
+  \centering
+  \caption{测试系统电源类型容量汇总}
+  \label{tab:ch02-test-system-source}
+  \begin{tabular*}{\linewidth}{*{3}{>{\centering\arraybackslash}p{\dimexpr\linewidth/3-2\tabcolsep\relax}}}
+    \toprule
+    电源类型 & $S_n$/MVA & $P_n$/MW \\
+    \midrule
+    火电 & 1825.4 & 1490 \\
+    水电 & 1168.0 & 1000 \\
+    风电 & 1844.5 & 1665 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
 
 \begin{table}[H]
   \centering
   \caption{测试系统机组容量参数}
   \label{tab:ch02-test-system-generator}
-  \begin{tabular*}{0.62\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+  \begin{tabular*}{\linewidth}{*{3}{>{\centering\arraybackslash}p{\dimexpr\linewidth/3-2\tabcolsep\relax}}}
     \toprule
     电源 & $S_n$/MVA & $P_n$/MW \\
     \midrule
@@ -359,21 +375,6 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
   \end{tabular*}
 \end{table}
 
-\begin{table}[H]
-  \centering
-  \caption{测试系统电源类型容量汇总}
-  \label{tab:ch02-test-system-source}
-  \begin{tabular*}{0.54\linewidth}{@{\extracolsep{\fill}}ccc@{}}
-    \toprule
-    电源类型 & $S_n$/MVA & $P_n$/MW \\
-    \midrule
-    火电 & 1825.4 & 1490 \\
-    水电 & 1168.0 & 1000 \\
-    风电 & 1844.5 & 1665 \\
-    \bottomrule
-  \end{tabular*}
-\end{table}
-
 \section{仿真系统有效性算例验证}
 
 为验证第~\ref{chap:system-model} 章所建仿真系统能够合理反映高比例新能源接入下的频率和电压暂态响应，本节设置风电渗透率分别为 15\%、30\%、40\% 和 50\% 的四组对照算例。
@@ -383,31 +384,32 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
 \subsection{负荷突增下的频率响应验证}
 
 频率响应算例设置 BUS16 负荷节点在仿真过程中突增 $100~\mathrm{MW}$ 有功负荷，主要观察系统惯量中心（center of inertia, COI）频率响应。
-该扰动会造成系统有功功率瞬时缺额，使系统频率先快速下降，并在同步机惯量、调速器一次调频和各类机组有功调节作用下逐步恢复。
-不同风电渗透率下的 COI 频率响应曲线如图~\ref{fig:ch02-validation-frequency} 所示，相应频率响应指标如表~\ref{tab:ch02-validation-frequency} 所示。
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.78\linewidth]{ch02-validation-frequency.pdf}
-  \caption{不同风电渗透率下系统 COI 频率响应曲线}
-  \label{fig:ch02-validation-frequency}
-\end{figure}
+不同风电渗透率下的 COI 频率响应指标如表~\ref{tab:ch02-validation-frequency} 所示，相应频率响应曲线如图~\ref{fig:ch02-validation-frequency} 所示。
 
 \begin{table}[H]
   \centering
   \caption{不同风电渗透率下系统频率响应指标}
   \label{tab:ch02-validation-frequency}
-  \begin{tabular}{@{}cccc@{}}
+  \begin{tabular*}{\linewidth}{*{4}{>{\centering\arraybackslash}p{\dimexpr\linewidth/4-2\tabcolsep\relax}}}
     \toprule
-    风电渗透率 & 频率最低点/Hz & 稳态频率/Hz & 最大频率变化率/(Hz/s) \\
+    风电渗透率 & 频率最低点/Hz & 稳态频率/Hz & 最大频率变化率
+    
+    /(Hz/s) \\
     \midrule
     15\% & 49.8008 & 49.9759 & 0.0945 \\
     30\% & 49.8018 & 49.9725 & 0.0830 \\
     40\% & 49.7706 & 49.9574 & 0.0914 \\
     50\% & 49.7378 & 49.9496 & 0.1182 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{ch02-validation-frequency.pdf}
+  \caption{不同风电渗透率下系统 COI 频率响应曲线}
+  \label{fig:ch02-validation-frequency}
+\end{figure}
 
 由图~\ref{fig:ch02-validation-frequency} 和表~\ref{tab:ch02-validation-frequency} 可知，负荷突增后各组算例均表现出典型的频率暂降和恢复过程，响应曲线变化平稳，符合有功功率缺额下系统频率动态的一般规律。
 从不同风电渗透率的对比结果看，随着风电渗透率由 15\% 提高至 50\%，系统频率最低点整体降低，稳态频率略有下降，最大频率变化率在高风电渗透率工况下有所增大。
@@ -421,7 +423,7 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\linewidth]{ch02-validation-voltage.pdf}
+  \includegraphics[width=0.55\linewidth]{ch02-validation-voltage.pdf}
   \caption{不同风电渗透率下 BUS22 节点电压响应曲线}
   \label{fig:ch02-validation-voltage}
 \end{figure}
@@ -430,16 +432,16 @@ $E_{fd0}$ 为励磁电压初值，$\Delta E_{fd}$ 为励磁调节器输出增量
   \centering
   \caption{不同风电渗透率下 BUS22 节点电压响应指标}
   \label{tab:ch02-validation-voltage}
-  \begin{tabular}{@{}ccccc@{}}
+  \begin{tabular*}{\linewidth}{*{5}{>{\centering\arraybackslash}p{\dimexpr\linewidth/5-2\tabcolsep\relax}}}
     \toprule
-    风电渗透率 & 故障前电压/p.u. & 最低电压/p.u. & 电压跌落幅值/p.u. & 恢复至 95\% 时间/s \\
+    渗透率 & 故障前/p.u. & 最低值/p.u. & 跌落幅值/p.u. & 95\% 恢复时间/s \\
     \midrule
     15\% & 1.0681 & 0.85445 & 0.2137 & 1.26 \\
     30\% & 1.0661 & 0.84589 & 0.22019 & 1.41 \\
     40\% & 1.0715 & 0.84355 & 0.22798 & 1.32 \\
     50\% & 1.0729 & 0.80842 & 0.26448 & 1.41 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
 由图~\ref{fig:ch02-validation-voltage} 可知，三相短路接地故障发生后，BUS22 节点电压迅速跌落，故障切除后电压逐步恢复并伴随一定暂态波动，响应过程符合短路故障下节点电压变化的一般规律。

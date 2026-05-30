@@ -37,10 +37,11 @@
 围绕该问题，后续内容首先构建 ROCOF、频率最低点和准稳态频率偏差约束，明确惯量需求在频率安全中的表达方式；
 随后建立风电场景集，描述风电不确定性对运行方式和惯量需求的影响；
 最后建立考虑频率安全约束的两阶段随机优化模型，为后续抽水蓄能稳定支撑能力评估提供运行断面和对比基础。
+系统惯量需求评估框架与实现思路如图~\ref{fig:ch04-inertia-evaluation-framework} 所示。
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.65\linewidth]{ch04-inertia-evaluation-framework.pdf}
+  \includegraphics[width=0.75\linewidth]{ch04-inertia-evaluation-framework.pdf}
   \caption{系统惯量需求评估框架与实现思路}
   \label{fig:ch04-inertia-evaluation-framework}
 \end{figure}
@@ -248,14 +249,14 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.72\linewidth]{ch04-hydro-transfer-bode-comparison.pdf}
+  \includegraphics[width=0.65\linewidth]{ch04-hydro-transfer-bode-comparison.pdf}
   \caption{水电/抽蓄传递函数简化前后 Bode 图对比}
   \label{fig:ch04-hydro-transfer-bode-comparison}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.72\linewidth]{ch04-hydro-transfer-response-comparison.pdf}
+  \includegraphics[width=0.65\linewidth]{ch04-hydro-transfer-response-comparison.pdf}
   \caption{水电/抽蓄传递函数简化前后时域响应对比}
   \label{fig:ch04-hydro-transfer-response-comparison}
 \end{figure}
@@ -425,7 +426,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \caption{部分风电实际出力条件分布拟合参数}
   \label{tab:wind-versatile-parameters}
   \small
-  \begin{tabular}{cccccc}
+  \begin{tabular*}{\linewidth}{*{6}{>{\centering\arraybackslash}p{\dimexpr\linewidth/6-2\tabcolsep\relax}}}
   \toprule
   预测区间编号 & 预测出力区间 & \multicolumn{3}{c}{形状参数} & RMSE \\
   \cmidrule(lr){3-5}
@@ -452,7 +453,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   34 & $[0.66,0.68)$ & 16.1063 & $9.8313\times 10^{4}$ & -0.1136 & 0.0153 \\
   35 & $[0.68,0.70)$ & 10.6080 & 1.2242 & 0.6999 & 0.0125 \\
   \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
 \textbf{（4）随机抽样与时序相关性修正}
@@ -879,7 +880,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \caption{EPRI 36 节点系统机组容量与成本参数}
   \label{tab:epri36-gen-cost}
   \small
-  \begin{tabular}{ccccccc}
+  \begin{tabular*}{\linewidth}{*{7}{>{\centering\arraybackslash}p{\dimexpr\linewidth/7-2\tabcolsep\relax}}}
     \toprule
     机组编号 & 节点 & 类型 & $P^{\max}$/MW & $P^{\min}$/MW & 启动成本 & 线性成本 \\
     \midrule
@@ -892,30 +893,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
     7 & 7 & 水电 & 250 & 75 & 80 & 8 \\
     8 & 8 & 风电 & 540 & 0 & 0 & 1.0 \\
     \bottomrule
-  \end{tabular}
-\end{table}
-
-为体现不同同步电源对频率动态的影响，算例中进一步为各机组设置阻尼系数、调频系数和惯性时间常数。
-风电场不计入同步惯量和一次调频系数；抽水蓄能在发电和抽水工况下均计入惯量与阻尼，仅发电工况计入一次调频能力。
-相关参数如表~\ref{tab:epri36-frequency-parameters} 所示。
-
-\begin{table}[H]
-  \centering
-  \caption{机组频率响应参数}
-  \label{tab:epri36-frequency-parameters}
-  \small
-  \begin{tabular}{ccccc}
-    \toprule
-    机组编号 & 类型 & $D_i$ & $K_{G,i}$ & $T_{J,i}$/s \\
-    \midrule
-    1 & 常规机组 & 2.7 & 15 & 8 \\
-    2 & 常规机组 & 2.9 & 16 & 9 \\
-    3 & 抽水蓄能 & 2.1 & 22 & 13 \\
-    6 & 常规机组 & 2.6 & 28 & 10 \\
-    7 & 水电 & 2.4 & 23 & 12 \\
-    4、5、8 & 风电 & 0 & 0 & 0 \\
-    \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
 抽水蓄能电站的运行参数如表~\ref{tab:epri36-phs-parameters} 所示。
@@ -926,7 +904,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \caption{抽水蓄能机组运行参数}
   \label{tab:epri36-phs-parameters}
   \small
-  \begin{tabular}{ccc}
+  \begin{tabular*}{\linewidth}{*{3}{>{\centering\arraybackslash}p{\dimexpr\linewidth/3-2\tabcolsep\relax}}}
     \toprule
     参数 & 数值 & 含义 \\
     \midrule
@@ -942,7 +920,30 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
     $R_g^{\mathrm{phs}}$ & 300 MW/时段 & 发电爬坡限值 \\
     $R_p^{\mathrm{phs}}$ & 300 MW/时段 & 抽水爬坡限值 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
+\end{table}
+
+为体现不同同步电源对频率动态的影响，算例中进一步为各机组设置阻尼系数、调频系数和惯性时间常数。
+风电场不计入同步惯量和一次调频系数；抽水蓄能在发电和抽水工况下均计入惯量与阻尼，仅发电工况计入一次调频能力。
+相关参数如表~\ref{tab:epri36-frequency-parameters} 所示。
+
+\begin{table}[H]
+  \centering
+  \caption{机组频率响应参数}
+  \label{tab:epri36-frequency-parameters}
+  \small
+  \begin{tabular*}{\linewidth}{*{5}{>{\centering\arraybackslash}p{\dimexpr\linewidth/5-2\tabcolsep\relax}}}
+    \toprule
+    机组编号 & 类型 & $D_i$ & $K_{G,i}$ & $T_{J,i}$/s \\
+    \midrule
+    1 & 常规机组 & 2.7 & 15 & 8 \\
+    2 & 常规机组 & 2.9 & 16 & 9 \\
+    3 & 抽水蓄能 & 2.1 & 22 & 13 \\
+    6 & 常规机组 & 2.6 & 28 & 10 \\
+    7 & 水电 & 2.4 & 23 & 12 \\
+    4、5、8 & 风电 & 0 & 0 & 0 \\
+    \bottomrule
+  \end{tabular*}
 \end{table}
 
 为开展不同运行压力下的对照实验，本文进一步设置三类典型负荷曲线，分别对应常规日曲线D1、高峰谷差日曲线D2和高爬坡风险日曲线D3，如图~\ref{fig:ch04-load-curve-cases} 所示。
@@ -971,7 +972,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \caption{不同频率约束模型下的总成本对比}
   \label{tab:ch04-case-cost-results}
   \small
-  \begin{tabular}{lccc}
+  \begin{tabular*}{\linewidth}{*{4}{>{\centering\arraybackslash}p{\dimexpr\linewidth/4-2\tabcolsep\relax}}}
     \toprule
     负荷场景 & 无频率约束 & 全设备支撑 & 仅火电支撑 \\
     \midrule
@@ -979,7 +980,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
     高峰谷差日 & 724516.86 & 729532.69 & 732597.01 \\
     高爬坡风险日 & 745992.95 & 749908.62 & 757291.01 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
 \begin{table}[H]
@@ -987,7 +988,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \caption{不同频率约束模型下的期望弃风量对比}
   \label{tab:ch04-case-curtailment-results}
   \small
-  \begin{tabular}{lccc}
+  \begin{tabular*}{\linewidth}{*{4}{>{\centering\arraybackslash}p{\dimexpr\linewidth/4-2\tabcolsep\relax}}}
     \toprule
     负荷场景 & 无频率约束 & 全设备支撑 & 仅火电支撑 \\
     \midrule
@@ -995,7 +996,7 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
     高峰谷差日 & 2.42 & 5.62 & 5.62 \\
     高爬坡风险日 & 4.48 & 5.74 & 5.54 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 \end{table}
 
 由表~\ref{tab:ch04-case-cost-results} 可见，无频率约束模型的总成本最低，但不能保证扰动后的频率安全。
@@ -1005,23 +1006,23 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
 由表~\ref{tab:ch04-case-curtailment-results} 可见，频率安全约束会提高期望弃风量。
 常规日和高峰谷差日中，两类频率约束模型的弃风量相同，说明差异主要体现为成本降低；高爬坡风险日中，全设备支撑模型弃风略高，但总成本明显降低，体现了风电消纳与频率支撑成本之间的权衡。
 
-为进一步分析高峰谷差日场景下不同频率约束模型对调度结果的影响，图~\ref{fig:ch04-d2-stack-results} 给出了 D2 负荷场景下三类模型的机组出力堆叠结果。
+为进一步分析高峰谷差日场景下不同频率约束模型对调度结果的影响，图~\ref{fig:ch04-d2-stack-results} 给出了 D2 负荷场景下三类模型的机组出力堆叠结果，图~\ref{fig:ch04-d2-phs-results} 给出了对应抽水蓄能出力结果。
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.86\linewidth}
+  \begin{subfigure}[b]{0.64\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-d2-stack-base.pdf}
     \caption{无频率约束}
   \end{subfigure}
 
-  \begin{subfigure}[b]{0.86\linewidth}
+  \begin{subfigure}[b]{0.64\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-d2-stack-thermal-fc.pdf}
     \caption{仅火电支撑}
   \end{subfigure}
 
-  \begin{subfigure}[b]{0.86\linewidth}
+  \begin{subfigure}[b]{0.64\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-d2-stack-full-fc.pdf}
     \caption{全设备支撑}
@@ -1030,26 +1031,21 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \label{fig:ch04-d2-stack-results}
 \end{figure}
 
-由图~\ref{fig:ch04-d2-stack-results} 可见，仅火电支撑下系统需要更多依赖火电机组维持频率安全。
-全设备支撑计入水电和抽水蓄能支撑能力后，火电出力安排更灵活，因而在满足相同频率指标的同时降低运行成本。
-
-图~\ref{fig:ch04-d2-phs-results} 给出了 D2 负荷场景下三类模型的抽水蓄能出力结果。
-
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.86\linewidth}
+  \begin{subfigure}[b]{0.64\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-d2-phs-base.pdf}
     \caption{无频率约束}
   \end{subfigure}
 
-  \begin{subfigure}[b]{0.86\linewidth}
+  \begin{subfigure}[b]{0.64\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-d2-phs-thermal-fc.pdf}
     \caption{仅火电支撑}
   \end{subfigure}
 
-  \begin{subfigure}[b]{0.86\linewidth}
+  \begin{subfigure}[b]{0.64\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-d2-phs-full-fc.pdf}
     \caption{全设备支撑}
@@ -1058,6 +1054,10 @@ Bode 图和时域响应对比如图~\ref{fig:ch04-hydro-transfer-bode-comparison
   \label{fig:ch04-d2-phs-results}
 \end{figure}
 
+\clearpage
+
+由图~\ref{fig:ch04-d2-stack-results} 可见，仅火电支撑下系统需要更多依赖火电机组维持频率安全。
+全设备支撑计入水电和抽水蓄能支撑能力后，火电出力安排更灵活，因而在满足相同频率指标的同时降低运行成本。
 由图~\ref{fig:ch04-d2-phs-results} 可见，无频率约束下抽水蓄能主要服务于削峰填谷。
 全设备支撑下，抽水蓄能出力与频率安全约束耦合更强，说明其不仅承担能量搬移功能，也可作为频率安全支撑资源参与调度。
 
@@ -1241,23 +1241,23 @@ D2 负荷场景下，BUS16 负荷突增故障对应的系统响应指标和抽�
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-sysidx-1.pdf}
     \caption{最大 ROCOF}
   \end{subfigure}
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-sysidx-2.pdf}
     \caption{最低点频率偏差}
   \end{subfigure}
 
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-sysidx-3.pdf}
     \caption{准稳态频率偏差}
   \end{subfigure}
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-sysidx-4.pdf}
     \caption{频率恢复时间}
@@ -1268,20 +1268,20 @@ D2 负荷场景下，BUS16 负荷突增故障对应的系统响应指标和抽�
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-phsidx-2.pdf}
     \caption{90\% 支撑响应时间}
   \end{subfigure}
-  \par\medskip
+  \par\smallskip
 
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-phsidx-1.pdf}
     \caption{最大有功支撑量}
   \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.45\linewidth}
+  \hspace{0.06\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-bus16-phsidx-3.pdf}
     \caption{最大支撑占扰动比例}
@@ -1355,23 +1355,23 @@ D2 负荷场景下，对应系统响应指标和抽水蓄能支撑指标如图~\
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-sysidx-1.pdf}
     \caption{最大 ROCOF}
   \end{subfigure}
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-sysidx-2.pdf}
     \caption{最低点频率偏差}
   \end{subfigure}
 
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-sysidx-3.pdf}
     \caption{准稳态频率偏差}
   \end{subfigure}
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-sysidx-4.pdf}
     \caption{频率恢复时间}
@@ -1382,20 +1382,20 @@ D2 负荷场景下，对应系统响应指标和抽水蓄能支撑指标如图~\
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-phsidx-2.pdf}
     \caption{90\% 支撑响应时间}
   \end{subfigure}
-  \par\medskip
+  \par\smallskip
 
-  \begin{subfigure}[b]{0.45\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-phsidx-1.pdf}
     \caption{最大有功支撑量}
   \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.45\linewidth}
+  \hspace{0.06\linewidth}
+  \begin{subfigure}[b]{0.38\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ch04-gen6-phsidx-3.pdf}
     \caption{最大支撑占扰动比例}

@@ -3,28 +3,30 @@
 % 中英文摘要和关键字
 
 \begin{abstract}
-  新型电力系统建设背景下，风电、光伏等新能源装机占比持续增加，导致系统低惯量、弱抗扰特征显著，系统频率、电压、功角等稳定问题面临严峻挑战。
+  新型电力系统建设背景下，风电、光伏等新能源装机占比持续增加，导致系统低惯量、弱抗扰特征显著，系统频率、电压等稳定问题面临严峻挑战。
   抽水蓄能作为当前技术最成熟、应用最广泛的储能形式，具备容量规模大、响应速度快等优势，是保障系统安全稳定运行的关键支撑资源。
-  然而，现有研究尚无法清晰量化规模化抽蓄在抑制暂态稳定风险中的实质性贡献，其在暂态支撑领域的深层价值仍有待充分挖掘。为此，本文考虑含高比例新能源的电力系统运行场景，以规模化抽水蓄能为主要研究对象，从暂态稳定机理出发，对系统最小惯量需求与抽水蓄能稳定支撑能力开展评估研究，实现系统调节需求与抽水蓄能稳定支撑能力的匹配，释放抽水蓄能在保障电网暂态安全方面的工程价值。本文的主要工作如下：
+  然而，现有研究尚无法清晰量化规模化抽蓄在抑制暂态稳定风险中的实质性贡献，其在暂态支撑领域的深层价值仍有待充分挖掘。
+  为此，本文考虑含高比例新能源的电力系统运行场景，以规模化抽水蓄能为主要研究对象，从暂态稳定机理出发，对系统最小惯量需求与抽水蓄能稳定支撑能力开展评估研究，实现系统调节需求与抽水蓄能稳定支撑能力的匹配，释放抽水蓄能在保障电网暂态安全方面的工程价值。本文的主要工作如下：
 
-  首先，提出了一种面向高比例新能源电网的系统最小惯量需求评估方法。 针对新能源并网诱发的频率越限风险，基于同步发电机、新能源变流器及储能设备的频率响应耦合机理，构建了多机系统频率响应解析模型。通过解析计算与时域仿真相结合，精确量化了系统在多类典型暂态有功扰动下，维持频率安全运行的最小惯量约束边界。
+  首先，提出了一种面向高比例新能源电网的系统最小惯量需求评估方法。针对新能源并网诱发的频率越限风险，基于同步发电机、新能源变流器及储能设备的频率响应耦合机理，构建了多机系统频率响应解析模型。通过解析计算与时域仿真相结合，精确量化了系统在多类典型暂态有功扰动下，维持频率安全运行的最小惯量约束边界。
 
-  其次，刻画了规模化抽水蓄能机组的暂态稳定支撑特性。 剖析了抽水蓄能机组在典型运行工况下的电磁与机电调节机制，建立了涵盖同步转子惯量响应、调速器一次调频动态以及励磁系统无功电压控制的综合稳定支撑模型，为后续评估量化其实际支撑能力奠定了精确的模型基础。
+  其次，刻画了规模化抽水蓄能机组的暂态稳定支撑特性。剖析了抽水蓄能机组在典型运行工况下的响应特性，建立了涵盖同步转子惯量响应、调速器一次调频动态以及励磁系统无功电压控制的综合稳定支撑模型，为后续评估量化其实际支撑能力奠定了模型基础。
 
-  最后，开展了面向系统惯量需求与抽蓄动态支撑能力的匹配验证与优化研究。将系统频率安全指标内化为两阶段随机调度约束，并结合实际暂态风险场景进行仿真验证。结果表明，全设备协同支撑模型能够有效降低系统对常规火电调频资源的依赖，显著节省运行成本；在负荷突增与风电骤降等典型暂态故障下，规模化抽蓄的快速有功与无功响应能够显著抬升系统频率最低点，有效平抑频率偏差，并大幅缩减节点电压恢复时间，充分验证了其作为系统级暂态稳定支撑资源的有效性。
+  最后，开展了面向系统惯量需求与抽蓄动态支撑能力的匹配验证与优化研究。将系统频率安全指标内化为两阶段随机调度约束，并结合实际暂态风险场景进行仿真验证。结果表明，全设备协同支撑模型能够有效降低系统对常规火电调频资源的依赖，显著节省运行成本；
+  在负荷突增与风电骤降等典型暂态故障下，规模化抽蓄的快速有功响应能够显著抬升系统频率最低点，有效平抑频率偏差，充分验证了其作为系统级暂态稳定支撑资源的有效性。
 
   \thusetup{
-    keywords = {新型电力系统, 抽水蓄能, 惯量需求评估, 稳定支撑能力},
+    keywords = {抽水蓄能, 暂态电压, 暂态频率, 惯量需求评估, 稳定支撑能力},
   }
 \end{abstract}
 
 \begin{abstract*}
-  Under the development of new power systems, the installed capacity share of renewable energy sources, such as wind power and photovoltaic generation, continues to increase.
-  As a result, low-inertia and weak-disturbance-resistance characteristics become increasingly prominent, and system frequency, voltage, and rotor-angle stability face severe challenges.
+  Under the background of new power system development, the installed capacity share of renewable energy sources, such as wind power and photovoltaic generation, continues to increase.
+  As a result, low-inertia and weak-disturbance-resistance characteristics become increasingly prominent, and system frequency and voltage stability face severe challenges.
   As the most mature and widely deployed form of energy storage, pumped storage has the advantages of large capacity and fast response, and serves as a key supporting resource for secure and stable system operation.
   However, existing studies have not yet clearly quantified the substantive contribution of large-scale pumped storage to suppressing transient stability risks, and its deep value in transient support remains to be fully explored.
   Therefore, considering operating scenarios of power systems with a high proportion of renewable energy, this thesis takes large-scale pumped storage as the main research object.
-  Starting from transient stability mechanisms, it evaluates system minimum inertia demand and the stability support capability of pumped storage, matches system regulation demand with pumped-storage stability support capability, and releases the engineering value of pumped storage in ensuring transient security of power grids.
+  Starting from transient stability mechanisms, it evaluates system minimum inertia demand and the stability support capability of pumped storage, matches system regulation demand with pumped-storage stability support capability, and reveals the engineering value of pumped storage in ensuring transient security of power grids.
   The main work is as follows.
 
   First, a system minimum inertia demand evaluation method for power grids with a high proportion of renewable energy is proposed.
@@ -32,16 +34,16 @@
   By combining analytical calculation with time-domain simulation, the minimum inertia constraint boundary required to maintain secure frequency operation under multiple typical transient active-power disturbances is accurately quantified.
 
   Second, the transient stability support characteristics of large-scale pumped-storage units are characterized.
-  The electromagnetic and electromechanical regulation mechanisms of pumped-storage units under typical operating conditions are analyzed.
-  A comprehensive stability support model covering synchronous rotor inertial response, governor primary frequency regulation dynamics, and excitation-system reactive-power and voltage control is established, providing an accurate modeling basis for subsequent quantitative evaluation of actual support capability.
+  The response characteristics of pumped-storage units under typical operating conditions are analyzed.
+  A comprehensive stability support model covering synchronous rotor inertial response, governor primary frequency regulation dynamics, and excitation-system reactive-power and voltage control is established, providing a modeling basis for subsequent quantitative evaluation of actual support capability.
 
   Finally, matching verification and optimization are carried out for system inertia demand and the dynamic support capability of pumped storage.
   System frequency security indices are internalized as constraints in two-stage stochastic dispatch, and simulation verification is conducted under practical transient risk scenarios.
   The results show that the coordinated support model of all devices can effectively reduce the dependence of the system on conventional thermal-power frequency regulation resources and significantly save operating costs.
-  Under typical transient faults such as a sudden load increase and an abrupt wind-power drop, the fast active-power and reactive-power responses of large-scale pumped storage can significantly raise the system frequency nadir, effectively mitigate frequency deviation, and substantially shorten nodal voltage recovery time.
-  These results fully verify the effectiveness of large-scale pumped storage as a system-level transient stability support resource.
+  Under typical transient faults such as a sudden load increase and an abrupt wind-power drop, the fast active-power response of large-scale pumped storage can significantly raise the system frequency nadir and effectively mitigate frequency deviation.
+  These results fully verify its effectiveness as a system-level transient stability support resource.
 
   \thusetup{
-    keywords* = {new power system, pumped storage, inertia demand evaluation, stability support capability},
+    keywords* = {pumped storage, transient voltage, transient frequency, inertia demand evaluation, stability support capability},
   }
 \end{abstract*}
